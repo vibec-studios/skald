@@ -5,7 +5,7 @@ use super::{
 };
 use crate::{
     input::Device,
-    settings::{Desk, Opt, Pick, Val},
+    settings::{Desk, Opt, Pick, Section, Val},
     world::Event,
 };
 use mlua::{IntoLua, Lua, LuaSerdeExt, Table, UserData, UserDataFields, UserDataMethods, Value};
@@ -23,6 +23,7 @@ impl UserData for SettingsU {
         f.add_field_method_get("language", |lua, _| with(lua, |w| w.desk.settings.language().to_string()));
         f.add_field_method_get("fresh", |lua, _| with(lua, |w| w.desk.fresh()));
         f.add_field_method_set("fresh", |lua, _, on: bool| with(lua, |w| w.desk.settings.saved.welcomed = !on));
+        f.add_field_method_get("pads", |lua, _| with(lua, |w| !w.desk.machine.browser));
         f.add_field_method_get("playstation", |lua, _| with(lua, |w| w.desk.playstation()));
     }
     fn add_methods<M: UserDataMethods<Self>>(m: &mut M) {
@@ -87,14 +88,15 @@ fn lua_val(lua: &Lua, v: Val) -> R<Value> {
 fn lists<M: UserDataMethods<SettingsU>>(m: &mut M) {
     m.add_method("groups", |lua, _, ()| {
         let l = with(lua, |w| {
-            let s = &w.desk.settings;
-            let one = |g: &crate::settings::Section| (g.name.clone(), g.label.get(s.language()).to_string());
+            let (s, m) = (&w.desk.settings, &w.desk.machine);
+            let shown = |g: &str| s.catalog.list.iter().any(|o| o.section() == g && s.blocked(o, m) != Some("hidden"));
+            let one = |g: &Section| (g.name.clone(), g.label.get(s.language()).to_string(), !shown(&g.name));
             s.catalog.groups.iter().map(one).collect::<Vec<_>>()
         })?;
         l.into_iter()
-            .map(|(name, label)| {
+            .map(|(name, label, empty)| {
                 let t = lua.create_table()?;
-                set!(t, "name" => name, "label" => label);
+                set!(t, "name" => name, "label" => label, "empty" => empty);
                 Ok(t)
             })
             .collect::<R<Vec<_>>>()

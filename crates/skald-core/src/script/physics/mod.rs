@@ -109,6 +109,19 @@ pub(super) fn sight(t: Option<Table>) -> R<(Sight, bool)> {
 }
 
 pub(super) fn world<U, M: UserDataMethods<U>>(m: &mut M) {
+    m.add_method("gravity", |lua, _, g: Option<V3>| {
+        if g.is_some_and(|g| !g.0.is_finite()) {
+            return bad("world:gravity needs three numbers, one of them is not a number: look for a division by zero");
+        }
+        with(lua, |w| {
+            w.phys.rules.gravity = g.map_or(w.phys.rules.gravity, |g| g.0);
+            V3(w.phys.rules.gravity)
+        })
+    });
+    m.add_method("wind", |lua, _, p: V3| with(lua, |w| V3(w.wind_at(p.0))));
+    m.add_method("rays", |lua, _, a: (Value, Vec<V3>, Option<f32>, Option<Table>)| rays::rays(lua, a));
+}
+pub(super) fn solid<U, M: UserDataMethods<U>>(m: &mut M) {
     m.add_method("joint", |lua, _, t: Value| {
         let id = match t {
             Value::String(n) => with(lua, |w| w.phys.find_joint(&n.to_string_lossy()))?,
@@ -165,16 +178,6 @@ pub(super) fn world<U, M: UserDataMethods<U>>(m: &mut M) {
         let b: Blast = lua.from_value(Value::Table(t))?;
         with(lua, |w| w.blast(&b))
     });
-    m.add_method("gravity", |lua, _, g: Option<V3>| {
-        if g.is_some_and(|g| !g.0.is_finite()) {
-            return bad("world:gravity needs three numbers, one of them is not a number: look for a division by zero");
-        }
-        with(lua, |w| {
-            w.phys.rules.gravity = g.map_or(w.phys.rules.gravity, |g| g.0);
-            V3(w.phys.rules.gravity)
-        })
-    });
-    m.add_method("wind", |lua, _, p: V3| with(lua, |w| V3(w.wind_at(p.0))));
     m.add_method("overlap", |lua, _, t: Table| {
         let t = ends(lua, &t, &[])?;
         let ignore = ignored(&t)?;
@@ -187,7 +190,6 @@ pub(super) fn world<U, M: UserDataMethods<U>>(m: &mut M) {
         ids.dedup();
         ids.into_iter().filter(|i| is_thing(*i)).map(|i| handle(lua, i)).collect::<R<Vec<_>>>()
     });
-    m.add_method("rays", |lua, _, a: (Value, Vec<V3>, Option<f32>, Option<Table>)| rays::rays(lua, a));
     m.add_method("sweep", |lua, _, t: Table| {
         let t = ends(lua, &t, &[])?;
         let ignore = ignored(&t)?;

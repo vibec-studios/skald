@@ -876,7 +876,7 @@ What each of them means is in [Cars](cars.md#entitycar-in-scripts), those for a 
 | `settings:get(key)`, `settings:set(key, value)`, `settings:reset(what)` | [Options of the player](settings.md#settings-in-scripts) |
 | `settings:groups()`, `settings:list(group)`, `settings:save_point()`, `settings:restore(point)`, `settings:stats()`, `settings:detect()` | For a menu of your own |
 | `settings:actions()`, `settings:bind(…)`, `settings:unbind(…)`, `settings:reset_keys(…)`, `settings:clashes(…)`, `settings:key_name(…)`, `settings:listen(device)`, `settings:heard()` | Keys |
-| `settings.language`, `settings.playstation` | |
+| `settings.language`, `settings.playstation`, `settings.pads` | |
 | `facts.name`, `facts.group.name = value`, `facts()`, `facts:has(name)` | [What is true in the story](quests.md#facts): read, write, all of it as a table. `has` answers 1 for a fact, 2 for a group of facts, nil for neither |
 | `language.now`, `language.source`, `language.all`, `language:set(code)` | The language of the [texts](texts.md), the one the game is written in, all there are |
 | `tape:keep(secs)`, `tape:play{ ago, secs, speed, hide }`, `tape:stop()`, `tape:note(name, data)`, `tape:pose(e, ago)`, `tape:into(f)`, `tape.on`, `tape.time`, `tape.bytes` | The [last seconds](matches.md#tape) once more |

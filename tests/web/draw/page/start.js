@@ -1,5 +1,5 @@
 import { Home, listed } from "./home.js";
-import { needs, part, plain } from "./needs.js";
+import { handheld, needs, part, plain } from "./needs.js";
 import { Speaker } from "./speaker.js";
 import { Thumbs } from "./thumbs.js";
 
@@ -60,13 +60,13 @@ const check = () => {
 const begin = async () => {
   await needs();
   const from = performance.now();
-  const [made, { attach }] = await part(Promise.all([import("./web_draw.js"), import("wasi_snapshot_preview1")]));
-  skald = made;
-  if (listed) home = await Home.open();
+  const parts = part(Promise.all([import("./web_draw.js"), import("wasi_snapshot_preview1")]));
+  const [[made, { attach }], own] = await Promise.all([parts, listed && Home.open()]);
+  [skald, home] = [made, own];
   const [module, file, shaders] = await Promise.all(home ? [
-    skald.default({ module_or_path: home.program() }),
+    skald.default({ module_or_path: home.program.answer }).catch((e) => { throw home.program.wrong ?? e; }),
     new Uint8Array(),
-    home.shaders(),
+    home.shaders.answer.then((a) => a.text()).catch((e) => { throw home.shaders.wrong ?? e; }),
   ] : [
     skald.default({ module_or_path: load("web_draw_bg.wasm").then(counted) }),
     bytes(asked === null ? "game.skp" : "scene.tape"),
@@ -166,7 +166,7 @@ const listen = () => {
     stage.point(e.clientX * k, e.clientY * k);
   });
   canvas.addEventListener("wheel", (e) => stage.scroll(-Math.sign(e.deltaY)), { passive: true });
-  addEventListener("pointerdown", () => speaker?.rest(false));
+  ["pointerdown", "pointerup", "touchend"].forEach((name) => addEventListener(name, () => speaker?.rest(false)));
   addEventListener("blur", () => { thumbs.free(); stage.let_go(); });
   addEventListener("resize", () => stage.resize(...wanted()));
   document.addEventListener("visibilitychange", () => speaker?.rest(document.hidden));
@@ -177,7 +177,7 @@ const start = async (e) => {
   play.onclick = null;
   cover.hidden = true;
   canvas.focus();
-  if (thumbs.on) document.documentElement.requestFullscreen?.({ navigationUI: "hidden" }).catch(() => {});
+  if (thumbs.on && !handheld()) document.documentElement.requestFullscreen?.({ navigationUI: "hidden" }).catch(() => {});
   seen.stage = "playing";
   try {
     speaker = await Speaker.open();

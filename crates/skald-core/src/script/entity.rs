@@ -1,11 +1,12 @@
 use super::{
-    R,
+    R, absent,
     access::{V3, attempt, with},
     beast, character,
     error::{bad, err},
     flat_puppet, flat_thing, lamp, mind, object, physics, quick, traverse,
 };
 use crate::{
+    FLAT,
     scene::{LightDesc, bits, quat_deg},
     world::{Entity, Stance, World},
 };
@@ -143,6 +144,9 @@ impl UserData for Ent {
         character::fields(f);
         physics::fields(f);
         super::fire::fields(f);
+        if FLAT {
+            return;
+        }
         mind::fields(f);
         super::motion::fields(f);
         beast::fields(f);
@@ -197,12 +201,15 @@ impl UserData for Ent {
         });
         super::shade::thing(m);
         lamp::methods(m);
-        super::decals::wiper(m);
         m.add_method("detach", |lua, t, ()| with(lua, |w| w.let_go(t.0)));
-        super::water::boat(m);
         flat_thing::methods(m);
         flat_puppet::methods(m);
         character::methods(m);
+        if FLAT {
+            return absent::thing(m);
+        }
+        super::decals::wiper(m);
+        super::water::boat(m);
         physics::methods(m);
         super::fire::methods(m);
         mind::methods(m);

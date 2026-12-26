@@ -24,7 +24,7 @@ pub(in crate::assets) fn fabrics(game: &Path) -> Result<BTreeMap<String, FabricD
 
 impl Cooker {
     pub(super) fn cloth(&self, name: &str) -> Option<FabricDesc> {
-        fabrics(&self.game).ok()?.remove(name)
+        fabrics(&self.game).ok().filter(|_| !crate::FLAT)?.remove(name)
     }
     pub fn weave(&self, name: &str, d: &FabricDesc) -> Result<Weave> {
         let out = self.beside(name, "weave");

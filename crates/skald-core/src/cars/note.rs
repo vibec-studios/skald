@@ -70,6 +70,9 @@ impl Vehicle {
 }
 impl World {
     pub(crate) fn note_car(&self, id: u32, m: &mut Map<String, Value>) {
+        if crate::FLAT {
+            return;
+        }
         let Some(v) = self.car(id).filter(|v| !v.is_new()) else { return };
         let lies = |thing: u32| self.get(thing).map(|e| (e.pos, e.rot));
         let n = Note {
@@ -89,6 +92,9 @@ impl World {
         }
     }
     pub(crate) fn drive_again(&mut self, id: u32, m: &Map<String, Value>) {
+        if crate::FLAT {
+            return;
+        }
         let Some(n) = m.get(KEY) else { return };
         let n = match Note::deserialize(n) {
             Ok(n) => n,
