@@ -53,14 +53,14 @@ jobs:
           export SKALD_HOME=$PWD
           mkdir -p target/lab/pictures
           shots() {
-            for v in "glass 2" "glass_rain 2" "hair 2" "faces 2" "eyes 2" "surfaces_fabric 2" "surfaces_store 2" "settings 2" "map 2" "heads_village 2" "flat_pixel 2" "flat_world 2" "climbing 2" "quadruped 2" "picture 2" "modes 2" "start 2" "models 2"; do
+            for v in "glass 2" "glass_rain 2" "hair 2" "faces 2" "eyes 2" "surfaces_fabric 2" "surfaces_store 2" "settings 2" "geometry 2" "story 2" "glass_breakage 2" "heads_village 2" "flat_pixel 2" "flat_world 2" "climbing 2" "quadruped 2" "picture 2" "modes 2" "start 2" "models 2"; do
               read -r scene at cam target <<< "$v"
               start=$SECONDS name=${scene}_${cam%%,*}
               timeout 700 target/fast/skald --game lab shot --scene "$scene" --at "$at" ${cam:+--cam=$cam --target=$target} --size 640x360 --quality medium --frames 12 -o "target/lab/pictures/${name}_$1.png" > "target/lab/pictures/${name}_$1.log" 2>&1 || echo "$name $1 FAILED"
               echo "$name $1 $((SECONDS - start)) s"
             done
           }
-          KEEP="glass glass_rain hair faces eyes surfaces_fabric surfaces_store settings map heads_village flat_pixel flat_world climbing quadruped picture modes start models"
+          KEEP="glass glass_rain hair faces eyes surfaces_fabric surfaces_store settings geometry story glass_breakage heads_village flat_pixel flat_world climbing quadruped picture modes start models"
           only() {
             for f in tests/lab/scenes/*.toml; do
               n=$(basename "$f" .toml)
