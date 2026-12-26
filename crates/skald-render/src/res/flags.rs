@@ -1,4 +1,5 @@
 use super::{GpuMesh, LayerDesc, MaterialDesc, Resources, own::OWN};
+use crate::gpu_types::{LayerGpu, MaterialGpu};
 use anyhow::{Result, bail, ensure};
 
 pub(super) const CUTOUT: u32 = 4096;
@@ -110,6 +111,17 @@ pub(super) fn relief(d: &MaterialDesc) -> f32 {
     if d.cutout { 0.0 } else { top.min(0.5) }
 }
 
+pub(super) fn sunk(m: MaterialGpu) -> MaterialGpu {
+    if m.relief == 0.0 {
+        return m;
+    }
+    let deep = |l: LayerGpu, uv: u32| {
+        let cheap = l.pom > 0.0 || m.flags & (uv | TERRAIN) != 0;
+        LayerGpu { pom: if cheap { l.pom.max(l.relief) } else { 0.0 }, ..l }
+    };
+    MaterialGpu { a: deep(m.a, UV_A), b: deep(m.b, UV_B), relief: 0.0, ..m }
+}
+
 pub(super) fn hex(d: &MaterialDesc, l: &LayerDesc) -> f32 {
     l.hex.unwrap_or(if d.special == "terrain" { 1.0 } else { -1.0 }).clamp(-1.0, 1.0)
 }
@@ -138,6 +150,18 @@ pub(super) fn wear(d: &MaterialDesc) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bytemuck::Zeroable;
+    #[test]
+    fn what_would_stand_out_sinks_in_where_nothing_can_stand_out() {
+        let of = |pom, relief| LayerGpu { pom, relief, ..LayerGpu::zeroed() };
+        let m = MaterialGpu { a: of(0.0, 0.08), b: of(0.1, 0.05), relief: 0.08, ..MaterialGpu::zeroed() };
+        let flags = |flags| sunk(MaterialGpu { flags, ..m });
+        let s = flags(TERRAIN);
+        assert_eq!((s.a.pom, s.b.pom, s.relief), (0.08, 0.1, 0.0));
+        assert_eq!((flags(UV_A).a.pom, flags(0).a.pom), (0.08, 0.0), "no second pass for it alone");
+        let flat = sunk(MaterialGpu { a: of(0.02, 0.05), ..MaterialGpu::zeroed() });
+        assert_eq!(flat.a.pom, 0.02);
+    }
     #[test]
     fn only_terrain_ages_unless_told_otherwise() {
         let of = |special: &str, w| wear(&MaterialDesc { special: special.into(), wear: w, ..Default::default() });
