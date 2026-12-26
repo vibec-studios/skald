@@ -1,13 +1,14 @@
 use super::{
-    gpu, list, shaders,
+    Host, gpu, list, shaders,
     shapes::{ball, round},
     state::{Line, state},
 };
 use crate::{
     Field, GlassDesc, GroomDesc, Instance, LayerDesc, Looks, MaterialDesc, Renderer, Seed, SkinDesc, View, view::Camera,
 };
-use anyhow::Result;
+use anyhow::{Result, ensure};
 use glam::{Mat4, Quat, Vec3};
+use skald_asset::Model;
 use skald_gpu::Menus;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -44,16 +45,16 @@ fn materials() -> Vec<(String, MaterialDesc)> {
 
 impl Stage {
     pub fn new() -> Result<Self> {
-        Self::on(false, Menus::Rich)
+        Self::on(Host::Strong, None)
     }
     pub fn with(way: Menus) -> Result<Self> {
-        Self::on(true, way)
+        Self::on(Host::Intel, Some(way))
     }
-    fn on(weak: bool, way: Menus) -> Result<Self> {
+    pub fn on(host: Host, way: Option<Menus>) -> Result<Self> {
         static TURN: Mutex<()> = Mutex::new(());
         let turn = TURN.lock().unwrap_or_else(PoisonError::into_inner);
-        let gpu = gpu(weak, way != Menus::Rich)?;
-        gpu.draw_menus(way);
+        let gpu = gpu(host)?;
+        way.into_iter().for_each(|w| gpu.draw_menus(w));
         let mut r = Renderer::new(&gpu, shaders()?)?;
         r.res.set_materials(&materials())?;
         let mut s = Self { r, views: vec![View::default()], parts: vec![], out: SIZE, _turn: turn };
@@ -96,11 +97,14 @@ impl Stage {
         lines.filter(|l| matches!(l, Line::Work { text, .. } if text.contains(what))).count()
     }
     pub fn figure(&mut self, material: &str, at: Vec3) -> Result<()> {
-        let mesh = self.r.res.mesh(material, ball(material, true)?)?;
-        let skinned = Some(self.r.res.add_skinned(mesh, 1)?);
-        let new = Instance { skinned, origin: Some((at, 2.0)), ..Instance::new(mesh, Mat4::from_translation(at)) };
-        self.add(new);
-        Ok(())
+        self.person(material, ball(material, true)?, at).map(drop)
+    }
+    pub fn person(&mut self, name: &str, model: Model, at: Vec3) -> Result<u32> {
+        let mesh = self.r.res.mesh(name, model)?;
+        let who = self.r.res.add_skinned(mesh, 1)?;
+        let place = Instance::new(mesh, Mat4::from_translation(at));
+        self.add(Instance { skinned: Some(who), origin: Some((at, 2.0)), ..place });
+        Ok(who)
     }
     fn add(&mut self, mut new: Instance) {
         for v in &mut self.views {
@@ -114,12 +118,12 @@ impl Stage {
         Ok(s)
     }
     pub fn weak() -> Result<Self> {
-        let mut s = Self::on(true, Menus::Rich)?;
+        let mut s = Self::on(Host::Weak, None)?;
         s.scenery()?;
         Ok(s)
     }
     pub fn intel() -> Result<Self> {
-        let mut s = Self::with(Menus::Plain)?;
+        let mut s = Self::on(Host::Intel, None)?;
         s.scenery()?;
         Ok(s)
     }
@@ -139,6 +143,8 @@ impl Stage {
                 self.r.render_split(&mut self.views, &self.parts, self.out, None, None)?;
             }
         }
+        let faults = std::mem::take(&mut state().faults);
+        ensure!(faults.is_empty(), "a real card would not take this:\n{}", faults.join("\n"));
         Ok(())
     }
     pub fn check(mut self, name: &str, show: &[usize]) -> Result<()> {
