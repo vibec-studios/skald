@@ -1,7 +1,6 @@
 use super::{
     Host, engine,
     every::{drawn, every_brush, idle},
-    real_shaders,
     scenes::{fill, ribbon, stain},
     shapes::ball,
     stage::{Stage, materials},
@@ -17,6 +16,9 @@ use bytemuck::Zeroable;
 use glam::{Mat4, Vec3};
 use skald_gpu::ShaderPaths;
 use std::sync::Arc;
+
+#[cfg(test)]
+mod tests;
 
 const SET: &str = "slate";
 const OWN_ITEM: u32 = 8;
@@ -188,9 +190,9 @@ fn plays(host: Host, folder: &str, shaders: ShaderPaths) -> Result<usize> {
     println!("{host:?}, {folder}: {} numbers, {} times a game could choose", state.tried, state.given);
     Ok(state.given)
 }
-fn plays_alone(shaders: ShaderPaths) -> Result<()> {
+fn plays_alone(folder: &str, name: &str, shaders: ShaderPaths) -> Result<()> {
     let mut s = Stage::real(Host::Strong, shaders)?;
-    let files = files("tests/lab/shaders")?.into_iter().filter(|f| f.name == "frost").collect();
+    let files = files(folder)?.into_iter().filter(|f| f.name == name).collect();
     s.r.ready_for(files, false, false)?;
     s.set(SET)?;
     let worn: Vec<_> = worn(&s.r.res.own.shelf.clone().shaders).into_iter().take(1).collect();
@@ -200,26 +202,5 @@ fn plays_alone(shaders: ShaderPaths) -> Result<()> {
     moves(&mut s, 3)?;
     s.right()?;
     ensure!(idle()[1].contains(ALONE), "{ALONE} was never tried");
-    Ok(())
-}
-
-#[test]
-fn shaders_of_a_game_reach_only_for_pictures_that_are_there() -> Result<()> {
-    let Some(shaders) = real_shaders() else { return Ok(()) };
-    let mut wrong = vec![];
-    for host in [Host::Plays("uhd"), Host::Strong] {
-        let mut given = 0;
-        for folder in ["tests/lab/shaders", "crates/skald-start/shaders"] {
-            match plays(host, folder, shaders.clone()) {
-                Ok(n) => given += n,
-                Err(e) => wrong.push(format!("{e:#}")),
-            }
-        }
-        if given == 0 {
-            wrong.push(format!("{host:?}: no shader ever took a picture that a game chose"));
-        }
-    }
-    wrong.extend(plays_alone(shaders).err().map(|e| format!("a shader alone: {e:#}")));
-    ensure!(wrong.is_empty(), "{}", wrong.join("\n"));
     Ok(())
 }
