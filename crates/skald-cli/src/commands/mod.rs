@@ -6,6 +6,7 @@ mod change;
 pub mod cost;
 pub mod debug;
 mod describe;
+mod ears;
 mod eval;
 mod help;
 mod inspect;

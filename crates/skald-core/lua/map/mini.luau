@@ -50,7 +50,8 @@ return function(X)
             ui:icon(m.icon, px - s / 2, py - s / 2 - up, s, m.color, 1)
             ui:pop()
             if o.names and m.name then
-                ui:label(px, py + s / 2 + 3, m.name, { style = "small", size = 13, align = 0.5, shadow = 1 })
+                local o = { style = "small", size = 13, align = 0.5, shadow = 1, outline = 0.07 }
+                ui:label(px, py + s / 2 + 3, m.name, o)
             end
         end
     end
@@ -69,7 +70,7 @@ return function(X)
         ui:push({ alpha = a })
         X.paint(x, y, s, s, { u - hu, v - hv, u + hu, v + hv }, { round = true, icon = 17 })
         ui:ring(x + s / 2, y + s / 2, s / 2 + 1, 2.5, 1, U.faded(C.accent, 0.55))
-        local north = { style = "caption", size = 13, align = 0.5, spacing = 0, shadow = 1 }
+        local north = { style = "caption", size = 13, align = 0.5, spacing = 0, shadow = 1, outline = 0.07 }
         ui:label(x + s / 2, y - 20, tr("compass.N", nil, "N"), north)
         ui:pop()
     end, 21)

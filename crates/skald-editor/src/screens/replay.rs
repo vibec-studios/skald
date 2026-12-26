@@ -51,7 +51,7 @@ fn one(ui: &mut Ui, name: &str, a: &Words) {
         "label" => label(ui, a),
         "icon" => {
             let color = a.ink(4).unwrap_or(WHITE);
-            if !ui.icon(a.text(0), a.n(1), a.n(2), a.n(3), color, a.n(5)) {
+            if !ui.icon(a.text(0), a.n(1), a.n(2), a.n(3), color, [a.n(5), a.n(6)]) {
                 blank(ui, [a.n(1), a.n(2), a.n(3), a.n(3)]);
             }
         }
@@ -113,6 +113,7 @@ fn label(ui: &mut Ui, a: &Words) {
     put(&mut s.spacing, "spacing");
     put(&mut s.line, "line");
     put(&mut s.shadow, "shadow");
+    put(&mut s.outline, "outline");
     put(&mut s.bold, "bold");
     s.color = o.get("color").and_then(ink).unwrap_or(s.color);
     s.font = o.get("font").and_then(Value::as_str).map_or(s.font, String::from);

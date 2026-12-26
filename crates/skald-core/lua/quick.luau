@@ -135,12 +135,14 @@ on_draw(function()
         else
             ui:icon(d.icon, x - s * 0.5, y - s * 0.5, s, tone)
         end
-        if n > 1 then ui:label(x, y + s * 0.5, P.count(n), { style = "small", size = 14, align = 0.5, shadow = 1 }) end
+        local o = { style = "small", size = 14, align = 0.5, shadow = 1, outline = 0.07 }
+        if n > 1 then ui:label(x, y + s * 0.5, P.count(n), o) end
         if bag.mine.worn[d.slot or ""] == id then ui:ring(x, y, s - 5, 2, 1, C.accent) end
     end
     local id = at and list[at]
     if id then
-        ui:label(cx, cy - 22, bag.name(id), { style = "heading", size = 22, align = 0.5, shadow = 1, max = r * 1.3 })
+        local style = { style = "heading", size = 22, align = 0.5, shadow = 1, outline = 0.07, max = r * 1.3 }
+        ui:label(cx, cy - 22, bag.name(id), style)
         local d = bag.item(id)
         local does = if d.slot then tr("ui.put_on", nil, "Put on") else tr("ui.use", nil, "Use")
         ui:label(cx, cy + 14, does, { style = "small", size = 16, align = 0.5, color = C.dim })
