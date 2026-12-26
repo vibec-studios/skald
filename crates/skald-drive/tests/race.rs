@@ -8,32 +8,7 @@ use skald_drive::{
 use std::sync::Arc;
 
 const RING: &str = include_str!("ring.toml");
-const LOOP: &str = r#"
-width = 8.5
-start = 22
-columns = "x z"
-points = """
-0 48
-0 8
-0 -34
-9 -56
-30 -61
-45 -45
-40 -22
-50 -4
-70 5
-76 25
-60 39
-40 32
-26 42
-27 62
-14 74
-2 66
-"""
-[grid]
-slots = 8
-gap = 4
-"#;
+const LOOP: &str = include_str!("loop.toml");
 const DT: f32 = 1.0 / 60.0;
 struct Racer {
     car: Car,

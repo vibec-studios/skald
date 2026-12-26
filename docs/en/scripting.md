@@ -555,7 +555,7 @@ The screen is always 1080 units high and `ui.width` wide, whatever the resolutio
 
 | Method | |
 |---|---|
-| `ui:text(x, y, text, { size, color, align, spacing, shadow, outline, weight })` | `y` is the baseline, `align` 0, 0.5 or 1. Returns the width. Default size 22. `weight = 0.1` thickens the strokes, which helps text below size 16. `outline = 0.07` draws a dark edge, as a share of the size and at most 0.12, so that text can be read on any ground. |
+| `ui:text(x, y, text, { size, color, align, spacing, shadow, outline, weight })` | `y` is the baseline, `align` 0, 0.5 or 1. Returns the width. Default size 22. `weight = 0.1` thickens the strokes, which helps text below size 16. `outline = 0.07` draws a dark edge, as a share of the size and at most 0.12, so that text can be read on any ground. Without it `text_outline` of [`ui.toml`](ui.md#text) counts, 0.04 in a new game. |
 | `ui:measure(text, size, spacing)` | Width |
 | `ui:wrap(text, size, max)` | List of lines |
 | `ui:rect(x, y, w, h, color, radius, soft)` | |

@@ -63,13 +63,17 @@ pub const EDIT: &[Action] = &[
     .when(some),
     edit("edit.delete", "Delete", "Delete", icons::TRASH, |cx| delete(cx.ed)).when(some),
     edit("edit.rename", "Rename …", "F2", icons::TEXTBOX, |cx| {
-        if let Some(name) = objects::own_name(cx.ed) {
+        if let Some((item, name)) = objects::own_name(cx.ed) {
             let hint = "Unique among its brothers. What names it in the scene is changed along with it";
-            cx.ed.prompt = Some(Prompt::new("Rename", hint, &name, |cx, text| objects::rename(cx.ed, text)));
+            let run = move |cx: &mut Cx, text: &str| objects::rename(cx.ed, item, text);
+            cx.ed.prompt = Some(Prompt::new("Rename", hint, &name, run));
             return;
         }
         let Some(i) = cx.ed.select.primary().and_then(|i| cx.ed.docs.p.info(i.thing)) else { return };
-        cx.ed.prompt = Some(Prompt::new("Rename", "Unique in the scene, scripts find it by this", &i.name, rename));
+        let (id, hint) = (i.id, "Unique in the scene, scripts find it by this");
+        cx.ed.prompt = Some(Prompt::new("Rename", hint, &i.name, move |cx, text| {
+            cx.ed.edit("Rename", |p| p.set(id, "name", text.trim().into()));
+        }));
     })
     .when(some),
     edit("edit.group", "Put into a group …", "Ctrl+G", icons::FOLDER_PLUS, |cx| {
@@ -78,15 +82,20 @@ pub const EDIT: &[Action] = &[
         }
         let old = cx.ed.select.primary().and_then(|i| cx.ed.docs.p.info(i.thing)).map(|i| i.group);
         let hint = "Folder in the hierarchy, levels with /, empty for none";
-        cx.ed.prompt = Some(Prompt::new("Put into a group", hint, &old.unwrap_or_default(), group));
+        let ids = cx.ed.select.things();
+        cx.ed.prompt = Some(Prompt::new("Put into a group", hint, &old.unwrap_or_default(), move |cx, text| {
+            cx.ed.edit("Put into a group", |p| p.set_group(&ids, text.trim()));
+        }));
     })
     .when(some)
     .gap(),
     edit("edit.prefab", "Make a prefab …", "", icons::PACKAGE, |cx| {
         let hint = "File in prefabs/, usable in every scene";
-        let own = objects::own_name(cx.ed).map(|n| skald_start::slug(&n)).unwrap_or_default();
+        let own = objects::own_name(cx.ed).map(|n| skald_start::slug(&n.1)).unwrap_or_default();
         let free = if cx.ed.docs.p.has(&format!("prefabs/{own}.toml")) { "" } else { own.as_str() };
-        cx.ed.prompt = Some(Prompt::new("Make a prefab of the selection", hint, free, prefab));
+        let items = cx.ed.select.items().to_vec();
+        let run = move |cx: &mut Cx, text: &str| prefab(cx, &items, text);
+        cx.ed.prompt = Some(Prompt::new("Make a prefab of the selection", hint, free, run));
     })
     .when(some),
     edit("edit.unpack", "Unpack the prefab", "", icons::ARROWS_OUT, |cx| {
@@ -237,20 +246,11 @@ fn delete(ed: &mut Editor) {
 pub fn count(n: usize) -> String {
     if n == 1 { "1 thing".into() } else { format!("{n} things") }
 }
-fn rename(cx: &mut Cx, text: &str) {
-    let Some(i) = cx.ed.select.primary() else { return };
-    let text = text.trim().to_string();
-    cx.ed.edit("Rename", |p| p.set(i.thing, "name", text.into()));
-}
-fn group(cx: &mut Cx, text: &str) {
-    let ids = cx.ed.select.things();
-    cx.ed.edit("Put into a group", |p| p.set_group(&ids, text.trim()));
-}
-fn prefab(cx: &mut Cx, text: &str) {
+fn prefab(cx: &mut Cx, items: &[Item], text: &str) {
     if on_objects(cx.ed) {
-        return objects::prefab(cx.ed, text);
+        return objects::prefab(cx.ed, items, text);
     }
-    let ids = cx.ed.select.things();
+    let ids: Vec<ThingId> = items.iter().map(|i| i.thing).collect();
     let new = cx.ed.edit(&format!("Make the prefab {text}"), |p| p.make_prefab(&ids, text.trim(), None));
     if let Some(id) = new {
         cx.ed.select.only(id);

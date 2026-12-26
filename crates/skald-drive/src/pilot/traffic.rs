@@ -3,6 +3,7 @@ use crate::track::{Line, Pace, Road};
 
 const STILL: f32 = 0.5;
 const CREEP: f32 = 3.0;
+const GENTLE: f32 = 1.5;
 
 impl Pilot {
     #[allow(clippy::too_many_arguments)]
@@ -60,7 +61,11 @@ impl Pilot {
             if (o.t - t).abs() < half + o.half.y + 0.15 {
                 let safe = 1.2 + (1.0 - brave) * 2.5 + v * 0.05 * (1.4 - brave);
                 let left = gap - safe;
-                let ends = o.v + if left < 0.0 { left * 1.6 } else { (left * 0.9).min((left * 14.0).sqrt()) };
+                let ends = o.v
+                    + match left < 0.0 {
+                        true => (left * 1.6).max(-GENTLE - 2.0 * gap.max(0.0)),
+                        false => (left * 0.9).min((left * 14.0).sqrt()),
+                    };
                 let creep = if o.v.abs() < STILL && best.is_some() { (gap - 1.0).max(0.0) * 4.0 } else { 0.0 };
                 let creep = creep.sqrt().min(CREEP);
                 most = most.min(ends.max(creep));

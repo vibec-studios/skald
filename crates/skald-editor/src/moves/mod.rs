@@ -46,7 +46,8 @@ const ACTIONS: &[Action] = &[
     Action::new("moves.rename", "Rename the state …", "", |cx| {
         let Some(old) = cx.ed.moves.pick.clone() else { return };
         let hint = "Ways to it change as well. Scripts that name it do not";
-        cx.ed.prompt = Some(Prompt::new("Rename the state", hint, &old, rename));
+        let (file, name) = (path(cx), old.clone());
+        cx.ed.prompt = Some(Prompt::new("Rename the state", hint, &name, move |cx, new| rename(cx, &file, &old, new)));
     })
     .icon(icons::PENCIL_SIMPLE)
     .when(|cx| cx.ed.moves.pick.as_ref().is_some_and(|p| !p.starts_with('*'))),
@@ -82,11 +83,13 @@ fn add(cx: &mut Cx, name: &str) {
         cx.ed.moves.pick = Some(name);
     }
 }
-fn rename(cx: &mut Cx, new: &str) {
-    let (file, new) = (path(cx), new.trim().to_string());
-    let Some(old) = cx.ed.moves.pick.clone().filter(|o| *o != new) else { return };
-    if cx.ed.edit(&format!("Rename state {old}"), |p| p.rename_state(&file, &old, &new)).is_some() {
-        cx.ed.moves.pick = Some(new);
+fn rename(cx: &mut Cx, file: &str, old: &str, new: &str) {
+    let new = new.trim();
+    if new == old || cx.ed.edit(&format!("Rename state {old}"), |p| p.rename_state(file, old, new)).is_none() {
+        return;
+    }
+    if path(cx) == file && cx.ed.moves.pick.as_deref() == Some(old) {
+        cx.ed.moves.pick = Some(new.into());
     }
 }
 

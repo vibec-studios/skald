@@ -187,10 +187,12 @@ impl Pilot {
         target = target.min(out.unwrap_or(f32::MAX));
         let free = pit.is_none_or(|(p, _)| !p.busy(p.along(r, me.s)));
         let hopes = if free && out.is_none() && self.jammed(r, me.s, long, most, near) { target } else { 0.0 };
+        let mut alone = target;
         target = target.min(most);
         let ahead = (next - near_v) / 4.0 * v;
         if let Some((p, stop)) = &pit {
-            target = target.min(p.most(p.along(r, me.s), stop.stand, !stop.go, 6.5));
+            alone = alone.min(p.most(p.along(r, me.s), stop.stand, !stop.go, 6.5));
+            target = target.min(alone);
         }
         self.want = target;
         let lost = target - v;
@@ -199,7 +201,9 @@ impl Pilot {
         if lost > -0.25 && ahead > -1.5 {
             p.throttle = (lost * 0.7 + 0.35).clamp(0.0, 1.0);
         } else {
-            p.brake = ((-ahead).max(0.0) / hold - lost * 0.22).clamp(0.0, 1.0);
+            let needs = |target: f32| ((-ahead).max(0.0) / hold - (target - v) * 0.22).clamp(0.0, 1.0);
+            let spare = (1.0 - part * part).sqrt().max(0.15);
+            p.brake = needs(target).min(spare).max(needs(alone));
         }
         if target < 0.5 {
             (p.throttle, p.brake) = (0.0, if v > 0.6 { p.brake.max(0.35) } else { 0.0 });
