@@ -48,6 +48,7 @@ None of them is needed. They count for one start of the program.
 | `SKALD_VRAM` | Pretend the graphics card has only so many MB, for example `SKALD_VRAM=6000`, at least 1024: to try a large scene as a small card sees it |
 | `SKALD_AS` | `hd620`, `gtx1060` or `uhd`: hide everything this [old card](graphics-cards.md#play-an-old-card) does not have, to see what a game does there |
 | `SKALD_PLAIN` | `0` to `3`: which of the [simple ways](graphics-cards.md#menus-in-a-simple-way) draws the menus and displays of a game. Without it the card decides |
+| `SKALD_LEAVE_OUT` | `clouds,water`: draw without these [parts](graphics-cards.md#what-lost-the-card-is-left-out), to find out which one loses the graphics card |
 | `SKALD_WITHOUT`, `SKALD_WITH` | Switch [optional features](graphics-cards.md#optional-features) of the card off or on, several with commas |
 | `SKALD_LOG` | `debug` writes more: the last line before a crash of the driver names the pipeline it was working on |
 | `SKALD_COLD` | `1`: start as if this graphics card had never seen the game, to measure [the first start](shipping.md#the-first-start-on-another-computer) |
@@ -697,7 +698,7 @@ skald scene split                                 # divide long files
 
 ### `skald upgrade [--objects] [--packages] [--dry] [--undo]`
 
-Brings a game of an older Skald up to this one, with the [names that changed in 0.3.0](changed-names.md), and writes the version, or `nightly`, into `engine` of [`game.toml`](scene-format.md#gametoml). `--dry` only says what would change. Running it twice changes nothing.
+Brings a game of an older Skald up to this one, step by step in [From 0.2 to 0.3](upgrade-to-0-3.md), with the [names that changed in 0.3.0](changed-names.md), and writes the version, or `nightly`, into `engine` of [`game.toml`](scene-format.md#gametoml). `--dry` only says what would change. Running it twice changes nothing.
 
 Scenes, prefabs and scripts keep their form, unless you ask for the new one: `--objects` turns them into objects, see [From the old form](objects.md#from-the-old-form). Both forms run. Games that players saved before that still load, but what was a part starts anew in them: doors stand as in the scene, health is full. If the game has parts, the command says so before it writes, and `saved_games` of the answer too, also with `--dry`.
 
@@ -707,7 +708,7 @@ The answer has `changed` (the files), `look_at` (`file`, `line` and `why`: place
 
 After a power cut `skald upgrade --undo` puts the old files back, and so does the next `skald upgrade`. What it needs for that lies in the folder of the game, which may have moved in the meantime. Until then `skald dev`, `play`, `test`, `build` and the editor say that only some of the files are new.
 
-`--undo` also takes a finished upgrade back, the last one first. `taken_back` of the answer names the files, `new_files` the folder that keeps them as the upgrade had made them. If one of them was changed since the upgrade, nothing happens and the message names it. The files from before are in `cache/upgrade/`: without this folder there is no way back.
+`--undo` also takes a finished upgrade back, the last one first, together with the packages that `--packages` added. The editor may stay open. `taken_back` of the answer names the files, `new_files` the folder that keeps them as the upgrade had made them. If one of them was changed since the upgrade, nothing happens and the message names it. The files from before are in `cache/upgrade/`: without this folder there is no way back.
 
 ### `skald types`
 
