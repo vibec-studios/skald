@@ -4,7 +4,6 @@ use std::collections::{BTreeSet, HashSet};
 const PUSH: u32 = 9;
 const LOCAL: [u32; 2] = [7, 6];
 const DEEP: usize = 60;
-const NEAR: u32 = 64;
 
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub(super) enum From {
@@ -16,6 +15,7 @@ pub(super) enum From {
 pub(super) struct Place {
     pub from: From,
     pub add: u32,
+    pub name: String,
     pub each: Vec<(u32, u32)>,
 }
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
@@ -39,6 +39,7 @@ pub(super) struct Reach {
     pub whole: bool,
     pub value: Value,
     pub asked: bool,
+    pub near: Vec<String>,
 }
 
 pub(super) fn reach(c: &Code) -> BTreeSet<Reach> {
@@ -55,8 +56,10 @@ pub(super) fn reach(c: &Code) -> BTreeSet<Reach> {
         let (solid, whole) = (image[2] == 2, c.of(image[1]).0 == op::TYPE_INT);
         let mut t = Trace { c, seen: HashSet::new() };
         for value in t.value(w[3], &[], 0) {
-            let asked = value.place().is_some_and(|p| asked.iter().any(|a| p.is_near(a)));
-            out.insert(Reach { binding, solid, whole, value, asked });
+            let near = asked.iter().filter(|a| value.place().is_some_and(|p| p.from == a.from));
+            let near: BTreeSet<_> = near.map(|a| a.name.clone()).collect();
+            let asked = value.place().is_some_and(|p| asked.contains(p));
+            out.insert(Reach { binding, solid, whole, value, asked, near: near.into_iter().collect() });
         }
     }
     out
@@ -140,13 +143,14 @@ impl Trace<'_> {
         if let Some((var, at)) = self.local(ptr) {
             return self.stored(var, &joined(&at, path), deep);
         }
-        let mut ty = self.c.pointee(self.c.type_of(ptr));
+        let c = self.c;
+        let mut ty = c.pointee(c.type_of(ptr));
         let mut out = self.pointer(ptr, deep);
         let mut held = None;
         for n in path {
             let Some((inner, step)) = self.c.within(ty, held, *n) else { return vec![Value::Lost(ty)] };
             held = n.map(|n| (ty, n));
-            out.iter_mut().for_each(|p| go(p, step));
+            out.iter_mut().for_each(|p| go(p, step, c.name(held)));
             ty = inner;
         }
         out.into_iter()
@@ -178,9 +182,11 @@ impl Trace<'_> {
     }
     fn pointer(&mut self, ptr: u32, deep: usize) -> Vec<Place> {
         let c = self.c;
-        let lost = |k| vec![Place { from: From::Lost(k), add: 0, each: vec![] }];
+        let lost = |k| vec![Place { from: From::Lost(k), add: 0, name: String::new(), each: vec![] }];
         match c.of(ptr) {
-            (op::VARIABLE, w) if w[2] == PUSH => vec![Place { from: From::Push, add: 0, each: vec![] }],
+            (op::VARIABLE, w) if w[2] == PUSH => {
+                vec![Place { from: From::Push, add: 0, name: String::new(), each: vec![] }]
+            }
             (kind @ (op::CHAIN | op::CHAIN_INSIDE | op::PTR_CHAIN | op::PTR_CHAIN_INSIDE), w) => {
                 let mut out = self.pointer(w[2], deep + 1);
                 let mut ty = c.pointee(c.type_of(w[2]));
@@ -188,7 +194,7 @@ impl Trace<'_> {
                 if matches!(kind, op::PTR_CHAIN | op::PTR_CHAIN_INSIDE) {
                     let size = c.stride(c.type_of(w[2])).unwrap_or(0);
                     let step = c.constant(rest[0]).map_or(Step::Each(size, ENDLESS), |n| Step::Add(n * size));
-                    out.iter_mut().for_each(|p| go(p, step));
+                    out.iter_mut().for_each(|p| go(p, step, None));
                     rest = &rest[1..];
                 }
                 let mut held = None;
@@ -196,7 +202,7 @@ impl Trace<'_> {
                     let n = c.constant(*i);
                     let Some((inner, step)) = c.within(ty, held, n) else { return lost(ty) };
                     held = n.map(|n| (ty, n));
-                    out.iter_mut().for_each(|p| go(p, step));
+                    out.iter_mut().for_each(|p| go(p, step, c.name(held)));
                     ty = inner;
                 }
                 out
@@ -209,10 +215,10 @@ impl Trace<'_> {
                     Value::Read(p, turns) => {
                         let plus = |t: &Turn| if let Turn::Plus(n) = t { Some(*n) } else { None };
                         let add = turns.iter().filter_map(plus).sum();
-                        Place { from: From::At(Box::new(p)), add, each: vec![] }
+                        Place { from: From::At(Box::new(p)), add, name: String::new(), each: vec![] }
                     }
-                    Value::Fixed(n) => Place { from: From::Lost(n), add: 0, each: vec![] },
-                    Value::Lost(k) => Place { from: From::Lost(k), add: 0, each: vec![] },
+                    Value::Fixed(n) => Place { from: From::Lost(n), add: 0, name: String::new(), each: vec![] },
+                    Value::Lost(k) => Place { from: From::Lost(k), add: 0, name: String::new(), each: vec![] },
                 };
                 all.into_iter().map(from).collect()
             }
@@ -222,11 +228,6 @@ impl Trace<'_> {
 impl Value {
     pub(super) fn place(&self) -> Option<&Place> {
         if let Self::Read(p, _) = self { Some(p) } else { None }
-    }
-}
-impl Place {
-    fn is_near(&self, other: &Self) -> bool {
-        self.from == other.from && self.add.abs_diff(other.add) <= NEAR
     }
 }
 impl Turn {
@@ -262,7 +263,10 @@ fn turned(c: &Code, kind: u32, w: &[u32]) -> Option<(u32, Vec<Turn>)> {
         _ => None,
     }
 }
-fn go(p: &mut Place, step: Step) {
+fn go(p: &mut Place, step: Step, name: Option<String>) {
+    if let Some(n) = name {
+        p.name = n;
+    }
     match step {
         Step::Add(n) => p.add += n,
         Step::Each(n, count) => p.each.push((n, count)),

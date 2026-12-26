@@ -87,10 +87,12 @@ fn asks(code: &[u32]) -> Asks {
 
 impl Gpu {
     pub(super) fn accepts(&self, shader: &str, code: &[u32]) -> Result<()> {
-        let Some(role) = &self.role else { return Ok(()) };
-        let (a, card, parts) = (asks(code), &role.name, self.extras.parts());
-        let lacks: Vec<_> = a.features.into_iter().filter(|f| !role.can(f) || is_off(f, &parts)).collect();
+        let (a, parts, role) = (asks(code), self.extras.parts(), self.role.as_ref());
+        let card = role.map_or(&self.limits.name, |r| &r.name);
+        let can = |f: &str| !is_off(f, &parts) && role.is_none_or(|r| r.can(f));
+        let lacks: Vec<_> = a.features.iter().copied().filter(|f| !can(f)).collect();
         ensure!(lacks.is_empty(), "{shader} needs {}, which Skald does not have on {card}.", missing_words(&lacks));
+        let Some(role) = role else { return Ok(()) };
         let group = a.group.unwrap_or([1; 3]);
         let points: u64 = group.iter().map(|g| *g as u64).product();
         let most = role.limit("max_compute_work_group_invocations");

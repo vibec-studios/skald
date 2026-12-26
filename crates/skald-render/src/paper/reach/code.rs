@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 pub(super) mod op {
+    pub const MEMBER_NAME: u32 = 6;
     pub const ENTRY: u32 = 15;
     pub const TYPE_INT: u32 = 21;
     pub const TYPE_FLOAT: u32 = 22;
@@ -57,6 +58,7 @@ pub(super) struct Code {
     pub starts: Vec<usize>,
     marks: HashMap<(u32, u32), u32>,
     member: HashMap<(u32, u32, u32), u32>,
+    names: HashMap<(u32, u32), String>,
     pub params: HashMap<u32, (u32, usize)>,
     pub calls: HashMap<u32, Vec<usize>>,
     pub returns: HashMap<u32, Vec<u32>>,
@@ -75,6 +77,7 @@ impl Code {
             match kind {
                 op::DECORATE => drop(c.marks.insert((w[1], w[2]), w.get(3).copied().unwrap_or(1))),
                 op::MEMBER_DECORATE => drop(c.member.insert((w[1], w[2], w[3]), w.get(4).copied().unwrap_or(1))),
+                op::MEMBER_NAME => drop(c.names.insert((w[1], w[2]), text(&w[3..]))),
                 op::FUNCTION => (inside, nr) = (w[2], 0),
                 op::PARAMETER => {
                     c.params.insert(w[2], (inside, nr));
@@ -95,11 +98,7 @@ impl Code {
     }
     pub fn entry(&self) -> String {
         let all = self.starts.iter().map(|i| self.line(*i)).filter(|l| l.0 == op::ENTRY);
-        let text = |w: &[u32]| {
-            let bytes: Vec<u8> = w[2..].iter().flat_map(|w| w.to_le_bytes()).take_while(|b| *b != 0).collect();
-            String::from_utf8_lossy(&bytes).into_owned()
-        };
-        all.map(|l| text(l.1)).collect::<Vec<_>>().join(" + ")
+        all.map(|l| text(&l.1[2..])).collect::<Vec<_>>().join(" + ")
     }
     pub fn line(&self, i: usize) -> (u32, &[u32]) {
         let n = (self.words[i] >> 16).max(1) as usize;
@@ -123,6 +122,9 @@ impl Code {
     }
     pub fn place(&self, var: u32) -> Option<[u32; 2]> {
         Some([*self.marks.get(&(var, SET))?, *self.marks.get(&(var, BINDING))?])
+    }
+    pub fn name(&self, of: Option<(u32, u32)>) -> Option<String> {
+        self.names.get(&of?).cloned()
     }
     pub fn stride(&self, ty: u32) -> Option<u32> {
         self.marks.get(&(ty, STRIDE)).copied()
@@ -159,6 +161,10 @@ impl Code {
 pub(super) enum Step {
     Add(u32),
     Each(u32, u32),
+}
+fn text(w: &[u32]) -> String {
+    let bytes: Vec<u8> = w.iter().flat_map(|w| w.to_le_bytes()).take_while(|b| *b != 0).collect();
+    String::from_utf8_lossy(&bytes).into_owned()
 }
 fn made(kind: u32) -> Option<usize> {
     match kind {
