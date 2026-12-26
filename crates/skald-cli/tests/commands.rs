@@ -4,6 +4,8 @@ mod agents;
 mod asking;
 #[path = "commands/first_game.rs"]
 mod first_game;
+#[path = "commands/gate.rs"]
+mod gate;
 #[path = "commands/git.rs"]
 mod git;
 #[path = "commands/guides.rs"]
@@ -152,8 +154,7 @@ impl Editor {
         }
     }
     fn ends_well(mut self) {
-        let good = self.child.wait().unwrap().success();
-        assert!(good, "{}", fs::read_to_string(&self.log).unwrap());
+        assert!(self.child.wait().unwrap().success(), "{}", fs::read_to_string(&self.log).unwrap());
     }
 }
 impl Drop for Editor {

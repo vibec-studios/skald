@@ -48,6 +48,8 @@ pub struct Sync {
     pub posed: bool,
     pub written: bool,
     outside: bool,
+    own: Option<String>,
+    held: Option<(Instant, u64)>,
     pub foreign: HashMap<ThingId, Instant>,
 }
 

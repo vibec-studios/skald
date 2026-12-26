@@ -97,6 +97,8 @@ panel "Settings"
   button "Usual keys of Make a prefab …" hidden
   row "Unpack the prefab" hidden
   button "Usual keys of Unpack the prefab" hidden
+  row "Make a variant …" hidden
+  button "Usual keys of Make a variant …" hidden
   row "Set down on the surface below" = "End" hidden
   button "Usual keys of Set down on the surface below" hidden
   row "Select all" = "Ctrl+A" hidden

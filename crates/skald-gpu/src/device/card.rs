@@ -1,4 +1,5 @@
 use super::{
+    PAPER,
     demands::{self, Lacks},
     role::Role,
     words::{missing_words, old_driver},
@@ -45,9 +46,11 @@ pub(super) struct Card {
 }
 impl Card {
     pub fn best(instance: &ash::Instance) -> Result<Self> {
+        Self::best_as(instance, Role::wanted()?)
+    }
+    pub fn best_as(instance: &ash::Instance, role: Option<Role>) -> Result<Self> {
         let mut best: Option<(Rank, Self)> = None;
         let mut missing = vec![];
-        let role = Role::wanted()?;
         for (phys, name) in asked(instance)? {
             let props = unsafe { instance.get_physical_device_properties(phys) };
             let exts = match extensions(instance, phys, role.as_ref()) {
@@ -88,6 +91,9 @@ impl Card {
         Ok(Self { family: family(instance, card.phys)?, side: side(instance, card.phys, most), ..card })
     }
 
+    pub fn is_paper(&self) -> bool {
+        self.name == PAPER
+    }
     pub fn limits(&self, instance: &ash::Instance) -> Result<Limits> {
         let mut asp = vk::PhysicalDeviceAccelerationStructurePropertiesKHR::default();
         let mut drv = vk::PhysicalDeviceDriverProperties::default();
