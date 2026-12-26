@@ -11,12 +11,16 @@ use skald_editor::{
     keys::Chord,
     projects::Projects,
 };
-use std::path::{Path, PathBuf};
+use std::{
+    path::{Path, PathBuf},
+    time::Duration,
+};
 
 pub struct Hand {
     pub events: Vec<Event>,
     pub mods: Modifiers,
     pub mouse: Pos2,
+    pub patience: Duration,
     pub notes: Notes,
 }
 #[derive(Default)]
@@ -30,7 +34,7 @@ pub struct Notes {
 impl Default for Hand {
     fn default() -> Self {
         let (mods, mouse) = (Modifiers::NONE, Pos2::new(-10.0, -10.0));
-        Self { events: vec![], mods, mouse, notes: Notes::default() }
+        Self { events: vec![], mods, mouse, patience: Duration::from_secs(180), notes: Notes::default() }
     }
 }
 pub fn modifiers(keys: &str) -> Result<Modifiers> {

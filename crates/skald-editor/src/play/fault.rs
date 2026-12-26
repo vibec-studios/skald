@@ -51,15 +51,19 @@ pub fn ui(ui: &mut Ui, cx: &mut Cx, r: Rect) -> Option<Rect> {
     Some(at)
 }
 fn short(text: &str) -> &str {
-    let text = text.strip_prefix("[script]").unwrap_or(text).trim_start();
-    text.lines().next().unwrap_or_default()
+    let text = text.lines().next().unwrap_or_default();
+    let from = crate::console::place(text).and_then(|p| text.find(&p));
+    let rest = &text[from.unwrap_or(0)..];
+    rest.strip_prefix("[script]").unwrap_or(rest).trim_start()
 }
 
 #[cfg(test)]
 mod tests {
     #[test]
-    fn a_mistake_is_told_in_one_line() {
-        let text = "[script] scripts/components/coin.luau:12: attempt to index nil\nstack: tick";
-        assert_eq!(super::short(text), "scripts/components/coin.luau:12: attempt to index nil");
+    fn a_mistake_is_told_in_one_line_that_begins_with_its_place() {
+        let why = "scripts/components/coin.luau:12: attempt to index nil";
+        let text = format!("[script] coin: the component 'coin' stopped in tick(): {why}\nstack: tick");
+        assert_eq!(super::short(&text), why);
+        assert_eq!(super::short("[script] nothing of that name"), "nothing of that name");
     }
 }

@@ -7,7 +7,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-const PATIENCE: Duration = Duration::from_secs(180);
+const SOON: Duration = Duration::from_secs(10);
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(deny_unknown_fields, default)]
@@ -89,7 +89,7 @@ pub struct Rest {
 
 impl dyn Hands + '_ {
     pub fn wait_for(&mut self, s: &Spot) -> Result<()> {
-        let (end, patience) = (Instant::now() + PATIENCE, PATIENCE.as_secs());
+        let (since, patience) = (Instant::now(), self.hand().patience);
         loop {
             let (there, name) = match s {
                 Spot::Text(t) => (self.find_text(t).is_some(), format!("'{t}'")),
@@ -99,8 +99,9 @@ impl dyn Hands + '_ {
             if there {
                 return Ok(());
             }
-            ensure!(Instant::now() < end, "{name} did not appear within {patience} seconds");
-            std::thread::sleep(Duration::from_millis(5));
+            let past = since.elapsed();
+            ensure!(past < patience, "{name} did not appear within {} seconds", patience.as_secs());
+            std::thread::sleep(Duration::from_millis(if past < SOON { 5 } else { 100 }));
             self.frames(1)?;
         }
     }

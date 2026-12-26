@@ -109,9 +109,11 @@ impl Log {
         if self.errors == 0 {
             return None;
         }
-        let last = self.lines.iter().rev().find(|l| l.level == Level::Error && l.who == Origin::Script)?;
-        let is_new = self.mended.is_none_or(|t| last.at > t) && self.hushed.as_ref() != Some(&last.text);
-        is_new.then_some(last)
+        let is_new =
+            |l: &&Line| l.level == Level::Error && l.who == Origin::Script && self.mended.is_none_or(|t| l.at > t);
+        let all = || self.lines.iter().rev().filter(is_new);
+        let last = all().find(|l| crate::console::place(&l.text).is_some()).or_else(|| all().next())?;
+        (self.hushed.as_ref() != Some(&last.text)).then_some(last)
     }
     pub fn hush(&mut self) {
         self.hushed = self.fault().map(|l| l.text.clone());
@@ -155,6 +157,7 @@ mod tests {
         log.push(line("The model 'rock' is missing", 0));
         assert!(log.fault().is_none());
         log.push(line("scripts/a.luau:3: nil", 0));
+        log.push(line("[script] 'a' has the same problem on more objects, for example on b", 0));
         assert_eq!(log.fault().unwrap().text, "scripts/a.luau:3: nil");
         log.hush();
         assert!(log.fault().is_none());
