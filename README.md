@@ -40,7 +40,7 @@ The engine is written in Rust on top of Vulkan. Games are scripted in Luau, shad
   <br><sub>Racing, shooters, 2D, towns and simulation. All pictures on this page were drawn by Skald.</sub>
 </p>
 
-There are no modes to choose between: a platformer can have dialogue, a story can have a car race. `skald new` starts you off with one of [22 small games](docs/en/kinds-of-games.md) that run at once and are yours to change. One of them, [Meadow](https://skaldengine.github.io/play/meadow/), can be played in a browser with WebGPU.
+There are no modes to choose between: a platformer can have dialogue, a story can have a car race. `skald new` starts you off with one of [22 small games](docs/en/kinds-of-games.md) that run at once and are yours to change. Two of them, Meadow and Jumper, can be [played in a browser](https://skaldengine.github.io/play/) with WebGPU.
 
 ## What is in it
 

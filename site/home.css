@@ -12,7 +12,7 @@
 .home figure:has(video) figcaption { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: .5rem; }
 .home :is(.film, figure img, .missing) { border-radius: 8px; }
 .home figure img { width: 100%; height: auto; }
-:is(.editor, .beside) img { outline: 1px solid var(--line); outline-offset: -1px; }
+:is(.editor, .beside, .play) img { outline: 1px solid var(--line); outline-offset: -1px; }
 .missing { aspect-ratio: 16 / 9; background: var(--quiet); }
 
 .home .top { display: flex; justify-content: space-between; align-items: center; min-height: 5rem; }
@@ -44,8 +44,10 @@ figcaption button.stopped::before { background: currentColor; clip-path: polygon
 .pair figcaption pre { padding: .9rem 1.1rem; }
 
 .parts { margin-top: 2.5rem; }
-.parts figcaption span { display: block; font-weight: 400; color: var(--soft); }
-.editor > .note { margin-top: 2rem; }
+:is(.parts, .play) figcaption span { display: block; font-weight: 400; color: var(--soft); }
+.editor > .note, .play .go { margin-top: 2rem; }
+.play > .note { margin-top: 1rem; }
+.play figure > a { display: block; }
 
 .beside { display: grid; gap: 2.5rem clamp(2rem, 5vw, 5rem); align-items: center; }
 .beside h2 + p { margin: 1.25rem 0 1.75rem; }
