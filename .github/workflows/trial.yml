@@ -1,0 +1,59 @@
+name: Trial
+on:
+  push:
+    branches: [try-display-pictures]
+permissions:
+  contents: read
+concurrency:
+  group: trial3
+  cancel-in-progress: true
+env:
+  CARGO_INCREMENTAL: 1
+  CARGO_TERM_COLOR: never
+jobs:
+  picture:
+    name: Displays on light and dark
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - id: tools
+        uses: ./.github/actions/setup
+      - id: engine
+        uses: actions/cache/restore@v6
+        with:
+          path: engine
+          key: displays-${{ hashFiles('crates/**', 'shaders/**') }}
+      - if: steps.engine.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: tests-Linux-${{ steps.tools.outputs.rust }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: |
+            tests-Linux-${{ steps.tools.outputs.rust }}-${{ hashFiles('Cargo.lock') }}-
+            tests-Linux-${{ steps.tools.outputs.rust }}-
+      - if: steps.engine.outputs.cache-hit != 'true'
+        run: |
+          python3 scripts/ci/stamp.py restore
+          cargo build --locked --profile fast --workspace --bins
+          mkdir -p engine && cp $(find target/fast -maxdepth 1 -type f -executable) engine/
+      - if: steps.engine.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: engine
+          key: ${{ steps.engine.outputs.cache-primary-key }}
+      - run: |
+          sudo apt-get update > /dev/null
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1 libasound2t64 libudev1 > /dev/null
+          echo "VK_DRIVER_FILES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json)" >> "$GITHUB_ENV"
+          echo "SKALD_HOME=$PWD" >> "$GITHUB_ENV"
+          mkdir -p pictures
+      - run: bash trial/shots.sh $PWD/engine/skald $PWD/pictures 2>&1 | tee pictures/log.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: picture
+          path: pictures
