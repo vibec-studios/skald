@@ -30,6 +30,13 @@ scene sea "[[water]]
 name = \"w\"
 waves = 1
 sea = { wind = 9 }" 'height = "none"'
+scene under "$plain[[water]]
+name = \"lake\"
+pos = [0, 1, -11]
+size = [27, 25]
+waves = 0.4
+clear = 3
+color = [0.030, 0.105, 0.095]"
 one() {
   local name=$1 skip=$2 start=$SECONDS
   shift 2
@@ -39,11 +46,15 @@ one() {
   [ $code = 0 ] || tail -n 3 "$out/$name.log" | cut -c1-400
   return $code
 }
-shot() { one "$1${2:+_no_${2//,/_}}" "$2" shot --scene "$1" --size 320x180 --quality low --frames 4 -o "$out/$1${2:+_no_${2//,/_}}.png"; }
+shot() {
+  local view=
+  [ "$1" = under ] && view="--cam=0,0.6,-8 --target=6,1.2,-14"
+  one "$1${2:+_no_${2//,/_}}" "$2" shot --scene "$1" $view --size 320x180 --quality low --frames 4 -o "$out/$1${2:+_no_${2//,/_}}.png"
+}
 bad=
-for s in still sim swell sea; do shot $s "" || bad="$bad $s"; done
+for s in still under sim swell sea; do shot $s "" || bad="$bad $s"; done
 echo "BAD:$bad"
-grep -h "^Error" "$out"/{still,sim,swell,sea}.log && exit 1
+grep -h "^Error" "$out"/{still,under,sim,swell,sea}.log && exit 1
 first=${bad# }; first=${first%% *}
 for s in $bad; do
   SKALD_SKIP= gdb -q -batch -ex run -ex 'info registers' -ex 'x/6i $pc' -ex bt -ex 'info threads' -ex 'thread apply all bt 12' --args "$skald" shot --scene $s --size 320x180 --quality low --frames 4 -o "$out/x.png" > "$out/gdb_$s.log" 2>&1
