@@ -68,6 +68,7 @@ impl Stage {
     pub fn real(host: Host, shaders: ShaderPaths) -> Result<Self> {
         let mut s = Self::drawn_by(host, None, shaders)?;
         s.r.blue_noise = s.r.res.texture("blue", &volume([128, 128, 1], Format::Rg8, vec![128; 128 * 128 * 2]))?;
+        s.r.set_font(&volume([4, 4, 1], Format::R8, vec![255; 16]))?;
         for name in ["snow_fresh", "snow_packed", "moss"] {
             s.set(name)?;
         }

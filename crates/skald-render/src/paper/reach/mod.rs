@@ -86,6 +86,7 @@ pub(super) fn check(s: &mut State, c: vk::CommandBuffer) {
     for shader in all {
         for r in &shader.all {
             match &r.value {
+                Value::Fixed(NONE) => {}
                 Value::Fixed(n) => found.push((shader, r, *n, false)),
                 Value::Read(_, turns) if turns.contains(&Turn::Whole) => games = true,
                 Value::Read(p, turns) => {
@@ -110,7 +111,7 @@ pub(super) fn check(s: &mut State, c: vk::CommandBuffer) {
         let image = |table, n| Some(s.views.get(&s.shown.get(&(table, n))?.0)?.image);
         let made: Vec<_> = found.iter().filter(|f| f.1.binding == MADE).filter_map(|f| image(MADE, f.2)).collect();
         let read = Reach { binding: 0, solid: false, whole: false, value: Value::Fixed(0), asked: true };
-        let others = s.offered.iter().filter(|n| image(0, **n).is_none_or(|i| !made.contains(&i)));
+        let others = s.offered.iter().chain(&s.finished).filter(|n| image(0, **n).is_none_or(|i| !made.contains(&i)));
         for (n, why) in others.filter_map(|n| Some((n, s.shown(&read, *n, true)?))) {
             wrong.push(format!("a shader of the game can reach for picture {n}: {why}"));
         }

@@ -92,6 +92,7 @@ pub(super) struct State {
     pub tried: usize,
     pub given: usize,
     pub offered: Vec<u32>,
+    pub finished: Vec<u32>,
     pub store: Store,
     pub spots: BTreeMap<u64, u64>,
 }

@@ -81,6 +81,10 @@ fn gpu(host: Host) -> Result<Arc<Gpu>> {
     Ok(gpu)
 }
 #[cfg(test)]
+pub(crate) fn finished(all: impl Iterator<Item = u32>) {
+    state::state().finished = all.collect();
+}
+#[cfg(test)]
 fn folder() -> PathBuf {
     std::env::temp_dir().join(format!("skald_paper_{}", std::process::id()))
 }

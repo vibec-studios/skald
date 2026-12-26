@@ -58,10 +58,6 @@ impl Screens {
     pub fn new(pl: &mut Pipelines) -> Self {
         Self { pipe: pipe(pl), was: [None, None], pictures: Pictures::default(), watch: Watch::default() }
     }
-    #[cfg(test)]
-    pub fn finished(&self) -> impl Iterator<Item = u32> {
-        self.pictures.finished()
-    }
     pub fn want(&mut self, pl: &mut Pipelines) -> Result<()> {
         if self.pipe.is_none() {
             self.pipe = pipe(pl);
@@ -80,7 +76,10 @@ impl Screens {
                 log::warn!("{said}");
             }
         }
-        self.pictures.plan(cmd, v, whole, &self.watch, rows)
+        self.pictures.plan(cmd, v, whole, &self.watch, rows)?;
+        #[cfg(test)]
+        crate::paper::finished(self.pictures.finished());
+        Ok(())
     }
     pub fn record(&mut self, cmd: &mut Cmd, x: &Ctx, at: ScreenAt, visible: u64) -> Result<()> {
         let Some(pipe) = self.pipe else { return Ok(()) };

@@ -154,11 +154,7 @@ fn played(s: &mut Stage, files: Vec<ShaderFile>) -> Result<Vec<String>> {
 }
 fn moves(s: &mut Stage, count: usize) -> Result<()> {
     for _ in 0..count {
-        let mut offered: Vec<u32> = s.r.res.sets.values().flat_map(|s| s.ids).collect();
-        if s.r.passes.is_there() {
-            offered.extend(s.r.passes.screens.finished());
-        }
-        state().offered = offered;
+        state().offered = s.r.res.sets.values().flat_map(|s| s.ids).collect();
         for i in &mut s.views[0].instances {
             i.xform = Mat4::from_translation(Vec3::Y * 0.001) * i.xform;
         }
