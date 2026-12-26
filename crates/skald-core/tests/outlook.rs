@@ -58,7 +58,7 @@ fn house() -> RawMesh {
 }
 
 fn open(name: &str, far: Far) -> Assets {
-    let root = std::env::temp_dir().join(format!("skald_game_{name}"));
+    let root = support::place(name);
     let mut a = Assets::open(&Workspace::flat(root), "t").unwrap();
     a.far = far;
     a

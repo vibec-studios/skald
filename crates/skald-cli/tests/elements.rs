@@ -183,7 +183,8 @@ fn a_menu_is_built_by_clicks_and_taken_back_step_by_step() {
 fn blocks_are_carried_in_the_list_and_the_entries_of_a_sample_are_fields() {
     let game = Project::cellar("basket");
     std::fs::create_dir_all(game.0.join("screens")).unwrap();
-    std::fs::copy(steps("basket.toml"), game.0.join("screens/basket.toml")).unwrap();
+    let basket = std::fs::read_to_string(steps("basket.toml")).unwrap().replace("\r\n", "\n");
+    std::fs::write(game.0.join("screens/basket.toml"), basket).unwrap();
     game.run("basket.json", &[]);
 }
 #[test]
@@ -255,7 +256,7 @@ fn the_small_game_loads_and_draws_everything_that_a_graphics_card_would() {
 }
 #[test]
 fn the_guide_to_the_first_game_shows_what_the_clicks_type() {
-    let page = include_str!("../../../docs/en/first-game-editor.md");
+    let page = include_str!("../../../docs/en/first-game-editor.md").replace("\r\n", "\n");
     let steps: Vec<serde_json::Value> = serde_json::from_str(include_str!("elements/first_game.json")).unwrap();
     let typed = steps.iter().filter_map(|s| s["type"].as_str()).filter(|t| t.contains('\n'));
     let missing: Vec<_> = typed.filter(|t| !page.contains(t.trim_end())).collect();

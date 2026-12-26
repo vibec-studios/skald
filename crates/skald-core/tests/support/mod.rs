@@ -34,10 +34,13 @@ fn packages(files: &[(&str, &str)]) -> Vec<(String, String)> {
     }
     all
 }
+pub fn place(name: &str) -> PathBuf {
+    std::env::temp_dir().join(format!("skald_game_{}_{name}", env!("CARGO_CRATE_NAME")))
+}
 pub fn game(name: &str, files: &[(&str, &str)]) -> Assets {
     let own = packages(files);
     let own = own.iter().map(|(f, t)| (f.as_str(), t.as_str()));
-    let root: PathBuf = std::env::temp_dir().join(format!("skald_game_{name}"));
+    let root = place(name);
     std::fs::remove_dir_all(&root).ok();
     let base = [
         ("game.toml", GAME),

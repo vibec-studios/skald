@@ -49,5 +49,5 @@ fn raw(material: &str, figure: bool, size: f32) -> RawMesh {
 }
 fn saved(name: &str, raw: RawMesh) -> Result<Model> {
     std::fs::create_dir_all(folder())?;
-    raw.cook(&[], &[])?.save(&folder().join(format!("{name}.skm")))
+    raw.cook(&[], &[])?.save(&folder().join(format!("{}.skm", name.replace(':', "_"))))
 }

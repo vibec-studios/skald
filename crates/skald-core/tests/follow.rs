@@ -114,7 +114,7 @@ fn steps_of_the_game_follow() {
     w.adapt(&a, &mut f, SceneDesc::load(&a, "s").unwrap()).unwrap();
     assert_eq!(w.screen_strength("ink").unwrap(), 0.5);
     let broken = "struct Values {\n double a;\n};\nvoid surface(inout Surface s, Point p, Values v) {}\n";
-    let dir = std::env::temp_dir().join("skald_game_follow_shader/games/t/shaders");
+    let dir = support::place("follow_shader").join("games/t/shaders");
     std::fs::write(dir.join("pulse.slang"), broken).unwrap();
     publish(&a, &SCENE.replace("pos = [1, 0, 0]", "pos = [3, 0, 0]"));
     let e = w.adapt(&a, &mut f, SceneDesc::load(&a, "s").unwrap()).unwrap_err();

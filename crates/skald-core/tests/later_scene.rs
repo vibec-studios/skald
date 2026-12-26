@@ -16,7 +16,7 @@ fn a_scene_whose_pack_is_still_on_its_way_waits_and_begins_when_it_is_there() {
         ("scripts/t.luau", "store.there = true"),
     ];
     game("later_scene", &files);
-    let root = std::env::temp_dir().join("skald_game_later_scene");
+    let root = support::place("later_scene");
     let all = walk(&root);
     let to = root.join("packs");
     std::fs::create_dir_all(&to).unwrap();
