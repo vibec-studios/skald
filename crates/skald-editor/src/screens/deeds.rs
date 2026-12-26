@@ -68,12 +68,21 @@ pub fn add(cx: &mut Cx, kind: Kind) {
     let mut args = json!({ "with": { "kind": kind.name() } });
     let own = &cx.ed.screens;
     if let (Some(b), Some(s)) = (own.picked(), &own.seen) {
-        let full =
-            b.kind == Kind::Button && b.values.contains_key("text") && s.children(s.find(&b.name)).next().is_none();
-        let inside = b.kind.holds() && b.kind != Kind::List && !full || b.up.is_none();
+        let inside = b.up.is_none() || s.find(&b.name).is_some_and(|i| s.has_room(i));
         args[if inside { "parent" } else { "after" }] = json!(b.name);
     }
     let answer = act(cx, "object.add", args);
+    choose(cx, answer);
+}
+pub fn wrap(cx: &mut Cx, kind: Kind) {
+    let own = &cx.ed.screens;
+    let (Some(b), Some(s)) = (own.picked(), &own.seen) else { return };
+    let up = b.up.map(|up| format!("{}/", s.blocks[up].name)).unwrap_or_default();
+    let mut all = std::iter::once(kind.to_string()).chain((2..).map(|n| format!("{kind}_{n}")));
+    let name = all.find(|n| s.find(&format!("{up}{n}")).is_none());
+    let args = json!({ "what": b.name, "name": name, "kind": kind.name() });
+    let answer = act(cx, "object.group", args);
+    warn(cx, answer.as_ref());
     choose(cx, answer);
 }
 pub fn rename(cx: &mut Cx, name: &str) {

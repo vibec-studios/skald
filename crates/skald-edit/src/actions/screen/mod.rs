@@ -1,4 +1,6 @@
 mod file;
+mod group;
+mod paste;
 mod place;
 mod read;
 mod write;
@@ -24,6 +26,7 @@ const KNOWS: &[&str] = &[
     "object.rename",
     "object.move",
     "object.copy",
+    "object.group",
     "object.delete",
 ];
 const STRANGE: &[&str] = &["scene", "prefab", "world", "step", "keep", "file", "full", "root"];
@@ -47,6 +50,7 @@ pub(super) fn act(p: &mut Project, name: &str, args: &Args) -> Result<Answer> {
         "object.rename" => write::rename(p, &screen, args),
         "object.move" => place::shift(p, &screen, args),
         "object.copy" => place::copy(p, &screen, args),
+        "object.group" => group::group(p, &screen, args),
         "object.delete" => write::delete(p, &screen, args),
         _ => bail!("{name} does not work in a screen"),
     }

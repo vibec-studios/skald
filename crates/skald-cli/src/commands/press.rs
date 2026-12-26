@@ -1,6 +1,7 @@
 use super::{
     Command,
     args::{Args, Kind::*, may},
+    ears::Ears,
     moment,
 };
 use crate::{dev::Dev, engine::idle, session::Session};
@@ -10,7 +11,7 @@ use skald_core::input::Input;
 
 pub const PRESS: Command = Command::new(
     "press",
-    "Press keys and run the game on by that many frames at once.",
+    "Press keys and run the game on by that many frames at once. Says who took each key, or why nobody did.",
     &[
         may(
             "keys",
@@ -37,10 +38,17 @@ fn press(d: &mut Dev, s: &mut Session, a: &Args) -> Result<Value> {
         wheel: a.num("wheel").unwrap_or(0.0),
         ..idle()
     };
-    for k in a.list("keys").iter().filter(|k| !k.is_empty()) {
-        i.down |= s.e.settings().actions.bit(k)?;
+    let names: Vec<String> = a.list("keys").into_iter().filter(|k| !k.is_empty()).collect();
+    let acts = s.e.settings().actions.clone();
+    for name in &names {
+        i.down |= acts.bit(name)?;
     }
+    let ears = Ears::open(s, names, &acts)?;
     s.advance(i, a.num("frames").unwrap_or(6.0) as u32, &d.eye)?;
     s.advance(idle(), a.num("after").unwrap_or(0.0) as u32, &d.eye)?;
-    moment(s)
+    let mut answer = moment(s)?;
+    if let Some(keys) = ears.close(s, &acts) {
+        answer["keys"] = keys;
+    }
+    Ok(answer)
 }

@@ -119,13 +119,15 @@ on_draw(function()
         ui:ring(x, y, r, 3, b.share, tone)
         ui:icon(b.icon, x - r * 0.52, y - r * 0.52, r * 1.04, tone)
         if b.stacks > 1 then
-            ui:label(x + r * 0.7, y + r * 0.35, "×" .. b.stacks, { style = "small", size = 13, shadow = 1 })
+            local o = { style = "small", size = 13, shadow = 1, outline = 0.07 }
+            ui:label(x + r * 0.7, y + r * 0.35, "×" .. b.stacks, o)
         end
         ui:pop()
         local since = M.now - (fresh[b.id] or -99)
         if since < 2.4 then
             local t = smooth(math.min(since / 0.2, (2.4 - since) / 0.5, 1)) * a
-            ui:label(x, y - r - 24, b.name, { style = "small", size = 14, align = 0.5, alpha = t, shadow = 1 })
+            local o = { style = "small", size = 14, align = 0.5, alpha = t, shadow = 1, outline = 0.07 }
+            ui:label(x, y - r - 24, b.name, o)
         end
         x += S.size + 14
     end

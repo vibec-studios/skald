@@ -1,0 +1,34 @@
+[screen]
+modal = true
+
+[[block]]
+name = "basket"
+kind = "panel"
+pad = 24
+gap = 12
+
+[[block]]
+name = "basket/coins"
+kind = "text"
+text = "Coins"
+
+[[block]]
+name = "basket/title"
+kind = "text"
+text = "Basket"
+
+[[block]]
+name = "basket/all"
+kind = "list"
+each = "things"
+
+[[block]]
+name = "basket/all/thing"
+kind = "text"
+text = "{title}"
+
+[[preview.things]]
+title = "Rope"
+
+[[preview.things]]
+title = "Lamp"

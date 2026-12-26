@@ -71,5 +71,6 @@ PlayerInput.wheel: number -- How far the mouse wheel was turned
 PlayerInput.pad: boolean -- Does this player use a gamepad?
 PlayerInput.pressed(button: string): boolean -- Was this button pressed in this step?
 PlayerInput.down(button: string): boolean -- Is this button held?
+PlayerInput.answer(button: string, took: boolean, why: string | (() -> string)): () -- Says what became of a press, for skald press: who took it, or why nobody did
 PlayerInput.value(button: string): number -- How far a button is pressed, 0 to 1
 PlayerInput.consume(button: string): () -- Uses up a press

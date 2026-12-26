@@ -111,3 +111,20 @@ fn plural_and_large_text_work_as_in_every_text() {
     let other = Play::new(&a, &script("pack", Some(hand), &values));
     assert!(file.items() == other.items());
 }
+#[test]
+fn a_display_is_there_without_a_script_and_reads_the_store() {
+    let coins = "[screen]\nstart = true\n\n[[block]]\nname = \"purse\"\nkind = \"text\"\ntext = \"Coins: {coins}\"\n\n\
+                 [preview]\ncoins = 125\n";
+    let quiet = coins.replace("start = true\n", "");
+    let play = |name: &str, text: &str, code: &str| {
+        let a = game(name, &[("screens/town/purse.toml", text.as_bytes())]);
+        Play::new(&a, code).items()
+    };
+    let by_hand = |n: u32| {
+        let parts = format!("{{ values = {{ coins = {n} }} }}");
+        format!("local U = require('skald/ui'); U.show('town/purse', U.screen('town/purse', {parts}))")
+    };
+    assert!(play("shown", coins, "") == play("by_hand", &quiet, &by_hand(0)));
+    assert!(play("shown_12", coins, "store.coins = 12") == play("by_hand_12", &quiet, &by_hand(12)));
+    assert!(play("own", coins, &by_hand(3)) == play("by_hand_3", &quiet, &by_hand(3)));
+}

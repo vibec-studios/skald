@@ -1,4 +1,6 @@
 mod canvas;
+mod carry;
+mod clip;
 mod deeds;
 mod field;
 mod fields;
@@ -8,6 +10,7 @@ mod look;
 mod near;
 mod paint;
 mod replay;
+mod samples;
 mod shapes;
 mod shot;
 mod tongue;
@@ -40,12 +43,20 @@ const PANEL: PanelInfo = PanelInfo {
     actions: ACTIONS,
     make: || Box::new(Window),
 };
-const ACTIONS: &[Action] = &[Action::new("screens.new", "New screen …", "", |cx| {
-    deeds::ask_new(cx, "empty");
-})
-.icon(icons::APP_WINDOW)
-.menu("Create")];
+const ACTIONS: &[Action] = &[
+    Action::new("screens.new", "New screen …", "", |cx| deeds::ask_new(cx, "empty"))
+        .icon(icons::APP_WINDOW)
+        .menu("Create"),
+    Action::new("screens.cut", "Cut block", "", clip::cut).icon(icons::SCISSORS).when(clip::may_go),
+    Action::new("screens.copy", "Copy block", "", clip::copy).icon(icons::COPY).when(clip::has),
+    Action::new("screens.paste", "Paste block", "", clip::paste).icon(icons::CLIPBOARD).when(clip::is_open),
+    Action::new("screens.rename", "Rename block …", "", deeds::ask_name).icon(icons::TEXTBOX).when(clip::has),
+];
 pub const BUTTONS: &[Button] = &[
+    Button::new("screens.cut", "Cut block").keys(&[(Context::Menus, "Ctrl+X")]),
+    Button::new("screens.copy", "Copy block").keys(&[(Context::Menus, "Ctrl+C")]),
+    Button::new("screens.paste", "Paste block").keys(&[(Context::Menus, "Ctrl+V")]),
+    Button::new("screens.rename", "Rename block …").keys(&[(Context::Menus, "F2")]),
     Button::new("object.delete", "Delete block")
         .id("screens.delete")
         .icon(icons::TRASH)
@@ -194,7 +205,8 @@ fn laid(cx: &mut Cx, s: &Arc<Screen>) -> Result<Arc<Shown>, String> {
     let own = &mut cx.ed.screens;
     let voice = own.voices.of(live.a, &own.tongue)?;
     let size = Size { text: own.text.into(), ..Size::new(own.size[0], own.size[1]) };
-    own.shot.lay(live.a, s, voice, size)
+    let trial = own.trying && trial::is_deaf(s);
+    own.shot.lay(live.a, s, voice, size, trial)
 }
 
 #[cfg(test)]

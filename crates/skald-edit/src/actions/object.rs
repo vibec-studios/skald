@@ -36,12 +36,19 @@ pub(super) fn told(moved: Moved) -> Answer {
 pub(super) fn list(p: &mut Project, args: &Args) -> Result<Answer> {
     let what = args.text("what");
     let stage = p.stage(args.text("scene"), what.unwrap_or_default())?;
-    let mut all = p.list_objects(&p.outline(&stage), what, count(args, "depth"), args.yes("full"))?;
+    let outline = p.outline(&stage);
+    let mut all = p.list_objects(&outline, what, count(args, "depth"), args.yes("full"))?;
     let more = all.len().saturating_sub(count(args, "limit").unwrap_or(usize::MAX));
     all.truncate(all.len() - more);
     let mut answer = Answer::with("objects", all.into());
     if more > 0 {
         answer.more.insert("more".into(), json!(more));
+    }
+    if what.is_none() {
+        let many = p.many(&outline);
+        let lists = [("places", many.places), ("scatters", many.scatters)].map(|(k, v)| (k, json!(v)));
+        let rest = lists.into_iter().filter(|(_, v)| *v != json!([])).chain([("total", many.total)]);
+        answer.more.extend(rest.filter(|(_, v)| !v.is_null()).map(|(k, v)| (k.to_string(), v)));
     }
     answer.warnings = p.hints(&stage);
     Ok(answer)
@@ -121,7 +128,12 @@ pub(super) fn copy(p: &mut Project, args: &Args) -> Result<Answer> {
     answer.more.insert("paths".into(), json!(paths));
     Ok(answer)
 }
+pub(super) const BOX: Arg =
+    Arg::flag("kind", Kind::Text, "With --in, what the new block is: column, row, stack, grid, scroll or panel");
 pub(super) fn group(p: &mut Project, args: &Args) -> Result<Answer> {
+    if args.get("kind").is_some() {
+        bail!("only a block of a screen has a kind, and which screen is said with --in");
+    }
     let what = what(args);
     let stage = p.stage(args.text("scene"), first(&what))?;
     p.group_objects(&stage, &what, args.text("name").unwrap_or_default()).map(told)

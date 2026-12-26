@@ -48,6 +48,14 @@ impl Screen {
         let all = self.blocks.iter().enumerate();
         all.filter(|(i, b)| *i == at || b.name.starts_with(&stem)).map(|(i, _)| i).collect()
     }
+    pub fn has_room(&self, at: usize) -> bool {
+        let (b, empty) = (&self.blocks[at], self.children(Some(at)).next().is_none());
+        match b.kind {
+            Kind::List => empty,
+            Kind::Button => !empty || !b.values.contains_key("text"),
+            kind => kind.holds(),
+        }
+    }
     pub fn raw(&self) -> &Table {
         &self.raw
     }

@@ -89,18 +89,26 @@ pub fn run(root: &Workspace, game: &str, validate: bool, s: &Shot) -> Result<()>
     img.save(&s.out)?;
     report(&e, s);
     if s.play > 0 {
-        println!("As a running game, {} frames, mean and longest: {}", s.play, play(&mut e, s)?);
+        let (steps, whole) = play(&mut e, s)?;
+        println!("As a running game, {} frames, mean and longest: {steps}", s.play);
+        println!("Whole frames: {}", spread(&whole));
     }
     Ok(())
 }
-fn play(e: &mut Engine, s: &Shot) -> Result<String> {
+fn play(e: &mut Engine, s: &Shot) -> Result<(String, Vec<f32>)> {
     let eye = Eye { pos: s.cam, target: s.target, fov: s.fov, debug: s.debug };
     let mut all: Vec<(String, f32, f32)> = vec![];
+    let mut whole = vec![];
     e.gently();
     for k in 0..s.play + SETTLE {
         e.tick(idle())?;
         e.draw(None, &eye)?;
-        for (name, ms) in e.timings().into_iter().filter(|_| k >= SETTLE) {
+        let now = e.timings();
+        if k < SETTLE {
+            continue;
+        }
+        whole.push(now.iter().map(|t| t.1).sum());
+        for (name, ms) in now {
             match all.iter_mut().find(|a| a.0 == name) {
                 Some(a) => (a.1, a.2) = (a.1 + ms, a.2.max(ms)),
                 None => all.push((name, ms, ms)),
@@ -108,7 +116,16 @@ fn play(e: &mut Engine, s: &Shot) -> Result<String> {
         }
     }
     let line = |(name, sum, most): &(String, f32, f32)| format!("{name} {:.3} {most:.2}", sum / s.play as f32);
-    Ok(all.iter().map(line).collect::<Vec<_>>().join(" | "))
+    Ok((all.iter().map(line).collect::<Vec<_>>().join(" | "), whole))
+}
+fn spread(whole: &[f32]) -> String {
+    let mut all: Vec<_> = whole.iter().copied().enumerate().collect();
+    all.sort_by(|a, b| a.1.total_cmp(&b.1));
+    let below = |percent: usize| all[(all.len() * percent / 100).min(all.len() - 1)].1;
+    let (nr, longest) = all[all.len() - 1];
+    let mean = whole.iter().sum::<f32>() / whole.len() as f32;
+    let shares = [50, 95, 99].map(|p| format!("{p}% below {:.2}", below(p))).join(" | ");
+    format!("mean {mean:.3} | {shares} | longest {longest:.2}, number {}", nr + 1)
 }
 fn shoot(e: &mut Engine, s: &Shot) -> Result<Vec<Img>> {
     let eye = Eye { pos: s.cam, target: s.target, fov: s.fov, debug: s.debug };
@@ -161,5 +178,23 @@ fn report(e: &Engine, s: &Shot) {
     }
     for x in e.gpu.messages.0.lock().iter().take(12) {
         println!("VULKAN: {x}");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::spread;
+    #[test]
+    fn one_long_frame_shows_with_its_number() {
+        let mut whole = vec![2.0; 200];
+        whole[41] = 12.0;
+        assert_eq!(
+            spread(&whole),
+            "mean 2.050 | 50% below 2.00 | 95% below 2.00 | 99% below 2.00 | longest 12.00, number 42"
+        );
+        assert_eq!(
+            spread(&[3.0]),
+            "mean 3.000 | 50% below 3.00 | 95% below 3.00 | 99% below 3.00 | longest 3.00, number 1"
+        );
     }
 }

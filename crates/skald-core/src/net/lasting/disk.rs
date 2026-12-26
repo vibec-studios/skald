@@ -24,6 +24,7 @@ struct Told {
     busy: bool,
     failed: Option<(String, Vec<Who>)>,
     took: f64,
+    saved: u64,
 }
 pub struct Den {
     dir: PathBuf,
@@ -56,12 +57,13 @@ impl Den {
         let (people, most) = load(dir, limit)?;
         let count = old.as_ref().map_or(most, |w| w.head.count);
         let found = Found { world: old, people, count, pair: pair(&dir.join("server.key"))? };
-        let told = Arc::new(Mutex::new(Told::default()));
+        let told = Arc::new(Mutex::new(Told { saved: count, ..Default::default() }));
         let (tell, home) = (told.clone(), dir.to_path_buf());
         let mut desk = Desk { dir: home, album: Album::default(), done: limit, torn: false };
         let to = skald_work::Desk::open("world", move |p: Parcel| {
             let begin = skald_work::Instant::now();
             let who: Vec<Who> = p.people.iter().map(|p| p.0).collect();
+            let count = p.head.count;
             let kept = catch_unwind(AssertUnwindSafe(|| desk.keep(p)));
             let kept = kept.unwrap_or_else(|_| Err(anyhow!("writing it crashed")));
             let failed = kept.err().map(|e| (format!("{e:#}"), who));
@@ -69,7 +71,9 @@ impl Den {
                 log::error!("The world could not be saved, it is tried again: {e}");
             }
             let took = begin.elapsed().as_secs_f64();
-            *tell.lock().unwrap_or_else(PoisonError::into_inner) = Told { busy: false, failed, took };
+            let mut told = tell.lock().unwrap_or_else(PoisonError::into_inner);
+            let saved = if failed.is_none() { count } else { told.saved };
+            *told = Told { busy: false, failed, took, saved };
         });
         Ok((Self { dir: dir.into(), _lock: lock, to, told }, found))
     }
@@ -84,6 +88,9 @@ impl Den {
     }
     pub fn took(&self) -> f64 {
         self.told().took
+    }
+    pub fn saved(&self) -> u64 {
+        self.told().saved
     }
     pub fn failed(&self) -> Option<(String, Vec<Who>)> {
         self.told().failed.take()

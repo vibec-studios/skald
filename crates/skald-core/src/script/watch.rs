@@ -114,6 +114,7 @@ impl Watch {
     pub fn heard(&self, out: &mut Vec<Hot>) {
         let mut all = lock(&self.0.fresh);
         let sum: u32 = all.iter().map(|(_, n)| *n).sum();
+        all.sort_by_key(|(_, n)| std::cmp::Reverse(*n));
         out.extend(all.drain(..).map(|(p, n)| Hot { at: p.0, function: p.1, share: n as f32 / sum as f32 }));
     }
 }

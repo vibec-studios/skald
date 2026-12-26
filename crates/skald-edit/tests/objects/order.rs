@@ -41,6 +41,27 @@ fn addresses_mean_what_they_say() {
 }
 
 #[test]
+fn the_list_counts_what_stands_in_rows() {
+    let scene = "[[object]]\nname = \"a\"\nprefab = \"cart\"\n\n[[place]]\nmodel = \"stone\"\nrows = \"\"\"\n1 0 2 # one\n\n3 0 4\n\"\"\"\n\n\
+                 [[place]]\nprefab = \"cart\"\nrows = \"\"\"\n5 0 5\n6 0 6\n\"\"\"\n\n[[scatter]]\nmodels = [\"fir\"]\ncount = 40\n";
+    let more = "[[place]]\ncolumns = \"model x y z\"\nrows = \"\"\"\nfir 1 0 1\noak 2 0 2\nfir 3 0 3\n\"\"\"\n";
+    let cart = "[root]\nmodel = \"cart\"\n\n[[object]]\nname = \"wheel\"\nmodel = \"wheel\"\n\n\
+                [[place]]\nmodel = \"sack\"\nrows = \"\"\"\n0 1 0\n0 2 0\n0 3 0\n\"\"\"\n";
+    let files = [("scenes/s.toml", scene), ("scenes/s/wood.toml", more), ("prefabs/cart.toml", cart)];
+    let (_place, mut p) = game("rows", &files);
+    let told = act(&mut p, "object.list", json!({"scene": "s"})).more;
+    let places = json!([
+        {"at": "scenes/s.toml:5", "model": "stone", "rows": 2}, {"at": "scenes/s.toml:13", "prefab": "cart", "rows": 2},
+        {"at": "scenes/s/wood.toml:1", "models": ["fir", "oak"], "rows": 3},
+    ]);
+    assert_eq!(told["places"], places);
+    assert_eq!(told["scatters"], json!([{"at": "scenes/s.toml:20", "count": 40, "models": ["fir"]}]));
+    let placed = 3 + 2 + 2 * (2 + 3) + 3;
+    assert_eq!(told["total"], json!({"objects": 2, "placed": placed, "things": 2 + placed, "scattered_at_most": 40}));
+    assert!(!act(&mut p, "object.list", json!({"what": "a"})).more.contains_key("places"));
+}
+
+#[test]
 fn new_objects_stand_behind_the_last_child() {
     let scene =
         "[env]\nfog = 1\n\n[[object]]\nname = \"a\"\n\n[[object]]\nname = \"a/x\"\n\n[[object]]\nname = \"b\"\n";

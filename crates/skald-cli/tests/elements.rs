@@ -177,6 +177,13 @@ fn a_menu_is_built_by_clicks_and_taken_back_step_by_step() {
     Project::cellar("screens").run("screens.json", &[]);
 }
 #[test]
+fn blocks_are_carried_in_the_list_and_the_entries_of_a_sample_are_fields() {
+    let game = Project::cellar("basket");
+    std::fs::create_dir_all(game.0.join("screens")).unwrap();
+    std::fs::copy(steps("basket.toml"), game.0.join("screens/basket.toml")).unwrap();
+    game.run("basket.json", &[]);
+}
+#[test]
 fn a_menu_is_tried_with_values_and_texts_of_its_own() {
     let game = Project::cellar("stall");
     std::fs::create_dir_all(game.0.join("screens")).unwrap();
@@ -228,4 +235,16 @@ fn everything_that_can_be_clicked_has_a_name() {
         let bare: Vec<_> = t.lines().filter(|l| l.contains("(no name)")).collect();
         assert!(bare.is_empty(), "{}:\n{}", p.display(), bare.join("\n"));
     }
+}
+#[test]
+fn a_small_game_is_made_by_clicks_from_the_first_window_to_the_last_check() {
+    Project::cellar("first_game").run("first_game.json", &["--projects", "--size", "1366x768"]);
+}
+#[test]
+fn the_guide_to_the_first_game_shows_what_the_clicks_type() {
+    let page = include_str!("../../../docs/en/first-game-editor.md");
+    let steps: Vec<serde_json::Value> = serde_json::from_str(include_str!("elements/first_game.json")).unwrap();
+    let typed = steps.iter().filter_map(|s| s["type"].as_str()).filter(|t| t.contains('\n'));
+    let missing: Vec<_> = typed.filter(|t| !page.contains(t.trim_end())).collect();
+    assert!(missing.is_empty(), "docs/en/first-game-editor.md does not show this script:\n{}", missing.join("\n"));
 }

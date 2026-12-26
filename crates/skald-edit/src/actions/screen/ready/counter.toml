@@ -1,0 +1,28 @@
+[screen]
+start = true
+anchor = "top right"
+margin = 40
+order = -1
+
+[[block]]
+name = "NAME"
+kind = "row"
+align = "center"
+gap = 10
+
+[[block]]
+name = "NAME/sign"
+kind = "icon"
+icon = "coin"
+size = 28
+color = "accent"
+
+[[block]]
+name = "NAME/coins"
+kind = "text"
+text = "{coins, number}"
+style = "heading"
+wrap = false
+
+[preview]
+coins = 125
