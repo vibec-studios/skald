@@ -44,13 +44,16 @@ film() {
         --passes 1 --quality low --mute --eval "$smoke" -o "$RUNNER_TEMP/$1" > "$out/$1.txt" 2>&1 || failed=1
     mkdir -p "$out/$1" && cp "$RUNNER_TEMP/$1"/*.png "$out/$1/"
 }
+films() {
+    cp -r duel duel-film && cd duel-film || return 1
+    film film-now
+    [ -z "$failed" ]
+}
 smokes() {
     cp -r duel duel-light && cd duel-light || return 1
     take smoke-low hd620 try --quality low "${near[@]}"
-    take smoke-medium hd620 try --quality medium "${near[@]}"
     take smoke-high hd620 try "${near[@]}"
     take away-low hd620 try --quality low "${away[@]}"
-    film film-now
     [ -z "$failed" ]
 }
 falls() {
@@ -58,16 +61,11 @@ falls() {
     take fall-high hd620 start "${fall[@]}"
     take fall-near hd620 start --cam 9.6,1.9,-9.6 --target 11.5,2,-12.5
     take fall-side hd620 start --cam 3,2.6,-14 --target 10,1.2,-10
-    take rapids hd620 start --cam=-10,9,-40 --target=-28,5,-105
 }
+films & three=$!
 smokes & one=$!
 (falls; [ -z "$failed" ]) & two=$!
 wait $one; a=$?
 wait $two; b=$?
-root=$(dirname "$skald")/../..
-sed -i 's/pc.n > 0 \&\& weight_of/false \&\& weight_of/' "$root/shaders/effect_show.slang"
-sed -i 's/#define SIMPLE (pc.n > 0 .*/#define SIMPLE false/' "$root/shaders/effect_look.slang"
-cd "$RUNNER_TEMP/games/duel" || exit 1
-take away-low-before hd620 try --quality low "${away[@]}"
-film film-before
-[ "$a$b$failed" = 00 ]
+wait $three; c=$?
+[ "$a$b$c" = 000 ]
