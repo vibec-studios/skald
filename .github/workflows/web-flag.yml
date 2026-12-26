@@ -11,6 +11,7 @@ concurrency:
 env:
   CARGO_INCREMENTAL: 0
   CARGO_TERM_COLOR: never
+  CARGO_PROFILE_DEV_DEBUG_ASSERTIONS: "false"
 defaults:
   run:
     shell: bash
@@ -60,7 +61,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: target/debug/skald
-          key: web-skald-${{ hashFiles('crates/**', 'Cargo.*', 'addons/**', 'docs/**', 'packages/**', 'shaders/**') }}
+          key: web-skald-plain-${{ hashFiles('crates/**', 'Cargo.*', 'addons/**', 'docs/**', 'packages/**', 'shaders/**') }}
       - if: steps.made.outputs.cache-hit != 'true'
         run: cargo build --locked -p skald-cli
       - uses: actions/upload-artifact@v7
