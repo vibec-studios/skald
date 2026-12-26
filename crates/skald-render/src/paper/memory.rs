@@ -76,6 +76,7 @@ pub(super) unsafe extern "system" fn bind_buffer(
     let mut s = state();
     let addr = s.blocks[&raw(m)].base + at;
     s.buffers.get_mut(&raw(b)).unwrap().addr = addr;
+    s.spots.insert(addr, raw(b));
     vk::Result::SUCCESS
 }
 pub(super) unsafe extern "system" fn address(_: vk::Device, info: *const vk::BufferDeviceAddressInfo<'_>) -> u64 {
@@ -135,7 +136,10 @@ pub(super) unsafe extern "system" fn view(
     let name = if first > 0 { format!("{} mip {first}", s.image(i.image)) } else { s.image(i.image).into() };
     let whole = s.images.get(&raw(i.image)).map(|p| p.usage).unwrap_or_default();
     let usage = unsafe { chained::<vk::ImageViewUsageCreateInfo<'_>>(i.p_next) }.map_or(whole, |u| u.usage);
-    s.views.insert(id, Look { name, image: raw(i.image), usage, format: i.format, mip: first });
+    let (count, all) = (i.subresource_range.level_count, s.images.get(&raw(i.image)).map_or(0, |p| p.layouts.len()));
+    let mips = if count == vk::REMAINING_MIP_LEVELS { all as u32 - first } else { count };
+    let solid = i.view_type == vk::ImageViewType::TYPE_3D;
+    s.views.insert(id, Look { name, image: raw(i.image), usage, format: i.format, mip: first, mips, solid });
     unsafe { *out = vk::ImageView::from_raw(id) };
     vk::Result::SUCCESS
 }

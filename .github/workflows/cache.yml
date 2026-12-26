@@ -21,8 +21,6 @@ jobs:
       - uses: actions/checkout@v7
       - id: tools
         uses: ./.github/actions/setup
-        with:
-          shaders: false
       - uses: actions/cache/restore@v6
         with:
           path: |
@@ -40,7 +38,12 @@ jobs:
           cargo test --no-run --locked --profile fast --workspace
           python3 scripts/ci/trim.py target/fast -- --locked --profile fast --workspace
           python3 scripts/ci/stamp.py save
-          du -sm target
+      - name: Compile the shaders that tests follow to their pictures
+        continue-on-error: true
+        run: |
+          rm -rf target/shaders
+          cargo test --locked --profile fast --workspace --lib paper::
+          du -sm target target/shaders
       - uses: actions/cache/save@v6
         with:
           path: |

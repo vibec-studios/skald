@@ -20,6 +20,10 @@ impl Pictures {
     pub fn get(&mut self, name: &str) -> Option<&mut Picture> {
         self.0.iter_mut().find(|p| p.name == name)
     }
+    #[cfg(test)]
+    pub fn finished(&self) -> impl Iterator<Item = u32> {
+        self.0.iter().map(|p| p.front.tex)
+    }
     pub fn plan(&mut self, cmd: &Cmd, v: &View, whole: [[u32; 2]; 2], watch: &Watch, rows: &mut Grids) -> Result<()> {
         self.0.retain(|p| v.screens.iter().any(|s| s.name == p.name && s.picture.is_some()));
         for s in v.screens.iter() {

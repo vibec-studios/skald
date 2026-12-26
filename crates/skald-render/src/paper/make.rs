@@ -1,5 +1,6 @@
 use super::{
     cmd::slice,
+    reach::Shader,
     state::{Commands, fresh, raw, state},
     strict::{self, Surface},
 };
@@ -7,9 +8,16 @@ use skald_gpu::vk::{self, Handle};
 use std::ffi::c_void;
 
 pub(super) unsafe extern "system" fn gone<T: Handle>(_: vk::Device, h: T, _: *const vk::AllocationCallbacks<'_>) {
-    let mut s = state();
+    let (id, mut s) = (raw(h), state());
+    if let Some(at) = s.buffers.get(&id).map(|b| b.addr)
+        && s.spots.get(&at) == Some(&id)
+    {
+        s.spots.remove(&at);
+    }
     if s.quiet {
-        s.forget(raw(h));
+        s.forget(id);
+    } else {
+        s.dead.insert(id);
     }
 }
 
@@ -43,10 +51,13 @@ pub(super) unsafe extern "system" fn module(
     _: *const vk::AllocationCallbacks<'_>,
     out: *mut vk::ShaderModule,
 ) -> vk::Result {
-    let code = unsafe { std::slice::from_raw_parts((*info).p_code.cast::<u8>(), (*info).code_size) };
-    let name = String::from_utf8_lossy(&code[4..]).trim_end_matches('\0').to_string();
+    let words = unsafe { std::slice::from_raw_parts((*info).p_code, (*info).code_size / 4) };
     let id = fresh();
-    state().modules.insert(id, name);
+    let real = Shader::read(words);
+    let text = || String::from_utf8_lossy(&bytemuck::cast_slice(words)[4..]).trim_end_matches('\0').to_string();
+    let mut s = state();
+    s.modules.insert(id, real.as_ref().map_or_else(text, |r| r.name.clone()));
+    real.into_iter().for_each(|r| drop(s.read.insert(id, r)));
     unsafe { *out = vk::ShaderModule::from_raw(id) };
     vk::Result::SUCCESS
 }
@@ -62,6 +73,10 @@ pub(super) unsafe fn chained<'a, T: vk::TaggedStructure>(first: *const c_void) -
 fn pipe(stages: &[vk::PipelineShaderStageCreateInfo<'_>]) -> vk::Pipeline {
     let (id, mut s) = (fresh(), state());
     let names: Vec<_> = stages.iter().map(|i| s.modules[&raw(i.module)].clone()).collect();
+    let read: Vec<_> = stages.iter().filter_map(|i| s.read.get(&raw(i.module)).cloned()).collect();
+    if !read.is_empty() {
+        s.shaders.insert(id, read);
+    }
     s.pipes.insert(id, names.join(" + "));
     vk::Pipeline::from_raw(id)
 }
