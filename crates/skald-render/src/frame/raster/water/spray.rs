@@ -11,7 +11,7 @@ use skald_gpu::{Attach, Cmd, Pipe, Pipelines};
 const FALLS: usize = 6;
 const REACH: f32 = 70.0;
 const AROUND: Vec3 = Vec3::new(3.0, 3.0, 3.0);
-const EACH: [u32; 5] = [0, 0, 160, 320, 560];
+const EACH: [u32; 5] = [0, 0, 640, 1200, 2400];
 
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]

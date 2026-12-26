@@ -46,12 +46,12 @@ Flown flown(Frame* f, Fall a, uint own, bool puff) {
         o.vel = n * force * (.10 + .45 * z * z) + float3(0, rnd(s) * .7, 0);
         float gone = (1 - exp(-DRAG * t)) / DRAG;
         o.pos += o.vel * gone + float3(.5, 0, .22) * f->wind * (t - gone);
-        o.size = (.22 + .5 * sq(rnd(s))) * (1 + t * 1.5);
+        o.size = (.3 + .7 * sq(rnd(s))) * (1 + t * 1.5);
     } else {
         o.vel = n * force * (.18 + .42 * z);
         o.pos += o.vel * t - float3(0, 4.9 * t * t, 0);
         o.vel.y -= 9.8 * t;
-        o.size = lerp(.004, .014, pow(rnd(s), 3));
+        o.size = lerp(.005, .018, pow(rnd(s), 3));
     }
     return o;
 }
@@ -61,7 +61,7 @@ Wet spray_vs(uint vi: SV_VertexID, uint who: SV_InstanceID) {
     Wet o = {};
     Fall a = pc.falls[who];
     uint k = vi / 6;
-    bool puff = k % 4 == 0;
+    bool puff = k % 12 == 0;
     Flown s = flown(f, a, k + who * 7919, puff);
     float3 v = f->cam - s.pos, rt = float3(f->view[0].xyz), up = float3(f->view[1].xyz);
     float d = max(length(v), 1e-3), alpha;
@@ -71,7 +71,8 @@ Wet spray_vs(uint vi: SV_VertexID, uint who: SV_InstanceID) {
     o.uv = q;
     o.seed = puff ? frac(k * .618034 + who * .37) + 1 : 0;
     if (puff) {
-        alpha = .11 * smoothstep(0, .25, s.age) * smoothstep(0, .9, s.life - s.age) / (1 + s.age * .7);
+        s.size = min(s.size, d * .25);
+        alpha = .26 * smoothstep(0, .25, s.age) * smoothstep(0, .9, s.life - s.age) / (1 + s.age * .7);
         alpha *= smoothstep(.4, 2, d);
     } else {
         float px = s.size / (pixel_size(f) * d), l = max(length(s.vel), .01);
