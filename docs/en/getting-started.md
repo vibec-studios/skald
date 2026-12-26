@@ -54,6 +54,8 @@ tar -xzf ~/Downloads/skald-nightly-linux-x86_64.tar.gz
 mv skald-*-linux-x86_64 Skald
 ```
 
+If there is a folder `Skald` from an older version, rename it before. Otherwise the new one lands inside of it.
+
 To write only `skald` instead of the whole path, add the folder to your `PATH`, once:
 
 ```sh
