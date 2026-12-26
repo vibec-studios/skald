@@ -4,15 +4,15 @@ use std::{collections::BTreeSet, path::PathBuf};
 
 pub fn hints(a: &Assets) -> Vec<String> {
     let ends = |p: &PathBuf, end: &str| p.extension().is_some_and(|x| x == end);
-    let good = |p: &PathBuf| !p.starts_with(&a.game) || Workspace::is_source(&a.game, p);
-    let tables = a.packs.list.iter().flat_map(|p| p.walk("")).filter(|p| ends(p, "toml") && good(p));
+    let own: Vec<PathBuf> = files::walk(&a.game).into_iter().filter(|p| Workspace::is_source(&a.game, p)).collect();
+    let far = a.packs.list.iter().flat_map(|p| p.walk("")).filter(|p| !p.starts_with(&a.game));
+    let tables = own.iter().cloned().chain(far).filter(|p| ends(p, "toml"));
     let texts = tables.filter_map(|p| files::read_to_string(p).ok()).filter(|t| t.contains("event"));
     let known: BTreeSet<String> = texts.flat_map(|t| marks_of(&t)).collect();
-    let own = files::walk(&a.game).into_iter().filter(|p| Workspace::is_source(&a.game, p) && ends(p, "luau"));
     let mut all = vec![];
-    for file in own {
-        let name = file.strip_prefix(&a.game).unwrap_or(&file).to_string_lossy().replace('\\', "/");
-        let asked = marks_asked(&files::read_to_string(&file).unwrap_or_default(), &known);
+    for file in own.iter().filter(|p| ends(p, "luau")) {
+        let name = file.strip_prefix(&a.game).unwrap_or(file).to_string_lossy().replace('\\', "/");
+        let asked = marks_asked(&files::read_to_string(file).unwrap_or_default(), &known);
         all.extend(asked.into_iter().map(|(line, mark)| told(&name, line, &mark, &known)));
     }
     all

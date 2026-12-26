@@ -58,7 +58,7 @@ pub fn marks_asked(text: &str, known: &BTreeSet<String>) -> Vec<(u32, String)> {
     }
     for chain in chains(&script) {
         if chain.iter().filter(|(_, said)| known.contains(**said)).count() > 1 {
-            all.extend(chain);
+            all.extend(chain.into_iter().filter(|(_, said)| renamed_mark(said).is_some()));
         }
     }
     let line = |i: usize| 1 + text[..code.all[i].at.start].matches('\n').count() as u32;
@@ -124,6 +124,7 @@ mod tests {
             "function F:sign(n)\nif n == \"knee\" then\nelseif n == \"roll\" then\nelseif n == \"an\" then end end";
         assert_eq!(asked(chain), "4 an");
         assert_eq!(asked(&chain.replace("roll", "x")), "");
+        assert_eq!(asked(&chain.replace("an\"", "auto\"")), "");
         assert_eq!(
             asked("function f(n) return n == \"on\" end function g(n) return n == \"knee\" or n == \"x\" end"),
             ""
