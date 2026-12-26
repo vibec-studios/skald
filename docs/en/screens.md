@@ -283,12 +283,14 @@ skald object set pause/go w=300 on=close --in pause
 skald object set / dim=0.4 preview.coins=5 --in pause    # options of the screen, sample values
 skald object move pause/go --before pause/title --in pause
 skald object copy pause/go --in pause
+skald object group pause/title pause/go foot --kind row --in pause   # a new row around both
+skald object set / preview.things.0.title=Rope --in chest            # the first entry of a sample list
 skald object unset pause/go w --in pause
 skald object delete pause/go_2 --in pause
 skald edit undo                                          # while the editor or skald dev runs
 ```
 
-`list`, `get`, `add`, `set`, `unset`, `rename`, `move`, `copy` and `delete` take `--in`. `kind` decides what `add` makes, it starts with values one can see. `--dry` only says what would change. If a script names a block that is renamed or moved, `warnings` lists the lines: the script stays as it is. `skald screen new shop --like stall` copies a screen of the game, `--like menu`, `pause`, `counter`, `health` and `dialogue` begin with a ready one. `skald screen script stall` prints the lines that open a screen, with a place for each of its functions.
+`list`, `get`, `add`, `set`, `unset`, `rename`, `move`, `copy`, `group` and `delete` take `--in`. `kind` decides what `add` makes, it starts with values one can see. `group` puts blocks that stand in the same block into a new `column`, `row`, `stack`, `grid`, `scroll` or `panel`. It stands where the first of them stood and takes over its place and a width such as `"grow"`. `--dry` only says what would change. If a script names a block that is renamed or moved, `warnings` lists the lines: the script stays as it is. `skald screen new shop --like stall` copies a screen of the game, `--like menu`, `pause`, `counter`, `health` and `dialogue` begin with a ready one. `skald screen script stall` prints the lines that open a screen, with a place for each of its functions.
 
 The first sample value brings the others along: `[preview]` has to name them all, so each gets something of its kind. Agents have the same as the tools `object`, with `in`, and `screen`.
 

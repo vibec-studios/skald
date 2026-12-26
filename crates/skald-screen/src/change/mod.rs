@@ -1,4 +1,5 @@
 mod draft;
+mod put;
 
 use crate::{Fault, Faults, Kind, read};
 use draft::split;
