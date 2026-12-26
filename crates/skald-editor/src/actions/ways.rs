@@ -59,7 +59,6 @@ pub const SAME: &[(&str, &str)] = &[
     ("object spread", "arrange.spread_x arrange.spread_y arrange.spread_z arrange.stack"),
     ("object vary", "arrange.size arrange.turn"),
     ("perf", "profile.compare profile.mark profile.next profile.save"),
-    ("play", "project.browser"),
     ("prefab make", "edit.prefab"),
     ("prefab unpack", "edit.unpack"),
     ("prefab variant", "edit.variant"),
@@ -98,6 +97,7 @@ const HAND: &[(&str, &str)] = &[
     ),
     ("file.save", "commands write the files at once, and what the human typed is theirs to save"),
     ("project.folder", "this opens a window of the operating system"),
+    ("project.browser", "this opens the browser of the human. The finished page comes from: skald build --web"),
     ("shader.nodes", "nodes are drawn by hand. The text of a shader comes from: skald data new shader NAME"),
 ];
 
