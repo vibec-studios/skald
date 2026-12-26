@@ -38,6 +38,18 @@ jobs:
         run: |
           python3 scripts/ci/stamp.py restore
           python3 scripts/ci/step.py Compile -- cargo test --no-run --locked --profile fast --workspace
+      - name: Upgrade
+        run: |
+          mkdir -p target/lab
+          target/fast/skald --game tests/lab upgrade --objects > target/lab/upgrade.json 2> target/lab/upgrade.log || echo "::warning::the upgrade ended with an error"
+          tail -c 1500 target/lab/upgrade.json; tail -20 target/lab/upgrade.log
+          git diff --binary -- tests/lab > target/lab/upgrade.patch
+          git status --short tests/lab | grep -v "^ M" | head -40; git diff --stat -- tests/lab | tail -100
+      - uses: actions/upload-artifact@v7
+        with:
+          name: upgrade
+          path: target/lab/upgrade.*
+          retention-days: 14
       - name: Models
         run: |
           pip install --break-system-packages numpy scipy pillow numba
