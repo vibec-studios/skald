@@ -35,12 +35,13 @@ pub struct Stage {
     hand: Hand,
     broken: bool,
     pub pictures: Vec<PathBuf>,
+    skipped: Vec<PathBuf>,
 }
 
 pub fn run(home: &Path, project: Option<Project>, validate: bool, o: &Opts) -> Result<()> {
     let steps = perform::steps(o)?;
     let root = project.as_ref().map_or_else(|| nowhere(home), |p| p.0.clone());
-    let gpu = boot::gpu(None, validate, &root)?;
+    let gpu = if o.paper { skald_render::paper(true)? } else { boot::gpu(None, validate, &root)? };
     let own = std::env::temp_dir().join(format!("skald-editor-{}", std::process::id()));
     let mut s = Stage {
         canvas: Canvas::new(&gpu),
@@ -54,6 +55,7 @@ pub fn run(home: &Path, project: Option<Project>, validate: bool, o: &Opts) -> R
         hand: perform::hand(o, &own),
         broken: steps.iter().any(|s| matches!(s, Step::Broken(_))),
         pictures: vec![],
+        skipped: vec![],
     };
     let done = s.play(project, steps);
     if own.exists() {
@@ -69,6 +71,8 @@ impl Stage {
         self.open(project)?;
         let n = steps.len();
         perform::all(self, steps)?;
+        let wrong = self.desk.as_ref().and_then(|d| d.shell.ed.play.error.clone()).filter(|_| !self.broken);
+        ensure!(wrong.is_none(), "at the end the game does not run: {}", wrong.unwrap_or_default());
         if let Some(p) = self.o.shot.clone() {
             self.shot(&p)?;
         }
@@ -78,7 +82,7 @@ impl Stage {
             let st = &d.shell.ed.stats;
             json!({"ui": st.ui_ms, "cpu": st.cpu_ms, "gpu": st.gpu_ms, "memory_mb": st.memory[0], "passes": st.scopes})
         });
-        println!("{:#}", json!({"steps": n, "images": self.pictures, "ms": ms}));
+        println!("{:#}", json!({"steps": n, "images": self.pictures, "skipped": self.skipped, "ms": ms}));
         Ok(())
     }
     fn open(&mut self, project: Option<Project>) -> Result<()> {
@@ -181,6 +185,10 @@ impl Hands for Stage {
         self.frames(5)
     }
     fn shot(&mut self, p: &Path) -> Result<()> {
+        if self.gpu.is_paper() {
+            self.skipped.push(p.into());
+            return Ok(());
+        }
         let (w, h, px) = self.canvas.capture()?;
         if let Some(d) = p.parent() {
             std::fs::create_dir_all(d)?;

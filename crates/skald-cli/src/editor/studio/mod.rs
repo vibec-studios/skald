@@ -4,7 +4,7 @@ mod renew;
 mod shapes;
 mod stage;
 
-use crate::engine::{Engine, Eye};
+use crate::engine::{Engine, Eye, Img};
 use anyhow::Result;
 use renew::{ball, dress, wish};
 use skald_core::files::Workspace;
@@ -239,7 +239,7 @@ impl Studio {
                 ed.preview.shown = Some(n.want.asset.clone());
                 ed.preview.view = Some(View { pos, target, fov: FOV });
                 if n.left == 0 {
-                    let i = e.capture()?;
+                    let i = taken(e, n.want.size)?;
                     let image = ColorImage::from_rgba_unmultiplied([i.w as usize, i.h as usize], &i.px);
                     let (want, image) = (n.want.clone(), Arc::new(image));
                     ed.preview.still = Some(Still { want, revision: self.seen, image });
@@ -250,10 +250,16 @@ impl Studio {
         if n.left == 0
             && let Some(entry) = n.entry.take()
         {
-            let img = e.capture()?.half(2);
+            let img = taken(e, n.want.size)?.half(2);
             ed.library.thumbs.finish(entry, Ok((img.w as usize, img.px)));
             self.now = None;
         }
         Ok(())
     }
+}
+fn taken(e: &Engine, side: u32) -> Result<Img> {
+    if !e.gpu.is_paper() {
+        return e.capture();
+    }
+    Ok(Img { w: side, h: side, px: vec![0; (side * side * 4) as usize] })
 }

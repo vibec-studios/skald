@@ -83,7 +83,7 @@ impl Desk {
         }
         (dev.light, dev.still) = (true, true);
         let mut d = Self {
-            painter: Painter::new(&gpu, boot::shaders(root))?,
+            painter: Painter::new(&gpu, boot::shaders_on(&gpu, root))?,
             shell: Shell::new(ed, fixed),
             game: None,
             job: None,

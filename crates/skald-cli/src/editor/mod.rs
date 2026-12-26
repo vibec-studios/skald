@@ -73,6 +73,14 @@ pub struct Opts {
     #[arg(
         long,
         requires = "script",
+        conflicts_with_all = ["shot", "no_gpu"],
+        help = "With --script: without a graphics card, but with every model, material and pass that one would get. \
+                Slower than --no-gpu, and it finds more"
+    )]
+    pub paper: bool,
+    #[arg(
+        long,
+        requires = "script",
         help = "With --script: write the files that the steps compare with instead of comparing"
     )]
     pub accept: bool,

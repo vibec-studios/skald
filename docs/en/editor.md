@@ -927,12 +927,14 @@ What a panel paints itself needs a name, otherwise neither a test nor a screen r
 
 `skald edit --no-gpu --script steps.json` runs the same editor and the same game without drawing them, in a few seconds and on any computer. A click into the picture is answered from the triangles of the models. `shot` is left out and listed under `skipped`, `drawn` counts how often the picture of the scene would have been drawn anew. Rewinding, playing with several players on one computer, clicks into the picture of a 2D scene and previews need a graphics card. While it runs it takes the commands for [objects](cli.md#skald-object-component-prefab-data-edit-git-editor) and [files](cli.md#skald-file) from other programs, like the editor with a window. Other live commands such as `skald look` it refuses. For those that answer in words there is [`skald dev --headless --no-gpu`](cli.md#without-a-graphics-card).
 
+`--no-gpu` never loads a model or a material, so it does not notice a model that needs a material nobody has. `skald edit --paper --script steps.json` does: it is the editor as it runs on a graphics card, with all its loading and every pass of the picture, on a [card made of paper](architecture.md#the-list-of-a-frame) that accepts everything and draws nothing. Whatever would end the editor on a real card before the first pixel ends it there too, and a run that leaves a game that does not load fails. It takes a few times as long. `shot` is left out here as well, and `rest` does not work.
+
 ### A test of the editor
 
 The tests of the editor are in `crates/skald-cli/tests/elements/`, one JSON file each, and run with `cargo test`. To write one:
 
 1. Write the steps into `elements/<name>.json`. Paths in `tree` and `file` begin at that folder. The game in `elements/game/` is small and full of comments, a copy of it is opened.
-2. Add a function to `crates/skald-cli/tests/elements.rs`: `Project::cellar("<name>").run("<name>.json", &[])`.
+2. Add a function to `crates/skald-cli/tests/elements.rs`: `Project::cellar("<name>").run("<name>.json", &[])`. `run_on("--paper", …)` instead loads and draws like with a graphics card: worth its time where models, materials or shaders come into the game.
 3. Let the files it compares with be written: `SKALD_ACCEPT=1 cargo test -p skald-cli --test elements`. Read them before you commit them: they say what counts as right from now on.
 
 After an intended change the test fails and shows the lines that are different. Step 3 writes the new state. If the tests ran only on GitHub, `gh run view <run> --log | python scripts/accept_trees.py` takes it from there.
