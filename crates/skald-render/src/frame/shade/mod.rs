@@ -189,7 +189,8 @@ impl Shadows {
         let why = |nr: usize| {
             let c = self.all[nr].as_ref()?;
             let age = self.turn - c.drawn;
-            let late = age >= REST && seen.waits[nr] >= LATE || age >= GROWN && (seen.land[nr] || self.wood.differs(c));
+            let grown = seen.land[nr] && age >= GROWN << nr || age >= GROWN && self.wood.differs(c);
+            let late = grown || age >= REST && seen.waits[nr] >= LATE;
             let finer = arrived != c.arrived && age >= PAGES_REST;
             let must = seen.gone[nr] || self.short[nr];
             (must || late || finer || age > OLD).then_some((must, age, nr))

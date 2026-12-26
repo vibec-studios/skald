@@ -495,7 +495,7 @@ Smoke that is computed and flows around walls (`[flow]` of an effect) is not the
 | Only the finest one moves forward by its own reach when the camera looks down by more than 27 to 49 degrees (`heart` in `cascades.rs`) | Seen from 14 m above, it would otherwise hang in the air, and the shadow of the hero would be four times as coarse and half washed out |
 | A map stands still until the camera leaves its margin, and moves by whole texels | Edges do not crawl |
 | Each map has two images, one for what stands still, one for what moves. The shader takes the higher of both | What stands still is drawn once. `memory.rs` knows which things are in the image and has it drawn again when one is gone or has come to rest |
-| A tile of a landscape that becomes finer or coarser may wait for a second (`GROWN`) before its map is drawn again | Nothing moves when tiles change, so the old image still fits. On a walk every sixth frame drew a whole map anew only for that |
+| A tile of a landscape that becomes finer or coarser may wait before its map is drawn again: 60 frames in the finest map, twice as long in each map after it (`GROWN`) | Nothing moves when tiles change, so the old image still fits. On a walk through a wood 162 of 900 frames drew a whole map anew, most of them only for that |
 | At most one image of still things per frame, the far maps take turns with what moves | No frame has to pay for all |
 | Pictures without a running game draw everything anew each time | The same picture every time |
 
