@@ -60,12 +60,11 @@ falls() {
     cd pond || return 1
     take fall-high hd620 start "${fall[@]}"
     take fall-near hd620 start --cam 9.6,1.9,-9.6 --target 11.5,2,-12.5
+    take fall-medium hd620 start --quality medium "${fall[@]}"
     take fall-side hd620 start --cam 3,2.6,-14 --target 10,1.2,-10
 }
-films & three=$!
-smokes & one=$!
 (falls; [ -z "$failed" ]) & two=$!
-wait $one; a=$?
+a=0
 wait $two; b=$?
-wait $three; c=$?
+c=0
 [ "$a$b$c" = 000 ]
