@@ -9,6 +9,15 @@ GAMES = {
     "jumper": ("Jumper", "Run, swim and dash through a glowing forest and open the gate", [
         "<kbd>A</kbd> <kbd>D</kbd> or arrows: run &nbsp; <kbd>Space</kbd> jump, in the air once more",
         "<kbd>Shift</kbd> dash &nbsp; <kbd>Esc</kbd> pause"]),
+    "lamps": ("Lamps", "Keep five lamps burning at once before the night is over", [
+        "<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrows: walk &nbsp; "
+        "<kbd>E</kbd> light a lamp",
+        "<kbd>Space</kbd> strike &nbsp; <kbd>Shift</kbd> roll &nbsp; <kbd>Esc</kbd> pause"]),
+}
+STARTER = 'A starter game of <a href="{home}">Skald</a>, running in your browser.'
+MAKERS = {
+    "lamps": ("Built by an AI with Skald", 'Built by an AI with <a href="{home}">Skald</a>, from the starter game '
+              '<a href="../meadow/">Meadow</a>. It wrote the rules, pictures and sounds come with Skald.'),
 }
 HOME = "https://skaldengine.github.io/skald/"
 STYLE = """  kbd { padding: .1em .45em; border: 1px solid #55556a; border-radius: 4px; background: #1c1c26 }
@@ -18,24 +27,26 @@ KEYS = """<div id="keys" hidden>
 {keys}
     <p class="by-thumb">A stick and buttons appear on the screen. There is more to see with the phone held
       sideways.</p>
-    <p><small>A starter game of <a href="{home}">Skald</a>, running in your browser. <a href="../">More
-      games</a></small></p>
+    <p><small>{made} <a href="../">More games</a></small></p>
   </div>"""
 CARD = """  <a class="game" href="{name}/">
     <img src="{picture}" alt="" width="480" height="270">
     <h2>{title}</h2>
-    <p>{about}</p>
+    <p>{about}</p>{note}
     <p class="size">{size:.0f} MB</p>
   </a>"""
+NOTE = '\n    <p class="note">{}</p>'
 README = """# Games made with Skald, in the browser
 
-[**Choose a game**](https://skaldengine.github.io/play/). They are starter games of \
-[Skald](https://github.com/skaldengine/skald), small and in 2D:
+[**Choose a game**](https://skaldengine.github.io/play/). They are made with \
+[Skald](https://github.com/skaldengine/skald), small and in 2D. Meadow and Jumper are starter games of the \
+engine, Lamps was built by an AI with it:
 
 {list}
 
-A game needs a browser with WebGPU, such as a current Chrome or Edge. On a phone or tablet it shows a stick \
-and buttons. This is an early trial. Gamepads are missing, and games in 3D do not run in the browser yet.
+A game needs a browser with WebGPU, such as a current Chrome or Edge. Safari has it from version 26 on, so \
+also iPhones and iPads with iOS 26, but nobody has tried the games there yet. On a phone or tablet a stick and \
+buttons appear. This is an early trial. Gamepads are missing, and games in 3D do not run in the browser yet.
 
 The files here are built from the source in the repository of Skald with `skald build --web` and \
 `scripts/web/play.py`, nobody edits them by hand. \
@@ -98,7 +109,8 @@ def game(name):
     if f"<h1>{title}</h1>" not in page or f'<p id="about">{about}</p>' not in page:
         sys.exit(f"The page of {name} should be called {title} and say: {about}")
     keys = "\n".join(f'    <p class="by-key">{k}</p>' for k in keys)
-    page = swap(page, '<div id="keys" hidden></div>', KEYS.format(keys=keys, home=HOME))
+    made_by = MAKERS.get(name, ("", STARTER))[1].format(home=HOME)
+    page = swap(page, '<div id="keys" hidden></div>', KEYS.format(keys=keys, made=made_by))
     write(to / "index.html", swap(page, "  [hidden]", STYLE))
     made = files(BUILT / name)
     loaded = [p for n, p in made.items() if not n.endswith(("licences.txt", "skald.pack"))]
@@ -106,7 +118,8 @@ def game(name):
     licences = re.search(r'href="\./(player-[0-9a-f]+/licences\.txt)"', page)[1]
     picture = f"{name}/{next(n for n in made if n.startswith('cover-'))}"
     keep(name)
-    return CARD.format(name=name, picture=picture, title=title, about=html.escape(about), size=size), licences
+    return CARD.format(name=name, picture=picture, title=title, about=html.escape(about), size=size,
+                       note=NOTE.format(MAKERS[name][0]) if name in MAKERS else ""), licences
 
 
 def main():
