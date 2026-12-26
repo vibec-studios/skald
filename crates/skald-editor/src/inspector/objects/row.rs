@@ -37,7 +37,7 @@ pub fn show(
     let mut back = false;
     ui.horizontal_top(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
-        let (r, resp) = ui.allocate_exact_size(vec2(slots.name, ROW), Sense::click());
+        let (r, resp) = ui.allocate_exact_size(vec2(slots.name, ROW), Sense::CLICK);
         if row.differs || row.by.is_some() {
             let bar = Rect::from_min_size(r.min + vec2(1.0, 3.0), vec2(3.0, ROW - 6.0));
             ui.painter().rect_filled(bar, 1.0, if row.by.is_some() { theme::AGENT } else { theme::ACCENT });
@@ -64,7 +64,7 @@ pub fn show(
         }
         if let Some(what) = &row.back {
             let r = Slots::at(slots.back, r.min);
-            let b = ui.interact(r, ui.scope_id().with((row.path, "reset")), Sense::click());
+            let b = ui.interact(r, ui.scope_id().with((row.path, "reset")), Sense::CLICK);
             b.named(egui::Role::Button, &format!("Reset {}", row.title));
             let ink = if b.hovered() { theme::ACCENT } else { theme::FAINT };
             let font = FontId::proportional(12.5);

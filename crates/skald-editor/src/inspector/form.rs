@@ -157,7 +157,7 @@ pub fn row(ui: &mut Ui, cx: &mut Cx, items: &[Item], f: &Field) {
     let slots = Slots::new(wide, 0.0, below(wide, f, &vals[0]));
     ui.horizontal_top(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
-        let (r, resp) = ui.allocate_exact_size(vec2(slots.name, ROW), Sense::click());
+        let (r, resp) = ui.allocate_exact_size(vec2(slots.name, ROW), Sense::CLICK);
         let ink = if own { theme::BRIGHT } else { theme::WEAK };
         let name = widgets::cut(ui, &f.title, 12.0, ink, slots.name - 14.0);
         ui.painter().galley(r.left_center() + vec2(10.0, -name.size().y / 2.0), name, ink);
@@ -182,7 +182,7 @@ pub fn row(ui: &mut Ui, cx: &mut Cx, items: &[Item], f: &Field) {
         });
         if own {
             let r = Slots::at(slots.back, r.min);
-            let b = ui.interact(r, ui.scope_id().with((&f.path, "reset")), Sense::click());
+            let b = ui.interact(r, ui.scope_id().with((&f.path, "reset")), Sense::CLICK);
             b.named(egui::Role::Button, &format!("Reset {}", f.title));
             let c = if b.hovered() { theme::ACCENT } else { theme::FAINT };
             let font = egui::FontId::proportional(12.5);
