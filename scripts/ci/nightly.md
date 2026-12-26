@@ -10,7 +10,7 @@ Commit [`{short}`](https://github.com/{repo}/commit/{commit}) from {date}{since}
 
 **What is not proven**
 
-- Of cards without mesh shaders and ray queries one real one has been tried so far, an Intel UHD Graphics: the editor and Play ran there with the build 575a87f9f. Which kind of game it was and how fast it ran is not known. Menus are drawn in a plainer way on such cards. If the card stops all the same, open the editor and press Play again, it then takes the next simpler way.
+- 3D on a real card without mesh shaders and ray queries: nobody has reported it yet, we tried it only on a new card that plays the part of an old one. The editor and 2D games ran on a laptop with Intel UHD Graphics, the games at 60 frames per second in battery saver mode. Menus are drawn in a plainer way on such cards. If the card stops all the same, open the editor and press Play again, it then takes the next simpler way.
 - On such cards water has no swell, and it reflects only what is in the picture.
 - On a phone 2D games were only tried in the view for phones of a browser on a computer.
 - The automatic build has no graphics card. It makes, checks and plays a game without a picture.
