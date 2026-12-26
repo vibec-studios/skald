@@ -2,7 +2,7 @@ use super::super::{
     acts::obey,
     desk::last_scene,
     glance::Glances,
-    halt::{Halt, follow},
+    halt::{Halt, follow, leave},
     play::{begun, opened, paused, playing, pose, stopped},
     views::Views,
 };
@@ -164,6 +164,7 @@ impl Table {
     }
     fn ticked(&mut self, r: Result<()>) {
         follow(&mut self.shell.ed);
+        leave(&mut self.shell.ed, &self.game.world.borrow());
         let p = &mut self.shell.ed.play;
         if let Err(e) = r {
             log::error!("{e:#}");

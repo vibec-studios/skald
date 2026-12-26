@@ -99,6 +99,7 @@ skald test
 | You want | Read |
 |---|---|
 | a display that needs no script | [A display without a script](screens.md#a-display-without-a-script) |
+| a first menu, a pause and an end, without a script | [Menus without a script](screens.md#menus-without-a-script) |
 | a list of things, a picture, values for small screens | [Screens as files](screens.md) |
 | colors, letters and boxes of your own for all screens | [Interface](ui.md#text), `ui.toml` |
 | the screen in several languages | [Texts and languages](texts.md) |

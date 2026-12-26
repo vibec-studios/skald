@@ -6,6 +6,7 @@ local Health = component({
     team = "",
     safe = slider(0, 0, 5, "s"),
     gone = slider(-1, -1, 60, "s"),
+    sends = "",
 })
 Health.main = "hp"
 Health.saves = { "hp", "max", "shield", "most", "dead" }
@@ -18,6 +19,7 @@ Health.help = {
     team = "Members of one team cannot hurt each other",
     safe = "Nothing hurts it for this long after a hit",
     gone = "Removes the object this long after it died, -1 never does",
+    sends = "Event that it sends as well when it dies, for example lost",
 }
 
 function Health:start()

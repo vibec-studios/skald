@@ -1,4 +1,5 @@
 [screen]
+action = "pause"
 modal = true
 pause = true
 dim = 0.55
@@ -34,6 +35,13 @@ w = "grow"
 first = true
 
 [[block]]
+name = "NAME/again"
+kind = "button"
+text = "Play again"
+on = "restart"
+w = "grow"
+
+[[block]]
 name = "NAME/settings"
 kind = "button"
 text = "Settings"
@@ -44,7 +52,7 @@ w = "grow"
 name = "NAME/quit"
 kind = "button"
 text = "To the main menu"
-on = "leave"
+on = "main_menu"
 w = "grow"
 
 [[block]]

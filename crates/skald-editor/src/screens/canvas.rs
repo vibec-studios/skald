@@ -102,6 +102,11 @@ fn marks(ui: &mut Ui, g: &Painter, s: &Shown, v: &Glass, area: Rect) {
         }
     }
 }
+fn kept(tag: Rect, room: Rect) -> Rect {
+    let to = |now: f32, size: f32, from: f32, end: f32| now.min(end - size).max(from);
+    let x = to(tag.left(), tag.width(), room.left(), room.right());
+    Rect::from_min_size(pos2(x, to(tag.top(), tag.height(), room.top(), room.bottom())), tag.size())
+}
 fn chosen(ui: &Ui, g: &Painter, cx: &Cx, s: &Shown, v: &Glass) {
     let Some(name) = cx.ed.screens.pick.as_deref() else { return };
     outline(g, s, v, name, Stroke::new(1.5, theme::ACCENT));
@@ -120,6 +125,7 @@ fn chosen(ui: &Ui, g: &Painter, cx: &Cx, s: &Shown, v: &Glass) {
     let text = format!("{}  {:.0} × {:.0}", name.rsplit('/').next().unwrap_or(name), r.width(), r.height());
     let line = g.layout_no_wrap(text, FontId::proportional(11.0), theme::ON_ACCENT);
     let tag = Rect::from_min_size(at.left_top() - vec2(0.0, line.size().y + 5.0), line.size() + vec2(8.0, 3.0));
+    let tag = kept(tag, g.clip_rect());
     g.rect_filled(tag, 2.0, theme::ACCENT);
     g.galley(tag.min + vec2(4.0, 1.5), line, theme::ON_ACCENT);
 }
@@ -195,7 +201,9 @@ fn dragged(ui: &Ui, g: &Painter, cx: &Cx, s: &Shown, v: &Glass) {
         }
         None => return,
     };
-    g.text(ghost.right_bottom() + vec2(6.0, 4.0), Align2::LEFT_TOP, text, FontId::proportional(11.5), theme::BRIGHT);
+    let line = g.layout_no_wrap(text, FontId::proportional(11.5), theme::BRIGHT);
+    let at = kept(Rect::from_min_size(ghost.right_bottom() + vec2(6.0, 4.0), line.size()), g.clip_rect());
+    g.galley(at.min, line, theme::BRIGHT);
 }
 fn notes(ui: &mut Ui, cx: &mut Cx, s: &Shown, area: Rect) {
     for (i, note) in s.notes.iter().take(NOTES).enumerate() {
@@ -213,4 +221,14 @@ fn notes(ui: &mut Ui, cx: &mut Cx, s: &Shown, area: Rect) {
         }
         r.on_hover_text(&note.text);
     }
+}
+
+#[test]
+fn the_name_of_a_block_stays_in_the_picture() {
+    let room = Rect::from_min_max(pos2(10.0, 20.0), pos2(210.0, 120.0));
+    let at = |x, y| kept(Rect::from_min_size(pos2(x, y), vec2(60.0, 14.0)), room).min;
+    assert_eq!(at(50.0, 50.0), pos2(50.0, 50.0));
+    assert_eq!((at(190.0, 4.0), at(-30.0, 118.0)), (pos2(150.0, 20.0), pos2(10.0, 106.0)));
+    let long = Rect::from_min_size(pos2(90.0, 40.0), vec2(300.0, 14.0));
+    assert_eq!(kept(long, room).min, pos2(10.0, 40.0));
 }

@@ -114,7 +114,7 @@ use mlua::Lua;
 
 type R<T> = mlua::Result<T>;
 
-const TOPICS: [fn(&Lua) -> R<()>; 19] = [
+const TOPICS: [fn(&Lua) -> R<()>; 20] = [
     entity::register,
     world::register,
     camera::register,
@@ -128,6 +128,7 @@ const TOPICS: [fn(&Lua) -> R<()>; 19] = [
     settings::register,
     story::register,
     save::register,
+    shown::register,
     chart::register,
     print::register,
     nav::register,

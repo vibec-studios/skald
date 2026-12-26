@@ -143,7 +143,7 @@ impl Hands for Stage {
             }
             self.time += 1.0 / 60.0;
             let raw = perform::input(&self.o, self.time, std::mem::take(&mut self.hand.events));
-            let keys = Input { dt: 1.0 / 60.0, ..Default::default() };
+            let keys = Input { dt: 1.0 / 60.0, ..self.hand.notes.keys.clone() };
             if let Some(d) = &mut self.desk {
                 d.frame(0, raw, self.o.size, &mut self.canvas, None, keys)?;
             } else if let Some(f) = &mut self.front {

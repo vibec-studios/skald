@@ -59,6 +59,7 @@ impl Script {
     ) -> R<Self> {
         let lua = Lua::new();
         lua.set_app_data(w.clone());
+        lua.set_app_data(shown::Begun::new(&w.borrow(), a));
         if let Some(n) = net {
             lua.set_app_data(n.clone());
         }

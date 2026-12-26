@@ -3,7 +3,7 @@ use crate::{
     check::color,
     key,
     keys::{Is, Key},
-    names, screen_key, whole,
+    names, ready, screen_key, whole,
 };
 use std::collections::BTreeSet;
 use toml::Value;
@@ -38,7 +38,10 @@ fn gather(at: &At, key: &Key, v: &Value, out: &mut Vec<Use>) {
         match key.is {
             _ if !inside.is_empty() => {}
             Is::Each => add(What::Value, t),
-            Is::Call | Is::Back => add(What::Function, t),
+            Is::Call | Is::Back => {
+                add(What::Function, t);
+                ready(t).and_then(|(r, of)| Some((r.of?, of?))).into_iter().for_each(|(what, of)| add(what, of));
+            }
             Is::Name(what) => add(what, t),
             Is::Color => color(t).into_iter().for_each(|n| add(What::Color, n)),
             _ => {}
@@ -71,13 +74,21 @@ impl Screen {
         }
         out
     }
+    fn opens(&self) -> Option<&'static str> {
+        let on = |k: &&str| match self.head.get(*k) {
+            Some(Value::Boolean(on)) => *on,
+            Some(Value::String(t)) => !t.is_empty(),
+            _ => false,
+        };
+        ["start", "begin", "action", "event"].into_iter().find(on)
+    }
     pub(crate) fn unheard(&self) -> Vec<Fault> {
-        let starts = self.head.get("start").and_then(Value::as_bool) == Some(true);
-        let all = self.uses().into_iter().filter(|u| starts && u.what == What::Function && u.name != "close");
+        let Some(opens) = self.opens() else { return vec![] };
+        let all = self.uses().into_iter().filter(|u| u.what == What::Function && ready(&u.name).is_none());
         let one = |u: Use| {
             let text = format!(
-                "{} = \"{}\" needs a script, and start = true shows the screen without one. Take start away and open \
-                 it with U.show",
+                "{} = \"{}\" needs a script, and {opens} opens the screen without one. Take {opens} away and open it \
+                 with U.show, or choose something ready such as \"restart\"",
                 u.key, u.name
             );
             Fault { file: self.file.clone(), line: u.line, text }

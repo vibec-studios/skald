@@ -1,4 +1,4 @@
-use crate::{Kind, Screen, What};
+use crate::{Kind, Screen, What, ready};
 use std::collections::BTreeMap;
 use toml::Value;
 
@@ -28,7 +28,7 @@ impl Screen {
     }
     pub fn script(&self) -> String {
         let mut calls: BTreeMap<String, String> = BTreeMap::new();
-        for u in self.uses().into_iter().filter(|u| u.what == What::Function && u.name != "close") {
+        for u in self.uses().into_iter().filter(|u| u.what == What::Function && ready(&u.name).is_none()) {
             let mut args = match u.key {
                 "turned" | "page" => vec!["by"],
                 "draw" => vec!["x", "y", "w", "h"],

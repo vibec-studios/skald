@@ -2,6 +2,7 @@ mod canvas;
 mod carry;
 mod clip;
 mod deeds;
+mod does;
 mod field;
 mod fields;
 mod grip;

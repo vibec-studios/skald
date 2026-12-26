@@ -234,7 +234,7 @@ fn a_new_screen_begins_with_something_to_look_at() {
     assert!(
         new(&mut p, json!({ "name": "x", "like": "men" }))
             .unwrap_err()
-            .contains("--like takes empty, menu, pause, counter")
+            .contains("--like takes empty, menu, pause, won, lost, counter")
     );
     assert!(new(&mut p, json!({ "name": "stall" })).unwrap_err().contains("already exists"));
     assert!(new(&mut p, json!({ "name": "../out" })).unwrap_err().contains("is no name"));

@@ -42,6 +42,8 @@ local function hurt(from)
     state = "dead"
     go(function()
         tween(0.6, function(k) who.dissolve = k end)
+        emit("lost", { secs = clock }) -- a screen with event = "lost" opens now, and the game waits for it
+        wait(0.1)
         tween(0.5, function(k) world.fade = 1 - k end)
         again()
     end)
@@ -180,7 +182,7 @@ function draw()
         ui:rect(w / 2 - 304, 56, 608, 20, { 0.08, 0.05, 0.14, 0.8 })
         ui:rect(w / 2 - 300, 60, 600 * boss.hp / boss.full, 12, { 0.95, 0.45, 0.85, 1 })
     end
-    if state == "won" then
+    if state == "won" and time.scale > 0 then -- not behind a screen with event = "won"
         ui:text(w / 2, 300, "The circle is awake", { size = 64, align = 0.5, spacing = 6, color = { 0.9, 1, 1, 1 } })
         local s = math.floor(clock)
         local line = `{s // 60}:{string.format("%02d", s % 60)}   {hearts} hearts left`

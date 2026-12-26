@@ -593,7 +593,7 @@ A double click on a file in `screens/` opens the window *Screens*, *Create → N
 2. A click in the picture chooses a block, so does a click in the list. *Screen*, the first row of the list, holds what counts for the whole screen: where it stands, whether it takes the keys, whether the game waits.
 3. *Block* adds one: into the chosen block if it can hold others, otherwise behind it. A button with a text counts as full: take its text away to put an icon and words into it.
 4. Drag a block to another place. In a row, a column or a grid a line shows where it will stand. In a stack it stands where you let go, and the outermost block moves the whole screen. The rows of the list can be dragged as well: onto the edge of a row the block goes before or behind it, onto the middle of a box into it. That also reaches boxes that are empty or lie under others. Drag the right edge, the lower edge or the corner to give it a size. Escape lets go without a change.
-5. On the right write its words, choose its style and color, and name the function that a button runs. The braces before a choice let the script decide instead: write a name such as `{poor}`. The arrow behind a key takes the default again.
+5. On the right write its words, choose its style and color, and name the function that a button runs, or choose with the sign beside it *What it does*: play again, begin a new game, go to the main menu or another scene, open the settings or another screen, quit. That needs no script. The braces before a choice let the script decide instead: write a name such as `{poor}`. The arrow behind a key takes the default again.
 
 `Delete` deletes the chosen block with everything in it, `Ctrl+D` doubles it, `Alt+Up` and `Alt+Down` move it among its neighbours, `F2` or a double click in the list renames it. `Ctrl+C`, `Ctrl+X` and `Ctrl+V` copy, cut and paste it, also into another screen: into the chosen block if it has room, otherwise behind it. If the other screen has sample values, the pasted names get some too. The copied block is text as it stands in the file, so it can be pasted into a script editor or a chat as well. *Put into a new* in the menu of the right mouse button puts a row, a column or another box around the block: to set a sign beside a text, put the text into a row and drag the sign in. Each step can be taken back with `Ctrl+Z`. In a list the block that is repeated stands in the picture several times, a change counts for all of them.
 
@@ -603,7 +603,7 @@ Below the picture stands what is wrong: a text without enough room, a block outs
 
 The hand at the top tries the screen: the mouse and the arrow keys choose, a click or Enter runs. Which function that would be, and what it gets, stands in the corner of the picture. This works for a display too. In the game only a screen with `modal = true` takes the mouse and the keys, and if one has buttons without it, a line at the lower edge of the picture says so. The button with the two letters chooses a language of the game, or one of two for trying: every text twice as long, or everything from right to left. Below them is the size of the letters that a player can set. The button with the brackets copies the lines that open the screen from a script.
 
-The list of screens ends with ready ones to begin with: an empty panel, a first menu, a pause, a counter, a health bar with coins, a dialogue. The counter is seen in the game at once: `start` of *Screen* is on, and its number is `store.coins`. Tick `start` for a [display of your own](screens.md#a-display-without-a-script) that needs no script. [Your first screen](first-screen.md) goes through all of it once.
+The list of screens ends with ready ones to begin with: an empty panel, a first menu, a pause, the two ends *Won* and *Lost*, a counter, a health bar with coins, a dialogue. The first four menus open [by themselves](screens.md#menus-without-a-script): at the beginning, on the pause key, when something sends `won` or `lost`. The counter is seen in the game at once: `start` of *Screen* is on, and its number is `store.coins`. Tick `start` for a [display of your own](screens.md#a-display-without-a-script) that needs no script. [Your first screen](first-screen.md) goes through all of it once.
 
 ## All other files
 
@@ -877,6 +877,7 @@ The same key can do different things in different windows: Ctrl+Shift+F aligns w
 | `hold` | `Ctrl`, `Shift` or both, held down until the next `hold`. `""` lets go |
 | `scroll` | `at`, `by` |
 | `key`, `type` | `Ctrl+K`, text into the focused field |
+| `press`, `choose` | while the game is played: an action of the game such as `pause` or `menu_down`, a click on a block of the screen on top such as `pause/resume` |
 | `run` | id of a command, for example `edit.undo` |
 | `scene` | open this scene |
 | `project` | open the project in this folder, also from the window with the projects |

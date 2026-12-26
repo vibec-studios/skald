@@ -1,0 +1,182 @@
+mod support;
+
+use skald_core::{assets::Assets, input::Input, script::Game};
+use support::{frame, game, run};
+
+const GREEN: [f32; 4] = [0.0, 1.0, 0.0, 1.0];
+const HUD: &str = "[screen]\nstart = true\n\n[[block]]\nname = \"hud\"\nkind = \"panel\"\nfill = [0, 1, 0, 1]\n\n\
+    [[block]]\nname = \"hud/coins\"\nkind = \"text\"\ntext = \"{coins}\"\n\n[preview]\ncoins = 5\n";
+const SCENE: &str = "[canvas]\n[[entity]]\nname = \"hero\"\npos = [0, 0]\n";
+const SCRIPT: &str = "pauses = 0
+function tick()
+    if input:pressed('pause') then pauses += 1 end
+end";
+
+struct Play {
+    a: Assets,
+    g: Game,
+}
+impl Play {
+    fn new(name: &str, more: &[(&str, &str)]) -> Self {
+        let ready = |like: &str, text: &str| (format!("screens/{like}.toml"), text.replace("NAME", like));
+        let own = [
+            ready("menu", include_str!("../../skald-edit/src/actions/screen/ready/menu.toml")),
+            ready("pause", include_str!("../../skald-edit/src/actions/screen/ready/pause.toml")),
+            ready("won", include_str!("../../skald-edit/src/actions/screen/ready/won.toml")),
+            ready("lost", include_str!("../../skald-edit/src/actions/screen/ready/lost.toml")),
+        ];
+        let mut files = vec![("scenes/s.toml", SCENE), ("scripts/s.luau", SCRIPT), ("screens/hud.toml", HUD)];
+        files.extend(own.iter().map(|(f, t)| (f.as_str(), t.as_str())));
+        files.extend(more);
+        let a = game(name, &files);
+        let g = Game::new(&a, "s", Default::default()).unwrap();
+        let mut p = Self { a, g };
+        p.wait(40);
+        p
+    }
+    fn wait(&mut self, n: usize) {
+        run(&mut self.g, &self.a, n);
+    }
+    fn is(&mut self, code: &str, want: &str) {
+        assert_eq!(self.g.eval(&format!("return {code}")).unwrap(), want, "{code}");
+    }
+    fn send(&mut self, input: Input) {
+        self.g.tick(&self.a, input, [1366, 768]).unwrap();
+        self.wait(40);
+    }
+    fn press(&mut self, action: &str) {
+        let down = self.a.desk.settings.actions.bit(action).unwrap();
+        self.send(Input { down, ..frame() });
+    }
+    fn click(&mut self, block: &str) {
+        let top = self.up();
+        let place = self.g.eval(&format!("return require('skald/ui/focus').place('{block}')")).unwrap();
+        let place: Vec<f32> = place.split(' ').map(|n| n.parse().unwrap()).collect();
+        let at = Some([place[0], place[1]].into());
+        self.g.tick(&self.a, Input { at, ..frame() }, [1366, 768]).unwrap();
+        self.is("require('skald/ui/focus').now().key", &format!("{top}/{block}"));
+        let down = self.a.desk.settings.actions.bit("menu_click").unwrap();
+        self.send(Input { at, down, ..frame() });
+    }
+    fn up(&mut self) -> String {
+        self.g.eval("local top = require('skald/ui/focus').top() return if top then top.name else 'none'").unwrap()
+    }
+    #[track_caller]
+    fn sees(&mut self, screen: &str) {
+        assert_eq!(self.up(), screen);
+    }
+}
+const SETTINGS: &str = "require('skald/menu').is_open()";
+
+#[test]
+fn a_whole_game_is_played_with_the_mouse_and_without_a_script_for_its_menus() {
+    let mut p = Play::new("menus_mouse", &[]);
+    p.sees("menu");
+    p.click("menu/settings");
+    p.is(SETTINGS, "true");
+    p.press("menu_back");
+    p.is(SETTINGS, "false");
+    p.sees("menu");
+    p.click("menu/new");
+    p.sees("none");
+    p.is("time.scale", "1");
+    p.g.eval("store.coins = 4").unwrap();
+    p.press("pause");
+    p.sees("pause");
+    p.is("time.scale, pauses", "0 0");
+    p.click("pause/settings");
+    p.is(SETTINGS, "true");
+    p.press("menu_back");
+    p.sees("pause");
+    p.click("pause/resume");
+    p.sees("none");
+    p.is("time.scale, store.coins", "1 4");
+    p.g.eval("emit('won', { coins = 9 })").unwrap();
+    p.wait(40);
+    p.sees("won");
+    p.press("pause");
+    p.sees("won");
+    p.click("won/again");
+    p.sees("none");
+    p.is("time.scale, store.coins", "1 nil");
+    p.g.eval("emit('lost')").unwrap();
+    p.wait(40);
+    p.sees("lost");
+    p.click("lost/menu");
+    p.sees("menu");
+    p.is("store.coins, world.scene", "nil s");
+    p.click("menu/quit");
+    assert!(p.g.world.borrow().quit);
+}
+#[test]
+fn the_same_game_is_played_with_keys_or_a_gamepad_alone() {
+    let mut p = Play::new("menus_keys", &[]);
+    p.sees("menu");
+    p.press("menu_back");
+    p.sees("menu");
+    p.press("menu_ok");
+    p.sees("none");
+    p.press("pause");
+    p.sees("pause");
+    p.press("pause");
+    p.sees("none");
+    p.press("pause");
+    ["menu_down", "menu_down", "menu_ok"].iter().for_each(|k| p.press(k));
+    p.is(SETTINGS, "true");
+    p.press("menu_back");
+    ["menu_down", "menu_ok"].iter().for_each(|k| p.press(k));
+    p.sees("menu");
+    p.press("menu_ok");
+    p.g.eval("emit('lost')").unwrap();
+    p.wait(40);
+    p.sees("lost");
+    p.press("menu_ok");
+    p.sees("none");
+}
+#[test]
+fn a_menu_leads_to_other_scenes_and_screens_and_records_stay() {
+    let level = ("scenes/cave.toml", SCENE);
+    let choose = "[screen]\nbegin = true\nmodal = true\n\n[[block]]\nname = \"menu\"\nkind = \"column\"\n\n\
+        [[block]]\nname = \"menu/new\"\nkind = \"button\"\ntext = \"Go\"\non = \"new_game:cave\"\n\n\
+        [[block]]\nname = \"menu/thanks\"\nkind = \"button\"\ntext = \"Thanks\"\non = \"screen:thanks\"\n";
+    let thanks = "[screen]\nmodal = true\n\n[[block]]\nname = \"thanks\"\nkind = \"column\"\n\n\
+        [[block]]\nname = \"thanks/next\"\nkind = \"button\"\ntext = \"Next\"\non = \"scene:cave\"\n";
+    let files = [level, ("scripts/cave.luau", ""), ("screens/menu.toml", choose), ("screens/thanks.toml", thanks)];
+    let mut p = Play::new("menus_scenes", &files);
+    p.g.eval("store.coins = 3; store._best = { run = 12 }").unwrap();
+    p.click("menu/thanks");
+    p.sees("thanks");
+    p.press("menu_back");
+    p.sees("menu");
+    p.click("menu/new");
+    p.sees("none");
+    p.is("world.scene, store.coins, store._best.run", "cave nil 12");
+    p.press("pause");
+    p.click("pause/quit");
+    p.sees("menu");
+    p.is("world.scene, store._best.run", "s 12");
+    p.g.eval("store.coins = 3").unwrap();
+    p.click("menu/thanks");
+    p.click("thanks/next");
+    p.is("world.scene, store.coins", "cave 3");
+    p.g.eval("store.coins = 8; require('skald/ui/ready').find('restart')()").unwrap();
+    p.wait(5);
+    p.is("world.scene, store.coins", "cave 3");
+}
+#[test]
+fn a_figure_that_dies_sends_what_opens_the_end() {
+    let scene = "[[object]]\nname = \"hero\"\nhealth = { hp = 10, sends = \"lost\" }\n";
+    let mut p = Play::new("menus_dies", &[("scenes/s.toml", scene)]);
+    p.press("menu_ok");
+    p.g.eval("require('skald/health').hurt(world:find('hero'), 20)").unwrap();
+    p.wait(40);
+    p.sees("lost");
+}
+#[test]
+fn a_display_waits_until_the_first_menu_is_gone() {
+    let mut p = Play::new("menus_display", &[]);
+    let green = |p: &Play| p.g.world.borrow().ui.items.iter().any(|i| i.color == GREEN);
+    assert!(!green(&p));
+    p.press("menu_ok");
+    assert!(green(&p));
+}

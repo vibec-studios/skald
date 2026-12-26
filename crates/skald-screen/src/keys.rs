@@ -12,6 +12,8 @@ pub enum What {
     Box,
     Color,
     Action,
+    Scene,
+    Screen,
 }
 #[derive(Clone, Copy, Debug)]
 pub enum Is {
@@ -161,6 +163,9 @@ const ANCHORS: &[&str] =
     &["center", "top", "bottom", "left", "right", "top left", "top right", "bottom left", "bottom right"];
 pub const SCREEN: &[Key] = &[
     k(ANY, "start", Is::Flag, "false", "There from the start of every scene without a script, values from store"),
+    k(ANY, "begin", Is::Flag, "false", "The first menu: there when the game begins, not after restart"),
+    k(ANY, "action", Is::Name(What::Action), "", "Opens without a script when this key is pressed, such as pause"),
+    k(ANY, "event", Is::Text, "", "Opens without a script when this event is sent, such as won"),
     k(ANY, "modal", Is::Flag, "false", "Takes all keys, a display does not"),
     k(ANY, "pause", Is::Flag, "false", "Stops time"),
     k(ANY, "dim", Is::Number, "0", "Darkens the picture behind it"),

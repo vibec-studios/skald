@@ -18,6 +18,7 @@ const MODULES: &[(&str, &str)] = &[
     ("skald/ui/focus", include_str!("../../../skald-core/lua/ui/focus.luau")),
     ("skald/ui/pieces", include_str!("../../../skald-core/lua/ui/pieces.luau")),
     ("skald/ui/screen", include_str!("../../../skald-core/lua/ui/screen.luau")),
+    ("skald/ui/ready", include_str!("../../../skald-core/lua/ui/ready.luau")),
     ("skald/motion", include_str!("../../../skald-core/lua/motion.luau")),
 ];
 const PRELUDE: &str = include_str!("../../../skald-core/lua/prelude.luau");

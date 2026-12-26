@@ -191,6 +191,10 @@ fn a_menu_is_tried_with_values_and_texts_of_its_own() {
     game.run("stall.json", &[]);
 }
 #[test]
+fn a_2d_game_gets_its_menus_by_clicks_and_is_played_from_the_first_to_the_last() {
+    Project::new("menus", "topdown2d").run("menus.json", &["--size", "1366x768"]);
+}
+#[test]
 fn objects_of_a_2d_scene_have_grips_for_body_and_light() {
     let game = Project::new("grove", "platformer2d").with("platformer");
     copy(&steps("grove"), &game.0);
