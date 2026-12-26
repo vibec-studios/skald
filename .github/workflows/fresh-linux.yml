@@ -19,9 +19,26 @@ concurrency:
   cancel-in-progress: true
 env:
   HUB: ${{ inputs.hub || 'v0.1.1' }}
-  NEW: ${{ inputs.new || 'nightly' }}
+  NEW: ${{ github.run_id }}
 jobs:
+  engine:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: ./.github/actions/setup
+      - run: python scripts/pack_engine.py "$RUNNER_TEMP/engine" --zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: skald-linux-x86_64
+          path: ${{ runner.temp }}/engine/*.tar.gz
+          compression-level: 0
+          retention-days: 3
   story:
+    needs: engine
     name: A new user with the published files
     runs-on: ubuntu-24.04
     timeout-minutes: 60
