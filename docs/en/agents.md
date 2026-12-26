@@ -40,6 +40,8 @@ A new project starts with `skald new mygame`. All commands on this page are call
 4. Run `skald change` and look at the comparison picture.
 5. Before finishing, run `skald check` and `skald test`.
 
+On a computer without a graphics card, for example in the cloud, steps 1, 3 and 5 are the same. `skald describe` and `skald inspect` take the place of `look`, and `change` still reports errors: [Without a graphics card](cli.md#without-a-graphics-card).
+
 `change` waits until the file has loaded, so there is nothing to time. It answers with the difference, not only with the new state:
 
 ```console
@@ -241,7 +243,11 @@ Pictures arrive as JPEG in the answer. The full PNG remains in `cache/dev/`.
 
 ## Who did it
 
-If the [editor](editor.md) is open, its history says who changed something, and *Review* shows it to you. Over MCP the agent gives its name by itself. On the command line it says so with every command, or once for all of them:
+If the [editor](editor.md) is open, its history says who changed something, and *Review* shows it to you.
+
+![The panel Review beside the scene: Claude changed a lamp and a market stall, Codex moved a cart, each change has the old and the new value and buttons to accept or reject it](../media/site/editor-review.webp)
+
+Over MCP the agent gives its name by itself. On the command line it says so with every command, or once for all of them:
 
 ```sh
 skald --as Claude object set lamp light.power 9

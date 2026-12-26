@@ -18,7 +18,7 @@ impl Eye {
     pub fn free(&self) -> bool {
         self.pos.is_some() || self.target.is_some() || self.fov.is_some()
     }
-    fn turn(&self, c: &mut Camera) {
+    pub fn turn(&self, c: &mut Camera) {
         c.pos = self.pos.unwrap_or(c.pos);
         c.target = self.target.unwrap_or(c.target);
         c.fov = self.fov.unwrap_or(c.fov);
@@ -65,7 +65,7 @@ impl Engine {
         {
             let desk = &mut self.game.world.borrow_mut().desk;
             (desk.fewer, desk.crowd) = ([1.0 - q.plants, 1.0 - q.particles], q.crowd);
-            desk.flows = q.smoke.of(FLOWS);
+            desk.flows = if self.r.gpu.draws_with_rays() { q.smoke.of(FLOWS) } else { 0 };
         }
         let mut cam = {
             let mut w = self.game.world.borrow_mut();
@@ -182,6 +182,10 @@ impl Engine {
         (1..count).map(one).collect()
     }
     pub fn settle(&mut self, eye: &Eye, frames: u32, cut: bool) -> Result<Img> {
+        self.calm_down(eye, frames, cut)?;
+        self.capture()
+    }
+    pub fn calm_down(&mut self, eye: &Eye, frames: u32, cut: bool) -> Result<()> {
         self.note_moving();
         self.rests = false;
         let old = self.game.world.borrow().cut;
@@ -199,7 +203,7 @@ impl Engine {
             w.remember();
         }
         self.game.world.borrow_mut().cut = old;
-        self.capture()
+        Ok(())
     }
     fn note_moving(&mut self) {
         let w = self.game.world.borrow();
@@ -216,6 +220,7 @@ impl Engine {
         on.map(|e| e.id).collect::<Vec<_>>().into_iter()
     }
     pub fn capture(&self) -> Result<Img> {
+        anyhow::ensure!(!self.gpu.is_paper(), "the game runs without a graphics card, so there is no picture");
         self.gpu.wait_submitted()?;
         let (w, h, px) = self.r.capture()?;
         Ok(Img { w, h, px })

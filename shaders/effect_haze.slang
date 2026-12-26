@@ -28,6 +28,7 @@ float4 haze_fs(Look v) {
     a *= saturate(gap / max(v.k.w, .01));
     return float4(way * a, v.w * a, a);
 }
+#ifndef RASTER
 [shader("compute")] [numthreads(8, 8, 1)]
 void haze_bend(uint3 id: SV_DispatchThreadID) {
     Frame* f = pc.f;
@@ -40,3 +41,4 @@ void haze_bend(uint3 id: SV_DispatchThreadID) {
     if (z > 0 && f->near / z < b.z / b.a) return;
     RW[pc.flow][id.xy] = float4(T2[pc.sheet_a].SampleLevel(S_LINEAR, at, 0).rgb, 1);
 }
+#endif
