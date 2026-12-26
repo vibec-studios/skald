@@ -83,14 +83,19 @@ def signed(file):
     return run("powershell", "-NoProfile", "-Command", ask, more={"FILE": str(file)}).out.strip()
 
 
-def setup(t):
-    r, plan = t.r, t.plan
-    r.find("The user", f"{t.home}, language of Windows {os.environ.get('LANG', 'English')}")
-    file = t.home / "Downloads" / plan["setup"].rsplit("/", 1)[1]
+def load(t, setup):
+    file = t.home / "Downloads" / setup["url"].rsplit("/", 1)[1]
     file.parent.mkdir(exist_ok=True)
-    urllib.request.urlretrieve(plan["setup"], file)
+    urllib.request.urlretrieve(setup["url"], file)
     sum = "sha256:" + hashlib.sha256(file.read_bytes()).hexdigest()
-    r.check(sum == plan["sum"], f"{file.name} is loaded whole", sum)
+    t.r.check(sum == setup["sum"], f"{file.name} is loaded whole", sum)
+    return file
+
+
+def setup(t):
+    r = t.r
+    r.find("The user", f"{t.home}, language of Windows {os.environ.get('LANG', 'English')}")
+    file = load(t, t.plan["setup"])
     r.find("Signature of the setup", f"{signed(file)}, so the blue warning of Windows comes before it. Not seen here")
     wizard(r, subprocess.Popen([file]), "setup")
     r.check(t.command.is_file(), "The Hub is installed for this user only")

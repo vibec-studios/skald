@@ -9,6 +9,7 @@ import hub
 import leaving
 import lifting
 import making
+import over
 from tell import HERE, Report
 
 plan = json.loads((HERE / "plan.json").read_text("utf8"))
@@ -17,6 +18,7 @@ trip = hub.Trip(r, plan, Path.home())
 PARTS = [
     ("1. The Hub is loaded and installed", hub.setup),
     (f"2. Skald {plan['old']} and the first games", making.old_games),
+    ("2b. A newer Hub over the old one", over.newer_hub),
     (f"3. Skald {plan['new']} beside it", lifting.beside),
     ("4. The old game in the new editor", lifting.in_the_editor),
     ("5. The old game through the Hub", lifting.through_the_hub),

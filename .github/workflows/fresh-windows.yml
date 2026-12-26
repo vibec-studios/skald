@@ -6,6 +6,9 @@ on:
       hub:
         description: Release of the Hub, or run:NUMBER for a build of its repository
         default: v0.1.1
+      before:
+        description: Older release of the Hub that is installed first, or nothing
+        default: ''
       old:
         description: Release of Skald the user already has
         default: v0.2.2
@@ -20,7 +23,8 @@ concurrency:
   group: fresh-windows-${{ github.ref }}
   cancel-in-progress: true
 env:
-  HUB: ${{ inputs.hub || 'run:51963310784' }}
+  HUB: ${{ inputs.hub || 'run:51963776569' }}
+  BEFORE: ${{ inputs.before || (github.event_name == 'push' && 'v0.1.1' || '') }}
   OLD: ${{ inputs.old || 'v0.2.2' }}
   NEW: ${{ inputs.new || 'nightly' }}
 jobs:

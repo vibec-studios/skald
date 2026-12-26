@@ -5,6 +5,7 @@ import subprocess
 
 import screen
 from making import finished, opens
+from over import nobody_waits
 from tell import HERE, OUT, run
 
 LIFT = "Bring the game up to date"
@@ -74,6 +75,7 @@ def windows(t):
     try:
         said = t.hub("doctor")
         r.find("What the Hub says with it", str(said.json().get("says")))
+        nobody_waits(t, "meadow")
         opens(t, "meadow", "editor_new_2d")
         opens(t, "walk", "editor_new_3d")
         opens(t, "quest", "editor_old_3d")
