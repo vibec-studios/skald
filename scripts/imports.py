@@ -43,8 +43,9 @@ def foreign(folder):
 def check(folder):
     if bad := list(foreign(Path(folder))):
         sys.exit(
-            "A fresh Windows cannot start these files:\n" + "\n".join(bad) + "\nBuild with '-C target-feature=+crt-static'."
-            f" If the file is part of every Windows, add it to the list in {Path(__file__).name}"
+            "A fresh Windows cannot start these files:\n" + "\n".join(bad)
+            + "\nBuild with '-C target-feature=+crt-static'. If the missing file is part of every Windows, "
+            f"add it to the list in {Path(__file__).name}"
         )
     print(f"{folder}: needs nothing that a fresh Windows lacks")
 
