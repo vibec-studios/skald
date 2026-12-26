@@ -102,6 +102,13 @@ pub fn may_build(root: &Workspace, game: &str, o: &Opts) -> Result<Option<Value>
 }
 pub fn build(root: &Workspace, game: &str, o: Opts) -> Result<()> {
     ensure!(o.web || o.server.is_some() || o.program.is_none(), "--program belongs to --server or to --web");
+    let links = files::lent(&root.game(game));
+    ensure!(
+        links.is_empty(),
+        "A finished game brings its own files along, but these are links that lead out of the folder of the game: {}. \
+         Put the files themselves there and build again",
+        links.join(", ")
+    );
     if o.web {
         return web::build(root, game, o.out, o.program.as_deref());
     }

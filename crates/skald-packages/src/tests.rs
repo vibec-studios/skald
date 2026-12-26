@@ -73,6 +73,22 @@ fn no_name_leaves_the_game_or_a_package() {
     assert!(p.path("scripts/lamps/b.luau").is_ok_and(|p| p.is_file()));
 }
 #[test]
+fn a_game_may_link_its_models_and_a_package_may_not() {
+    let d = scratch::Scratch::new("linked");
+    d.put("shelf/box.skraw", "").put("shelf/a.luau", "").put("games/g/game.toml", "");
+    d.put("packages/lamps/package.toml", "name='lamps'\nversion='1.0.0'\n").put("own/post.skraw", "");
+    d.link("shelf", "games/g/models");
+    d.link("shelf", "games/g/scripts");
+    let load = || Packages::load(&d.0, &d.0.join("games/g"), &toml::from_str("lamps='1'").unwrap()).unwrap();
+    let p = load();
+    assert_eq!(p.raw("models/box.skraw"), Some(d.0.join("games/g").join("models/box.skraw")));
+    assert!(p.allows("models/box.skraw").is_ok() && p.path("models/box.skraw").is_err());
+    assert!(p.raw("scripts/a.luau").is_none() && p.allows("scripts/a.luau").is_err());
+    d.link("own", "packages/lamps/models");
+    let p = load();
+    assert!(p.raw("models/post.skraw").is_none() && p.allows("models/post.skraw").is_err());
+}
+#[test]
 fn two_packages_may_not_bring_the_same_thing() {
     let d = Dir::new("clash");
     package(&d, "packages", "a", "1.0.0", "");

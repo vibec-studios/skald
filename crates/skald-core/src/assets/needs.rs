@@ -129,10 +129,11 @@ impl Assets {
             if n > 5 { format!(" and {} more ('skald check --all' lists them)", n - 5) } else { String::new() }
         );
         t += &format!("\nSearched for models/ and textures/ in {own}, then in {art}.");
-        for folder in ["models", "textures"].iter().filter(|f| !files::stays(&self.game, &self.game.join(f))) {
+        let gone = |f: &&&str| self.game.join(f).is_symlink() && !self.game.join(f).exists();
+        for folder in ["models", "textures"].iter().filter(gone) {
             t += &format!(
-                "\nThe folder {folder}/ of the game is a link that leads out of {own}, and Skald does not follow it: \
-                 copy the files into the game."
+                "\nThe folder {folder}/ of the game is a link, and the folder it leads to does not exist: bring that \
+                 folder back, or put the files themselves into {folder}/ of the game."
             );
         }
         if n > 5 && !self.cook.art.join("models").read_dir().is_ok_and(|mut d| d.next().is_some()) {
@@ -268,7 +269,7 @@ mod tests {
         assert!(made.status.success(), "{}", String::from_utf8_lossy(&made.stderr));
     }
     #[test]
-    fn a_folder_that_is_a_link_is_named_when_files_are_missing() {
+    fn a_link_that_leads_nowhere_is_named_when_files_are_missing() {
         let d = std::env::temp_dir().join(format!("skald-needs-{}", std::process::id()));
         fs::remove_dir_all(&d).ok();
         fs::create_dir_all(d.join("game/textures")).unwrap();
@@ -277,7 +278,9 @@ mod tests {
         a.folder.game = d.join("game");
         let miss = ["model 'chair'".to_string()];
         assert!(!a.missing(&miss).contains("a link"), "{}", a.missing(&miss));
-        link(&d.join("elsewhere"), &d.join("game/models"));
+        link(&d.join("elsewhere"), &d.join("game").join("models"));
+        assert!(!a.missing(&miss).contains("a link"), "{}", a.missing(&miss));
+        fs::remove_dir(d.join("elsewhere")).unwrap();
         let told = a.missing(&miss);
         assert!(told.contains("folder models/ of the game is a link") && !told.contains("folder textures/"), "{told}");
         fs::remove_dir_all(d).ok();

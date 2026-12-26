@@ -170,7 +170,13 @@ off()                                               -- no more dust
 
 ### Names of files
 
-A game names its files from its own folder, with `/` between the folders on every system: `data("weapons/axe")`, `model = "props/barrel"`. Only files of the game and of its [packages](packages.md) can be named. A name with `..` in place of a folder, one that begins with `/`, one with a drive or a `\` is refused with a sentence that says so. The same holds for a file or folder in the game that is a link to somewhere else: copy what it points to into the game. This goes for scripts, scenes and every other file of a game, including the shaders one shader includes. Maps from Tiled and LDtk may write `../` as long as the way stays inside the game.
+A game names its files from its own folder, with `/` between the folders on every system: `data("weapons/axe")`, `model = "props/barrel"`. Only files of the game and of its [packages](packages.md) can be named. A name with `..` in place of a folder, one that begins with `/`, one with a drive or a `\` is refused with a sentence that says so. The same holds for a file or folder in the game that is a link to somewhere else, except for [large files](#large-files-elsewhere): copy what it points to into the game. This goes for scripts, scenes and every other file of a game, including the shaders one shader includes. Maps from Tiled and LDtk may write `../` as long as the way stays inside the game.
+
+#### Large files elsewhere
+
+While you make a game, its models, motions, skies, sounds, textures and volumes may lie somewhere else, for example on another disk or in a folder that two games share. Make `models/`, `motions/`, `skies/`, `sounds/`, `textures/` or `volumes/`, or something in one of them, a link to that place. A height map (`.hgt`) beside `game.toml` may be a link, too. Playing, testing and the editor follow these links.
+
+[`skald build`](shipping.md) does not. A finished game brings its own files along, so it names the links and stops, until the files themselves lie in the game. A [package](packages.md) cannot have links either, and what the editor renames, moves or deletes has to lie in the folder of the game.
 
 Files from anywhere on the computer come in with [`skald import`](importing.md), which copies them into the game.
 
@@ -1010,7 +1016,7 @@ A mistake ends only what made it: the `go` it happened in, or this one call of a
 | `'crate' is not a character` | A field or method that only characters have, on a thing | Look at the table under [Entities](#entities) |
 | `require("x"): … is missing. Included modules: …` | A mistake in the name, or the file is not in `scripts/` | The list shows what there is |
 | `'…' does not name a file of the game: write its path from the folder of the game, …` | The name leads out of the game, has a drive or a `\` in it | See [Names of files](#names-of-files) |
-| `'…' is reached through a link that leads out of …` | A file or folder of the game is a link to another place | Copy the file into the game |
+| `'…' is reached through a link that leads out of …` | A file or folder of the game is a link to another place | Copy the file into the game. Only [large files](#large-files-elsewhere) may lie elsewhere |
 | `world:shoot: unknown key 'power'. Allowed: from, dir, range, …` | Options are checked by name | Take one of the list |
 | `this scene has no [nav] table, so nobody can look for a way. Add [nav] to the scene file` | `nav:` or `e:go_to` without a mesh | Add `[nav]` |
 | An error with `attempt to yield` | `wait` in `tick`, `draw` or an event | Put it into `go(function() … end)` |

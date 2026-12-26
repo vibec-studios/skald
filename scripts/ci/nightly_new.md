@@ -19,6 +19,7 @@
 - `skald upgrade` leaves the markers of clips alone where only your own scripts read them, and puts equal notes together. `skald check` gives a hint where a script waits for a marker that no clip has.
 - In the editor, stock materials keep their size on stretched cubes. A mistake while playing is one line in the picture, and a click leads to its place. *Needs* of a door lists the switches and signals of the scene.
 - *Build the game* asks first, says how long it took last time and offers *Only check*. The robot sign is only beside files that somebody else changed.
+- While you make a game, its models, textures and sounds may lie on another disk or in a folder that two games share, as links. `skald build` names them, because a finished game brings its own files along.
 - Repaired: `skald package add` waits up to 30 seconds for a virus scanner. The crowns of trees stay on their trunks in a gust, and shadows of single trees no longer go missing. The figures of all new games can be hit. The window for menus fits on small monitors.
 - The settings of a 2D game leave out everything that only counts in 3D. The letters of a new game have a dark edge, so they can be read on bright ground: `text_outline` in `ui.toml`.
 - If the graphics card is lost, one line of the message now names the version, the card and its driver, the scene, the size of the picture and what was left out. A photo of it is enough for a report. In the editor it also names the step that was being drawn.

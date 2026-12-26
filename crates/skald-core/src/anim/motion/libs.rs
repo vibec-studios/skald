@@ -19,16 +19,14 @@ pub struct Libs {
 impl Libs {
     pub fn new(cook: &Cooker, game: &Path) -> Self {
         let name = game.file_name().unwrap_or_default();
-        let own = Some(game.join("motions")).filter(|d| files::stays(game, d));
         Self {
-            dirs: own.into_iter().chain([cook.art.join("motions")]).collect(),
+            dirs: vec![game.join("motions"), cook.art.join("motions")],
             cooked: cook.cooked.join(name).join("moves"),
             open: Open::default(),
         }
     }
     pub fn file(&self, n: &str) -> Option<PathBuf> {
-        let all = self.dirs.iter().filter_map(|d| files::within(d, &format!("{n}.skmo")).ok());
-        all.into_iter().find(|p| files::exists(p))
+        self.dirs.iter().map(|d| files::place(d, &format!("{n}.skmo"))).find(|p| files::exists(p))
     }
     pub fn names(&self) -> Vec<String> {
         let all = self.dirs.iter().flat_map(files::list).filter(|p| p.extension().is_some_and(|e| e == "skmo"));
