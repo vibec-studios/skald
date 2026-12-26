@@ -10,6 +10,7 @@ pub(super) mod plan;
 mod roof;
 #[cfg(test)]
 mod tests;
+pub(super) mod wood;
 
 pub use casters::Stage;
 
@@ -28,11 +29,13 @@ use memory::{Memory, Seen};
 use roof::Roofs;
 use skald_gpu::{Bind, Bound, Buffer, Cmd, Gpu, Image, ImageDesc, Pipelines, Steps, vk};
 use skald_work::part;
+use wood::Wood;
 
 const START: u64 = 1 << 10;
 const TURNED: f32 = 0.0026;
 const TURNED_FAR: f32 = 0.05;
 const LATE: u64 = 15;
+const GROWN: u64 = 60;
 const REST: u64 = 8;
 const PAGES_REST: u64 = 20;
 const OLD: u64 = 600;
@@ -40,7 +43,7 @@ const FINE: f32 = 0.75;
 const BLURRED: f32 = 0.5;
 const SUN: usize = MOST * 2;
 
-pub struct Made(Steps);
+pub struct Made(Steps, Steps);
 pub struct Shadows {
     steps: Steps,
     grade: Grade,
@@ -58,9 +61,10 @@ pub struct Shadows {
     sun_radius: f32,
     work: Work,
     pub(super) roofs: Roofs,
+    pub(super) wood: Wood,
 }
 impl Shadows {
-    pub fn new(gpu: &Gpu, Made(steps): Made) -> Result<Self> {
+    pub fn new(gpu: &Gpu, Made(steps, wood): Made) -> Result<Self> {
         let grade = Grade::of(gpu);
         Ok(Self {
             steps,
@@ -79,10 +83,11 @@ impl Shadows {
             sun_radius: 0.0,
             work: Work::default(),
             roofs: Roofs::default(),
+            wood: Wood::new(wood),
         })
     }
     pub fn steps(pl: &mut Pipelines) -> Result<Made> {
-        Ok(Made(Steps::new(pl, plan::pass()?)))
+        Ok(Made(Steps::new(pl, plan::pass()?), Steps::later(pl, wood::pass()?)))
     }
     pub fn forget(&mut self) {
         self.forget_sun();
@@ -176,7 +181,7 @@ impl Shadows {
         }
         for nr in (0..used).filter(|nr| anew[*nr]) {
             let fit = Fit::new(sun, hearts[nr], way, self.grade.reach[nr], self.grade.size);
-            self.all[nr] = Some(Cascade { fit, drawn: self.turn, arrived: 0, busy: NOWHERE });
+            self.all[nr] = Some(Cascade { fit, drawn: self.turn, arrived: 0, busy: NOWHERE, wood: 0 });
         }
         anew
     }
@@ -184,7 +189,8 @@ impl Shadows {
         let why = |nr: usize| {
             let c = self.all[nr].as_ref()?;
             let age = self.turn - c.drawn;
-            let late = seen.waits[nr] >= LATE && age >= REST;
+            let grown = seen.land[nr] && age >= GROWN << nr || age >= GROWN && self.wood.differs(c);
+            let late = grown || age >= REST && seen.waits[nr] >= LATE;
             let finer = arrived != c.arrived && age >= PAGES_REST;
             let must = seen.gone[nr] || self.short[nr];
             (must || late || finer || age > OLD).then_some((must, age, nr))
@@ -198,6 +204,7 @@ impl Shadows {
         self.add(nr, nr * 2, seeds);
         if let Some(c) = &mut self.all[nr] {
             (c.drawn, c.arrived) = (self.turn, arrived);
+            self.wood.draw(nr * 2, c, self.work.sights.last());
         }
         self.short[nr] = false;
     }
@@ -286,5 +293,8 @@ impl Shadows {
         });
         self.lists.copy_back(cmd, now, w.slots);
         Ok(true)
+    }
+    pub(super) fn woods(&mut self, cmd: &mut Cmd, x: &Ctx, sheets: u64) -> Result<()> {
+        self.wood.record(cmd, x, &self.maps, sheets)
     }
 }

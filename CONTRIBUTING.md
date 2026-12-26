@@ -153,6 +153,7 @@ Whoever may push to the repository can let GitHub build and test, without a comp
 | Push a branch `lab-<topic>`, and nothing, once a night | **Laboratory**: the bots of `tests/lab` play their scenes without a picture. The models are made on the way, see [The laboratory on GitHub](docs/en/internals/scripts.md#the-laboratory-on-github) | `laboratory.yml` |
 | `gh workflow run full.yml --ref BRANCH`, also with `packages.yml` | The same by hand. Only `main` becomes a nightly | |
 | `gh workflow run pictures.yml --ref BRANCH` | Pictures of small games, drawn by the processor instead of a graphics card. `-f as=hd620` plays an [old card](docs/en/graphics-cards.md#play-an-old-card), `-f validate=true` lists the messages of the validation layer | `pictures.yml` |
+| `gh workflow run site.yml --ref BRANCH` | The website of your branch and the published one, opened in three browsers, see `scripts/site_look.py` in [the scripts](docs/en/internals/scripts.md#building-and-publishing). Also runs for branches named `ci-pages-…` and after every publication | `site.yml` |
 | `gh workflow run card.yml --ref BRANCH` | The small program that [describes a graphics card](docs/en/graphics-cards.md#describe-your-own-card), for somebody without Skald. Also runs when that program changes | `card.yml` |
 | `gh workflow run old-games.yml --ref BRANCH` | The last published version makes a game of every kind, yours takes them over with `skald upgrade`, checks them, lets their bots play and takes everything back. Also runs when the upgrade changes | `old-games.yml` |
 | `gh workflow run web.yml --ref BRANCH` | The way to games in a browser: a small page with scripts, physics and `wgpu` in Chrome, what one core costs the starter games, and which crates compile for a browser | `web.yml` |
@@ -182,7 +183,9 @@ Two things do not stop a nightly, and the text of the release names both:
 - The tests in `scripts/ci/slow_on_windows.txt`, if nothing else is red in the tests on Windows. They fail there because the machines of GitHub are slow. Each line is a test program and the name of the test. This counts only inside of `Packages`: **Full** by itself stays red. Take a line out as soon as its test is repaired.
 - The player for browsers. If it cannot be built, the engine is packed without it.
 
-The text is `scripts/ci/nightly.md`. Change what is new there when it is no longer new.
+Everything else has to be green, for exactly the commit that is published: either the full run inside of `Packages`, or an earlier one of the same commit in which all three jobs were green.
+
+The text is `scripts/ci/nightly.md`. What is new stands in `scripts/ci/nightly_new.md`, one line that begins with `- ` for each thing. Add a line with your change. A nightly shows only the lines that the last one did not have, so nothing is told twice, and old lines may go whenever you like. If there is no new line, it lists the names of what was merged since then, and if there is nothing at all, it leaves the section out.
 
 ## Change the documentation
 
@@ -208,11 +211,15 @@ python scripts/site.py --serve   # the same, and shows it at http://127.0.0.1:80
 
 Needs only Python. It stops if a link, an anchor or a page in the list is wrong.
 
-The pictures of the landing page are in `docs/media/site`. Its films are too large for Git: they come from `site-films.zip` beside release v0.0.1 and belong into `docs/media/films`. Without them the page shows the pictures.
+The pictures of the landing page and of the guides are in `docs/media/site`. A guide shows one with `![what is to be seen](../media/site/NAME.webp)` on a line of its own. `skald docs` and the manual in the editor leave that line out, the website opens the picture in full size on a click. The words in the brackets are what a screen reader says: name what matters in the picture. On the landing page `NAME-small` is for narrow windows and `NAME-phone`, a cutout, for phones.
+
+The pictures of the editor come from [`scripts/editor_pages.sh`](docs/en/internals/scripts.md). Take them again when the editor looks different, and never touch them up. What only the nightly build has is called so in the text.
+
+The films are too large for Git: they come from `site-films.zip` beside release v0.0.1 and belong into `docs/media/films`. Without them the page shows the pictures.
 
 The guides, *Your first 3D game* and its neighbours, are followed to the letter by `scripts/check_guides.py`. The first line of every block of code there says into which file it belongs. If you change one, run the script.
 
-Some sentences are waiting to be replaced at the next release. `scripts/next_release.toml` lists them, and the automatic build stops if one of them has changed. Then change it there as well.
+Some sentences are waiting to be replaced at the next release: links to the download, the number of the version, notes that something is only in the nightly. `scripts/next_release.toml` lists them, and `python scripts/next_release.py SIZE=140` puts all of them in at once, with the size of the download for Windows in MB. The automatic build stops if one of them has changed, then change it there as well. It also stops if a line that is not in the list names the last version or says that something waits for the next one. Either it gets a `[[text]]`, or a `[[stays]]` if it is true after the release too.
 
 ## Licence
 

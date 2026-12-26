@@ -53,6 +53,7 @@ struct Asked {
     screen: Arc<Screen>,
     voice: Voice,
     size: Size,
+    trial: bool,
 }
 #[derive(Clone, PartialEq)]
 struct Part {
@@ -88,14 +89,22 @@ impl Shot {
         }
         self.read.as_ref().unwrap().2.clone()
     }
-    pub fn lay(&mut self, a: &Assets, s: &Arc<Screen>, voice: Voice, mut size: Size) -> Result<Arc<Shown>, String> {
+    pub fn lay(
+        &mut self,
+        a: &Assets,
+        s: &Arc<Screen>,
+        voice: Voice,
+        mut size: Size,
+        trial: bool,
+    ) -> Result<Arc<Shown>, String> {
         size.rtl = voice.kit.is_rtl();
-        let same = |o: &Asked| Arc::ptr_eq(&o.screen, s) && o.voice.same(&voice) && o.size == size;
+        let as_it_is = |o: &Asked| o.voice.same(&voice) && o.size == size && o.trial == trial;
+        let same = |o: &Asked| Arc::ptr_eq(&o.screen, s) && as_it_is(o);
         if !self.asked.as_ref().is_some_and(same) {
             self.count += 1;
             self.said.clear();
-            let new = laid(a, s, &voice, size, self.count);
-            self.asked = Some(Asked { screen: s.clone(), voice, size });
+            let new = laid(a, s, &voice, size, trial, self.count);
+            self.asked = Some(Asked { screen: s.clone(), voice, size, trial });
             let (stage, laid) = new.map_or_else(|e| (None, Err(e)), |(stage, new)| (Some(stage), Ok(Arc::new(new))));
             (self.stage, self.laid) = (stage, Some(laid));
         }
@@ -154,11 +163,22 @@ impl Shot {
 }
 pub type Seen = Option<(egui::TextureId, Rect)>;
 
-fn laid(a: &Assets, s: &Arc<Screen>, voice: &Voice, size: Size, nr: u64) -> Result<(Stage, Shown), String> {
+fn laid(
+    a: &Assets,
+    s: &Arc<Screen>,
+    voice: &Voice,
+    size: Size,
+    trial: bool,
+    nr: u64,
+) -> Result<(Stage, Shown), String> {
     voice.name_keys(a);
     let run = || {
         let stage = Stage::new(Rc::new(Sizer::new(voice.clone(), s)), size)?;
-        stage.show(s, &values(s))?;
+        if trial {
+            stage.hear(s, &values(s))?
+        } else {
+            stage.show(s, &values(s))?
+        }
         let frame = stage.frame()?;
         anyhow::Ok((stage, frame))
     };

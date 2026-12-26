@@ -2,6 +2,8 @@
 
 `skald edit` opens an editor around the running game: the picture in full graphics in the middle, the hierarchy of the scene, an inspector, the files of the game with rendered previews, the environment, a console and the history around it.
 
+![The Skald editor: the objects of the scene on the left, a stone gate in a mountain valley in the middle, the components of the selected crystal on the right, the files of the game below](../media/site/editor.webp)
+
 ```sh
 skald edit                          # game and scene of last time
 skald edit --scene harbour
@@ -12,7 +14,7 @@ It reads and writes the same text files as everybody else, see [Working beside o
 
 ## Your first game, step by step
 
-From a double click to a finished game, without a command line.
+From a double click to a finished game, without a command line, in five short steps. [Your first game in the editor](first-game-editor.md) takes about twenty minutes and shows every step in a picture: walls, coins, a door, a display and a mistake to find.
 
 ### 1. Create a project
 
@@ -83,6 +85,8 @@ While you work, the menu *File* has *New project*, *Open project*, *Recent proje
 The editor reads and writes the same text files as everybody else. Comments, order and spelling of the files stay as they are. A copy takes along the comments that stand directly at the thing, but not the heading of a section above it, a line such as `# -------- Gate`. An agent or a text editor may change the same scene at the same time: the change appears in the picture, glows violet for a moment and is a step in the history like any other. If both sides changed the same key of the same thing, the history panel asks which one to keep. Everything else is merged.
 
 The panel *Review* lists what others changed, bundled by task: what an agent called its task, or what one of them did until it was silent for a minute. Each thing is a card with its keys, the old and the new value. A click shows it in the picture.
+
+![The panel Review beside the scene: Claude changed a lamp and a market stall, Codex moved a cart, each change has the old and the new value and buttons to accept or reject it](../media/site/editor-review.webp)
 
 | Button | |
 |---|---|
@@ -184,7 +188,7 @@ Drag a model, prefab, character, effect or, in a [2D scene](#2d-scenes), a sprit
 
 Drop a model (`.glb`, `.gltf`, `.vrm`, `.fbx`, `.usdz`, `.usd`, `.obj`), a motion (`.bvh`, `.vrma`) or a whole folder from the file manager into the window, or choose it with *File, Import models …* (Ctrl+Shift+I). There you can also give the options of [`skald import`](cli.md#skald-import-file), such as `--scale 0.01`. The model appears in *Files*, what was taken and what not stands in the console. Import a changed file again in the same way: your own changes to its materials [stay](importing.md#importing-again).
 
-*Object, New model from stock …* makes a barrel, a fence, a hut or a tree without a file from elsewhere: choose the kind, how old it is and how large. The model appears in *Files* with its prefab. It is the same as [`skald model new`](models.md).
+*Object, New model from stock …* makes a barrel, a fence, a hut or a tree without a file from elsewhere: choose the kind, how old it is and how large. It stands where the camera looks, and *Files* has its prefab for more of them. It is the same as [`skald model new`](models.md). *Object, Figure to play* does the same with a [figure that walks](models.md#a-figure-to-play): press F5 and steer it.
 
 *Show what looks like it* in the menu of a picture, or `like:pine` in the search field, orders them by appearance: colour, brightness and outline of the pictures. What has no picture yet stands at the end.
 
@@ -220,6 +224,8 @@ A right click on a tab renames, copies or deletes the scene.
 A scene made of objects shows them as a tree, each below its parent. Scenes in the older form keep the list by folders described under [Finding things](#finding-things-in-a-long-scene) until `skald upgrade --objects` has turned them into objects.
 
 *Create*, *Blocks* and `skald place` make objects, also in an empty scene. Only a scene that already has things in the older form gets more of those, because one file cannot have both.
+
+![The editor with a cart selected: barrel, crate and lantern stand below it in the hierarchy, the inspector shows its components Place, Model, Look, Body and Collider](../media/site/editor-objects.webp)
 
 ### The tree
 
@@ -300,7 +306,7 @@ The panel *Scripts* shows the scripts of the game: those of scenes, shared ones 
 
 A mistake in writing is marked in red a moment after you stop typing. What the game reports while it plays is marked too, until you change the text. Everything that names a line of a script leads here: the console, the message in the picture, *Find*, a failed test. Undo is the one of the editor, so a change in a script and one in the scene come back in order.
 
-What is not saved yet has a dot. The script of the open scene plays as you see it here. `data()` sees unsaved text as well. What it fetches with `require` is read from the disk, so save first, a message at the start of playing says which ones are meant. A running game takes over a saved script at once.
+What is not saved yet has a dot. The script of the open scene plays as you see it here. `data()` sees unsaved text as well. What it fetches with `require` is read from the disk, so save first, a message at the start of playing says which ones are meant. A running game takes over a saved script at once. The fields that a [component](objects.md) declares stand in the *Inspector* as soon as it is saved.
 
 Click left of a line number, and the game stops there while it plays: with the values of all variables, line by line if you like. [Stopping a script](debugging.md#in-the-editor) shows how.
 
@@ -314,6 +320,7 @@ Everything the engine, the scripts and the editor report. A click on a place suc
 - *Everybody* shows only the messages of the scripts, of Skald itself or of what you typed.
 - The stack puts equal messages into one line with a count, the last one stays.
 - The pause sign stops the game at the first error, so that you can look at it as it was.
+- The messages of scripts stay when you stop playing. Playing again begins without them, so what stands there then is new.
 
 The line at the bottom runs Luau in the world you see: `return world:find('hero').pos`.
 
@@ -438,7 +445,7 @@ The panel *Material* shows one [material](scene-format.md#materials) on a sphere
 
 Base layer, second layer and fine structure are closed groups. The plus next to a missing one adds it. Below them, *Layers on top* holds up to eight [further layers](materials.md#layers), the topmost first. Each has a texture and up to four conditions: `Height above the ground 0.9 m → 0.1 m` puts moss on the foot of a wall. The arrows change their order.
 
-The line under the preview says how many things of the scene use the material and selects them. *Object → New file → New material* and the copy button make a new one.
+The line under the preview says how many things of the scene use the material and selects them. *Object → New file → New material* and the copy button make a new one. *Object → New file → New material from stock …* makes brick, planks, gravel or rust from [rules](materials.md#surfaces-in-stock), with a picture that follows how worn it is, and opens it here. *Put it on the selection* or a drag from *Files* onto a thing puts it on.
 
 ## Shaders
 
@@ -580,23 +587,23 @@ A running game keeps its keys and options until the next start.
 
 A double click on a file in `screens/` opens the window *Screens*, *Create → New screen …* makes a new one. On the left are the blocks of the [screen](screens.md), in the middle its picture, on the right the keys of the chosen block. The picture is made by the same code that draws it in the game, with the sample values of `[preview]`. It needs neither a running scene nor a graphics card.
 
+![The window Screens: the blocks of the menu The stall as a list, beside it the menu with the button Buy bread for 2 selected, then the text, the function and the size of this button](../media/site/editor-menu.webp)
+
 1. Choose the size at the top: a computer, a small laptop, a phone or two numbers of your own. The sun switches to a bright background. A small menu is shown from near, the button with the corners changes between that and the whole screen. The wheel zooms, the right mouse button moves the picture. On a small monitor the last button gives the window all the room, `Shift+Space` does the same.
 2. A click in the picture chooses a block, so does a click in the list. *Screen*, the first row of the list, holds what counts for the whole screen: where it stands, whether it takes the keys, whether the game waits.
 3. *Block* adds one: into the chosen block if it can hold others, otherwise behind it. A button with a text counts as full: take its text away to put an icon and words into it.
 4. Drag a block to another place. In a row, a column or a grid a line shows where it will stand. In a stack it stands where you let go, and the outermost block moves the whole screen. Drag the right edge, the lower edge or the corner to give it a size. Escape lets go without a change.
 5. On the right write its words, choose its style and color, and name the function that a button runs. The braces before a choice let the script decide instead: write a name such as `{poor}`. The arrow behind a key takes the default again.
 
-`Delete` deletes the chosen block with everything in it, `Ctrl+D` doubles it, `Alt+Up` and `Alt+Down` move it among its neighbours, a double click in the list renames it. Each step can be taken back with `Ctrl+Z`. In a list the block that is repeated stands in the picture several times, a change counts for all of them.
+`Delete` deletes the chosen block with everything in it, `Ctrl+D` doubles it, `Alt+Up` and `Alt+Down` move it among its neighbours, `F2` or a double click in the list renames it. `Ctrl+C`, `Ctrl+X` and `Ctrl+V` copy, cut and paste it, also into another screen: into the chosen block if it has room, otherwise behind it. If the other screen has sample values, the pasted names get some too. The copied block is text as it stands in the file, so it can be pasted into a script editor or a chat as well. Each step can be taken back with `Ctrl+Z`. In a list the block that is repeated stands in the picture several times, a change counts for all of them.
 
 Below the picture stands what is wrong: a text without enough room, a block outside of the screen, a style, a picture or an icon that the game does not have. A click on the line chooses the block. What a script draws, `custom` and `slot`, is a frame with the name of its function.
 
 *Screen* also holds the *Sample values*: what the script would give, such as the number of coins. They are kept in `[preview]` of the file. A name you write in braces for the first time gets one by itself.
 
-The hand at the top tries the screen: the mouse and the arrow keys choose, a click or Enter runs. Which function that would be, and what it gets, stands in the corner of the picture. The button with the two letters chooses a language of the game, or one of two for trying: every text twice as long, or everything from right to left. Below them is the size of the letters that a player can set. The button with the brackets copies the lines that open the screen from a script.
+The hand at the top tries the screen: the mouse and the arrow keys choose, a click or Enter runs. Which function that would be, and what it gets, stands in the corner of the picture. This works for a display too. In the game only a screen with `modal = true` takes the mouse and the keys, and if one has buttons without it, a line at the lower edge of the picture says so. The button with the two letters chooses a language of the game, or one of two for trying: every text twice as long, or everything from right to left. Below them is the size of the letters that a player can set. The button with the brackets copies the lines that open the screen from a script.
 
-The list of screens ends with ready ones to begin with: an empty panel, a first menu, a pause, a health bar with coins, a dialogue. [Your first screen](first-screen.md) goes through all of it once.
-
-The keys for cutting, copying and pasting still mean the objects of the scene.
+The list of screens ends with ready ones to begin with: an empty panel, a first menu, a pause, a counter, a health bar with coins, a dialogue. The counter is seen in the game at once: `start` of *Screen* is on, and its number is `store.coins`. Tick `start` for a [display of your own](screens.md#a-display-without-a-script) that needs no script. [Your first screen](first-screen.md) goes through all of it once.
 
 ## All other files
 
@@ -656,6 +663,8 @@ After a play the panel stays at *Last play*, until you play again or choose *Now
 ## 2D scenes
 
 A [2D scene](2d.md) is shown straight from the front, with a grid of 1 m and 10 m over the picture. The right or middle mouse button moves the view, the wheel zooms. Click a picture to select it: a line shows its edge, a green one its body, a circle the reach of its lamp. Moving, rotating, scaling, snapping, copying and the inspector work as in 3D, and prefabs and [sprites](2d.md) can be dragged in from the library: *Sprites* there are the pictures and figures in `sprites/`, and *Show it in motion* in the menu of one opens it in the panel [Sprites](#sprites). Pictures, bodies, layers, tiles, water and air follow every change at once.
+
+![A 2D forest in the editor: the hero is selected, squares at its edges give its body a size, a circle shows how far its lamp reaches](../media/site/editor-2d.webp)
 
 What is selected has squares to drag, all of them with the tool Select, and those that no other handle covers with the other tools:
 

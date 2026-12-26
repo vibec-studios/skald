@@ -3,6 +3,7 @@ mod aside;
 mod beside;
 mod detail;
 mod img;
+mod lacking;
 mod land;
 mod load;
 mod marks;

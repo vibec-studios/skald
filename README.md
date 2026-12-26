@@ -26,7 +26,9 @@ The engine is written in Rust on top of Vulkan. Games are scripted in Luau, shad
 
 **Skald is an early alpha.** File formats, script functions and commands still change without notice, and nothing converts an old game for you. Expect crashes, stutters and flickering, and keep backups. So far it has been tested on one computer, with an Intel Arc A750 and Windows 11. NVIDIA and AMD cards are untested, and on Linux nobody has run it with a graphics card. 3D needs a card with mesh shaders and ray tracing (RTX 20, RX 6000, Arc A or newer), without a fallback for older ones. The [known limitations](docs/en/limitations.md) say more.
 
-[![The Skald editor: the outline of the scene on the left, a gorge with a selected statue in the middle, the inspector on the right, the library of models below](docs/media/site/editor.jpg)](docs/en/editor.md)
+[![The Skald editor: the objects of the scene on the left, a stone gate in a mountain valley in the middle, the components of the selected crystal on the right, the files of the game below](docs/media/site/editor.webp)](docs/en/editor.md)
+
+<sub>The editor of the [nightly build](https://github.com/skaldengine/skald/releases/tag/nightly). In version 0.2.2 it looks a little different.</sub>
 
 ## Many kinds of games
 
@@ -38,7 +40,7 @@ The engine is written in Rust on top of Vulkan. Games are scripted in Luau, shad
   <br><sub>Racing, shooters, 2D, towns and simulation. All pictures on this page were drawn by Skald.</sub>
 </p>
 
-There are no modes to choose between: a platformer can have dialogue, a story can have a car race. `skald new` starts you off with one of [22 small games](docs/en/kinds-of-games.md) that run at once and are yours to change.
+There are no modes to choose between: a platformer can have dialogue, a story can have a car race. `skald new` starts you off with one of [22 small games](docs/en/kinds-of-games.md) that run at once and are yours to change. Two of them, Meadow and Jumper, can be [played in a browser](https://skaldengine.github.io/play/) with WebGPU.
 
 ## What is in it
 
@@ -132,7 +134,7 @@ Every new game comes with an `AGENTS.md` that explains this to the agent. [Worki
 
 Everything is on the [website](https://skaldengine.github.io/skald/docs/getting-started.html), in [`docs/en`](docs/en) and in the program: try `skald docs topics` or `skald recipe water`.
 
-- **Begin:** [Getting started](docs/en/getting-started.md) · [The editor](docs/en/editor.md) · [Cookbook](docs/en/cookbook.md) · [Troubleshooting](docs/en/troubleshooting.md)
+- **Begin:** [Getting started](docs/en/getting-started.md) · [Your first game in the editor](docs/en/first-game-editor.md) · [The editor](docs/en/editor.md) · [Cookbook](docs/en/cookbook.md) · [Troubleshooting](docs/en/troubleshooting.md)
 - **Coming from another engine:** [Unity](docs/en/from-unity.md) · [Unreal](docs/en/from-unreal.md) · [Godot](docs/en/from-godot.md)
 - **Look up:** [Scene format](docs/en/scene-format.md) · [Scripting](docs/en/scripting.md) · [Command line](docs/en/cli.md) · [Architecture](docs/en/architecture.md)
 - **Examples:** [The demo games](docs/en/demos.md)

@@ -1,7 +1,7 @@
 use super::folder;
 use anyhow::Result;
 use glam::{Quat, Vec3};
-use skald_asset::{Bone, Model, RawMesh, Skin, Vertex, pack_normal};
+use skald_asset::{Bone, Model, RawMesh, RawMorph, RawMorphs, Skin, Vertex, pack_normal};
 use std::f32::consts::{PI, TAU};
 
 const ROUND: u32 = 24;
@@ -17,6 +17,18 @@ pub(super) fn ball(material: &str, figure: bool) -> Result<Model> {
     round(material, (material, figure), 1.0)
 }
 pub(super) fn round(name: &str, (material, figure): (&str, bool), size: f32) -> Result<Model> {
+    saved(name, raw(material, figure, size))
+}
+pub(super) fn face(material: &str) -> Result<Model> {
+    let mut all = raw(material, true, 1.0);
+    let n = all.vertices.len();
+    let slots: Vec<u32> = (0..n as u32).collect();
+    let pos = all.vertices.iter().map(|v| v.pos.map(|p| p * 0.1)).collect();
+    let smile = RawMorph { name: "smile".into(), slots: slots.clone(), pos, normal: vec![[0.0; 3]; n] };
+    all.morphs = RawMorphs { of: slots, targets: vec![smile] };
+    saved("face", all)
+}
+fn raw(material: &str, figure: bool, size: f32) -> RawMesh {
     let vertices: Vec<_> = (0..=HIGH).flat_map(|y| (0..=ROUND).map(move |x| corner(x, y, size))).collect();
     let mut indices = vec![];
     for (x, y) in (0..HIGH).flat_map(|y| (0..ROUND).map(move |x| (x, y))) {
@@ -25,7 +37,7 @@ pub(super) fn round(name: &str, (material, figure): (&str, bool), size: f32) -> 
     }
     let one = Skin { joints: [0; 4], weights: [255, 0, 0, 0] };
     let bone = Bone { name: "root".into(), parent: -1, pos: Vec3::ZERO, rot: Quat::IDENTITY };
-    let raw = RawMesh {
+    RawMesh {
         skin: if figure { vec![one; vertices.len()] } else { vec![] },
         bones: if figure { vec![bone] } else { vec![] },
         tri_material: vec![0; indices.len() / 3],
@@ -33,7 +45,9 @@ pub(super) fn round(name: &str, (material, figure): (&str, bool), size: f32) -> 
         vertices,
         indices,
         ..Default::default()
-    };
+    }
+}
+fn saved(name: &str, raw: RawMesh) -> Result<Model> {
     std::fs::create_dir_all(folder())?;
     raw.cook(&[], &[])?.save(&folder().join(format!("{name}.skm")))
 }

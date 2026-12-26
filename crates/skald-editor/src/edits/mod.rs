@@ -91,9 +91,11 @@ pub const EDIT: &[Action] = &[
     .gap(),
     edit("edit.prefab", "Make a prefab …", "", icons::PACKAGE, |cx| {
         let hint = "File in prefabs/, usable in every scene";
+        let own = objects::own_name(cx.ed).map(|n| skald_start::slug(&n.1)).unwrap_or_default();
+        let free = if cx.ed.docs.p.has(&format!("prefabs/{own}.toml")) { "" } else { own.as_str() };
         let items = cx.ed.select.items().to_vec();
         let run = move |cx: &mut Cx, text: &str| prefab(cx, &items, text);
-        cx.ed.prompt = Some(Prompt::new("Make a prefab of the selection", hint, "", run));
+        cx.ed.prompt = Some(Prompt::new("Make a prefab of the selection", hint, free, run));
     })
     .when(some),
     edit("edit.unpack", "Unpack the prefab", "", icons::ARROWS_OUT, |cx| {
@@ -193,6 +195,7 @@ impl Editor {
         }
     }
     pub fn save(&mut self) {
+        self.sync.written = true;
         match self.docs.p.save() {
             Ok(s) => {
                 if !s.blocked.is_empty() {

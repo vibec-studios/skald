@@ -122,7 +122,7 @@ struct FxCount {
     uint trail_next;
     uint4 draw;
     uint3 show_args;
-    uint pad1;
+    uint layers;
     uint trail_verts;
     uint3 trail_rest;
     uint bins[BINS];
