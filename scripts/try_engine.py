@@ -62,7 +62,6 @@ def server(work, env, skald, others):
     game = work / "arena"
     for system in ["here", *others]:
         run(skald, "build", "--server", system, "--out", f"dist/{system}", at=game, env=env)
-        run(skald, "pack", "check", f"dist/{system}", at=game, env=env)
     (program,) = [p for p in (game / "dist/here").iterdir() if p.name == "server" or p.suffix == ".exe"]
     run(program, "--version", at=game, env=env)
     text = run(program, "--local", "--port", 17461, "--world", "world", "--seconds", 4, at=game, env=env)

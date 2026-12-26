@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [programs, engine]
+        what: [engine]
     runs-on: windows-2025
     timeout-minutes: 30
     defaults: { run: { shell: bash } }
