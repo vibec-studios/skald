@@ -14,7 +14,7 @@ type Known = BTreeMap<String, usize>;
 
 fn rows(b: &Block) -> usize {
     let bare = || b.values().get("rows")?.as_str().map(|t| t.lines().filter(|l| is_row(l)).count());
-    b.rows().map(|r| r.count()).or_else(bare).unwrap_or_default()
+    b.rows().map(|r| r.rows().count()).or_else(bare).unwrap_or_default()
 }
 fn is_row(line: &str) -> bool {
     line.split('#').next().is_some_and(|l| !l.trim().is_empty())

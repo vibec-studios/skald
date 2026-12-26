@@ -87,6 +87,8 @@ fn a_press_tells_which_script_heard_it() {
     p.says("listens = true");
     assert_eq!(p.press("use", 2).heard, ["scripts/s.luau:8"]);
     assert_eq!(p.press("dodge", 2).took.unwrap(), "the figure rolls");
+    p.refused("dodge", "it is rolling already");
+    run(&mut p.0, &p.1, 9);
     p.refused("dodge", "rolling rests for");
     p.says("on_tick(function() input:seize() end, -100)");
     let shut = p.press("use", 2);
@@ -101,6 +103,8 @@ fn a_script_of_the_game_answers_for_its_own_keys() {
     p.says("ok, says = true, function() return 'a sip' end");
     assert_eq!(p.press("heal", 2).took.unwrap(), "a sip");
     p.says("says = nil");
-    let asked = p.0.eval("return pcall(input.answer, input, 'fly', true, 'x')").unwrap();
-    assert!(asked.starts_with("false") && asked.contains("Unknown action 'fly'"), "{asked}");
+    watch_presses(1);
+    let asked = p.0.eval("return tostring(select(2, pcall(input.answer, input, 'fly', true, 'x')))").unwrap();
+    end_presses();
+    assert!(asked.contains("Unknown action 'fly'"), "{asked}");
 }
