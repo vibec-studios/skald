@@ -222,7 +222,9 @@ impl Pipes {
         let v = x.v;
         if !std::mem::replace(&mut s.baked, true) {
             cmd.storage(&[&s.lace]);
-            cmd.dispatch_px(x.pl.get(self.bake), &ids(x.f, &[s.lace.rw[0], LACE]), LACE, LACE);
+            if !super::skip("lace") {
+                cmd.dispatch_px(x.pl.get(self.bake), &ids(x.f, &[s.lace.rw[0], LACE]), LACE, LACE);
+            }
             mips(cmd, &s.lace);
             cmd.sampled(&[&s.lace]);
         }
@@ -242,12 +244,18 @@ impl Pipes {
         };
         cmd.sampled(&[&s.wash[x.old]]).storage(&[&s.level, &s.stream, &s.wash[x.cur], &s.map]);
         let push = Push { v: [s.level.rw[0], s.stream.rw[0], 0, 0], ..base };
-        cmd.dispatch_px(x.pl.get(self.level), &push, N, N);
+        if !super::skip("level") {
+            cmd.dispatch_px(x.pl.get(self.level), &push, N, N);
+        }
         cmd.sampled(&[&s.level, &s.stream]);
         let foam = [s.level.tex, s.stream.tex, s.wash[x.old].tex, s.wash[x.cur].rw[0]];
-        cmd.dispatch_px(x.pl.get(self.foam), &Push { v: foam, ..base }, N, N);
+        if !super::skip("foam") {
+            cmd.dispatch_px(x.pl.get(self.foam), &Push { v: foam, ..base }, N, N);
+        }
         let map = [bed.map.tex, s.map.rw[0], s.level.tex, 0];
-        cmd.dispatch_px(x.pl.get(self.map), &Push { v: map, ..base }, 1024, 1024);
+        if !super::skip("map") {
+            cmd.dispatch_px(x.pl.get(self.map), &Push { v: map, ..base }, 1024, 1024);
+        }
         cmd.sampled(&[&s.wash[x.cur], &s.map]);
     }
 }

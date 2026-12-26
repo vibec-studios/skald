@@ -65,7 +65,9 @@ impl Surface {
         glass.behind(cmd, x, fog, wd);
         cmd.blit(hdr, dry);
         cmd.sampled(&[wd, wf, wn, wu, dry]).storage(&[hdr, &t.motion, &t.mask]);
-        cmd.dispatch_px(x.pl.get(self.shade), &base, t.res[0], t.res[1]);
+        if !super::skip("shade") {
+            cmd.dispatch_px(x.pl.get(self.shade), &base, t.res[0], t.res[1]);
+        }
     }
 }
 
@@ -87,7 +89,7 @@ impl Surface {
         let wide = (cam.fov * 0.5).to_radians().tan() * (w as f32 / h as f32).hypot(1.0);
         let high = x.v.tide.as_ref().and_then(|t| t.sea.as_ref()).filter(|_| l.sea).map_or(0.0, |s| s.start.height);
         tiles::seen(&mut list, cam, level, wide, high * 1.2);
-        if !list.is_empty() {
+        if !list.is_empty() && !super::skip("sea") {
             cmd.bind(x.pl.get(self.sea), &WaterPush { id: k as u32, h0: cmd.data(&list), ..*base });
             cmd.draw(QUADS * QUADS * 6, list.len() as u32);
         }
