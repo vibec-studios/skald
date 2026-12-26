@@ -20,7 +20,7 @@ take() {
     local name=$1 card=$2 scene=$3 start=$SECONDS result=ok check=
     shift 3
     [ -n "$card" ] && check=--validate
-    SKALD_AS=$card timeout 1500 "$skald" $check shot --scene "$scene" --size 960x540 -o "$out/$name.png" "$@" \
+    SKALD_PLAIN=$([ -n "$card" ] && echo 1 || echo 0) SKALD_AS=$card timeout 1500 "$skald" $check shot --scene "$scene" --size 960x540 -o "$out/$name.png" "$@" \
         || { result=FAILED; failed=1; }
     echo "- $name: $result, $((SECONDS - start)) s" | tee -a "$GITHUB_STEP_SUMMARY"
 }
