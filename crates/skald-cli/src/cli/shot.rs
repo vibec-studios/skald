@@ -96,17 +96,38 @@ pub fn run(root: &Workspace, game: &str, validate: bool, s: &Shot) -> Result<()>
 fn play(e: &mut Engine, s: &Shot) -> Result<String> {
     let eye = Eye { pos: s.cam, target: s.target, fov: s.fov, debug: s.debug };
     let mut all: Vec<(String, f32, f32)> = vec![];
+    let mut whole: Vec<(f32, u32, String)> = vec![];
     e.gently();
     for k in 0..s.play + SETTLE {
         e.tick(idle())?;
         e.draw(None, &eye)?;
-        for (name, ms) in e.timings().into_iter().filter(|_| k >= SETTLE) {
+        let now = e.timings();
+        if k >= SETTLE {
+            let some: Vec<_> =
+                now.iter().filter(|t| t.0.contains("shadows")).map(|t| format!("{} {:.2}", t.0, t.1)).collect();
+            whole.push((now.iter().map(|t| t.1).sum(), k - SETTLE, some.join(", ")));
+        }
+        for (name, ms) in now.into_iter().filter(|_| k >= SETTLE) {
             match all.iter_mut().find(|a| a.0 == name) {
                 Some(a) => (a.1, a.2) = (a.1 + ms, a.2.max(ms)),
                 None => all.push((name, ms, ms)),
             }
         }
     }
+    let drawn = whole.iter().filter(|w| w.2.contains("wood")).map(|w| format!("{}: {:.2} ({})", w.1, w.0, w.2));
+    println!("Frames with wood shadows: {}", drawn.collect::<Vec<_>>().join(" | "));
+    let mean = whole.iter().map(|w| w.0).sum::<f32>() / whole.len() as f32;
+    whole.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let at = |share: f32| whole[(whole.len() as f32 * share) as usize].0;
+    println!(
+        "Whole frame: mean {mean:.3}, half {:.2}, 95% {:.2}, 99% {:.2}, longest {:.2}",
+        at(0.5),
+        at(0.05),
+        at(0.01),
+        at(0.0)
+    );
+    let worst = whole.iter().take(12).map(|w| format!("{}: {:.2} ({})", w.1, w.0, w.2));
+    println!("Longest frames: {}", worst.collect::<Vec<_>>().join(" | "));
     let line = |(name, sum, most): &(String, f32, f32)| format!("{name} {:.3} {most:.2}", sum / s.play as f32);
     Ok(all.iter().map(line).collect::<Vec<_>>().join(" | "))
 }
