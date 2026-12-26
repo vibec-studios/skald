@@ -2,12 +2,9 @@
 -- time: 20
 -- Bot for `skald test`: the models from stock stand there, loose ones stay where they were put, the door opens.
 local pressed = false
-local names = {
-    "hut/stock_hut", "well/stock_well", "tree/stock_tree", "tower/stock_tower", "bridge/stock_bridge",
-    "container/stock_container", "drum/stock_drum", "scaffold/stock_scaffold", "banner/stock_banner",
-}
+local names = { "hut", "well", "tree", "tower", "bridge", "container", "drum", "scaffold", "banner" }
 -- Loose crates and the height they were put at
-local loose = { ["crate/stock_crate"] = 0, ["crate_flat/stock_crate_flat"] = 0.9, ["crate_2/stock_crate"] = 0.145 }
+local loose = { crate = 0, crate_flat = 0.9, crate_2 = 0.145 }
 
 return function(dt)
     for _, name in names do
