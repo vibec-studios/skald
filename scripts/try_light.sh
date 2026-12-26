@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 skald=$PWD/target/fast/skald out=$PWD/pictures failed=
 mkdir -p "$out" "$RUNNER_TEMP/games"
-base=$(echo 15c641468fc76a63a77bc14c4f77202551c755fa)
+base=$(echo 1b90d7863e0e738fae32087dfd585c81c0967aea)
 git fetch -q --depth 1 origin "$base"
 python3 scripts/compare_shaders.py "$base" > "$out/shaders.txt" 2>&1
 tail -n 1 "$out/shaders.txt" | tee -a "$GITHUB_STEP_SUMMARY"
 scene=$PWD/scripts/try_effects.toml surfaces=$PWD/scripts/try_effects_materials.toml
 pond=$PWD/scripts/try_pond.toml spots=$PWD/scripts/try_spots.py
-sudo apt-get install -y gdb > /dev/null
 cd "$RUNNER_TEMP/games" || exit 1
 "$skald" new duel --kind cards > /dev/null
 cd duel || exit 1
@@ -17,10 +16,6 @@ cat "$surfaces" >> materials.toml
 cd ..
 "$skald" new pond --kind empty > /dev/null
 mkdir -p pond/scenes/start && cp "$pond" pond/scenes/start/pond.toml
-"$skald" new land --kind thirdperson > /dev/null
-(cd land && "$skald" land sketch "river from the north, small lake in the west, forest in the east" --land valley --scene) > "$out/sketch.txt" 2>&1
-(cd land && "$skald" land describe valley) > "$out/describe.json" 2>&1
-python3 "$spots" "$out/describe.json" > spots.txt
 take() {
     local name=$1 card=$2 scene=$3 start=$SECONDS result=ok check=
     shift 3
@@ -29,49 +24,38 @@ take() {
         || { result=FAILED; failed=1; }
     echo "- $name: $result, $((SECONDS - start)) s" | tee -a "$GITHUB_STEP_SUMMARY"
 }
-fight='local h = world:spawn({ character = "fighter", pos = v3(-1.2, 0, 0), rot = { -60, 0, 0 } }) h:play("strike") fx:trail({ who = h, life = 0.3, color = { 5, 7, 12, 1 } })'
-fight="$fight fx:ring({ pos = v3(1.6, 0.05, 0), from = 0.4, to = 1.6, life = 1.2 }) fx:bolt({ from = v3(3, 3, -1), to = v3(1.6, 0, 0), life = 1.5 })"
-fight="$fight fx:play('sparks', { pos = v3(-0.2, 1, 0.4) })"
+smoke='for i = -3, 3 do fx:play("smoke_grenade", { pos = v3(30 + i * 0.7, 0.3, 2 + (i % 2)) }) end'
 blast='fx:play("explosion", { pos = v3(-20, 0.4, 0) })'
-all() {
-    local card=$1 way=${1:-rays}
-    cp -r duel "duel-$way"
-    cd "duel-$way" || return 1
-    take "fires-$way" "$card" try --at 2 --cam 14,1.6,5 --target 14,0.9,-1
-    [ -z "$failed" ]
+bolt='fx:bolt({ from = v3(13.2, 3.4, -1), to = v3(15, 0.2, 0.6), life = 1.5 })'
+light() {
+    cp -r duel duel-light && cd duel-light || return 1
+    local at=(--at 3 --cam 30,1.7,6 --target 30,1.2,-6 --eval "$smoke")
+    take smoke-low hd620 try --quality low "${at[@]}"
+    take smoke-medium hd620 try --quality medium "${at[@]}"
+    take smoke-high hd620 try "${at[@]}"
+    take fires-low hd620 try --quality low --at 2 --cam 14,1.6,5 --target 14,0.9,-1
+    take fires-high hd620 try --at 2 --cam 14,1.6,5 --target 14,0.9,-1
+    take bolt-high hd620 try --frames 20 --cam 14,1.6,5 --target 14,0.9,-1 --eval "$bolt"
+    take blast-high hd620 try --frames 14 --cam=-20,1.7,9 --target=-20,1.5,0 --eval "$blast"
+    take blast-low hd620 try --quality low --frames 14 --cam=-20,1.7,9 --target=-20,1.5,0 --eval "$blast"
+    cd "$RUNNER_TEMP/games/pond" || return 1
+    take fall-high hd620 start --cam 5,3.4,-5 --target 11.5,2,-13
+    take fall-low hd620 start --quality low --cam 5,3.4,-5 --target 11.5,2,-13
 }
-lakes() {
-    local card=$1 way=${1:-rays}
-    cp -r pond "pond-$way" && cp -r land "land-$way"
-    cd "pond-$way" || return 1
-    take "pond-$way" "$card" start --cam 0,4.2,5 --target 1,1,-9
-    take "fall-$way" "$card" start --cam 5,3.4,-5 --target 11.5,2,-13
-    take "under-$way" "$card" start --cam 0,0.6,-8 --target 6,1.2,-14
-    [ -n "$card" ] || timeout 900 gdb -batch -ex run -ex bt --args "$skald" shot --size 320x180 -o under.png --cam 0,0.6,-8 --target 6,1.2,-14 > "$out/under.txt" 2>&1
-    cd "../land-$way" || return 1
-    read -r name cam target < <(grep river ../spots.txt)
-    take "$name-$way" "$card" valley --cam="$cam" --target="$target"
-    [ -z "$failed" ]
+rays() {
+    cp -r duel duel-rays && cp -r pond pond-rays && cd duel-rays || return 1
+    take fires-rays "" try --at 2 --cam 14,1.6,5 --target 14,0.9,-1
+    take blast-rays "" try --frames 14 --cam=-20,1.7,9 --target=-20,1.5,0 --eval "$blast"
+    cd ../pond-rays || return 1
+    take fall-rays "" start --cam 5,3.4,-5 --target 11.5,2,-13
 }
+(light; [ -z "$failed" ]) & one=$!
+(rays; [ -z "$failed" ]) & two=$!
+wait $one; a=$?
+wait $two; b=$?
 root=$(dirname "$skald")/../..
-cd duel || exit 1
-both() {
-    take "same-fires-$1" "" try --at 2 --cam 14,1.6,5 --target 14,0.9,-1
-    take "same-fight-$1" "" try --frames 23 --cam 0.6,1.7,4.4 --target 0.4,0.9,0 --eval "$fight"
-}
-both new
-both again
-git -C "$root" checkout -q "$base" -- shaders/composite_fire.slang shaders/particles_ribbon.slang
-both old
-pip install -q --break-system-packages pillow numpy
-python3 - "$out" <<'END' | tee -a "$GITHUB_STEP_SUMMARY"
-import sys
-import numpy as np
-from PIL import Image
-for scene in ("fires", "fight"):
-    a, b, c = (np.asarray(Image.open(f"{sys.argv[1]}/same-{scene}-{k}.png").convert("RGB")).astype(int) for k in ("new", "again", "old"))
-    for name, other in (("new and again", b), ("new and old", c)):
-        d = np.abs(a - other).max(2)
-        print(f"- {scene}, {name}: {(d > 0).sum()} of {d.size} differ, at most {d.max()}")
-END
-[ -z "$failed" ]
+sed -i 's/if (pc.n == 0) return 1;/return 1;/' "$root/shaders/effect_thin.slang"
+sed -i 's/#define SIMPLE (pc.n > 0 .*/#define SIMPLE false/' "$root/shaders/effect_look.slang"
+cd "$RUNNER_TEMP/games/duel" || exit 1
+take smoke-low-before hd620 try --quality low --at 3 --cam 30,1.7,6 --target 30,1.2,-6 --eval "$smoke"
+[ "$a$b$failed" = 00 ]
