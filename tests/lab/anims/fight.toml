@@ -67,16 +67,30 @@ key = [
   { t = 1.70, hips = [0, -0.50, 0.04], hips_rot = [-4, -30, 0], spine = [0, -26, 0], chest = [0, -20, 0], head = [6, -30, 0], hand_l = [-0.16, -0.46, -0.30], hand_r = [0.20, -0.48, -0.36], blade = [0.10, -0.25, -0.95] },
   { t = 3.0 },
 ]
-# The blade across the chest, the left hand behind it. The first moments turn a blow away
-[parade]
+# The blade across the chest, the left hand behind it, for as long as block is held. The legs go on walking
+[guard]
 base = "fight"
+mask = "upper"
+key = [{ t = 0, spine = [4, 2, 0], chest = [4, 4, 0], head = [18, -2, 0], hand_r = [0.26, -0.14, -0.40], hand_l = [-0.24, 0.02, -0.42], blade = [-0.92, 0.36, -0.12], two = 0.0, elbow_r = 40, elbow_l = 34, grip = [0.3, 1.0] }]
+# A blow lands on the raised blade
+[guard_hit]
+base = "guard"
+mask = "upper"
 key = [
   { t = 0.0 },
-  { t = 0.07, ease = "out", hips = [0, -0.12, 0.04], hips_rot = [-30, -2, 0], spine = [4, 2, 0], chest = [4, 4, 0], head = [18, -2, 0], hand_r = [0.26, -0.14, -0.40], hand_l = [-0.24, 0.02, -0.42], blade = [-0.92, 0.36, -0.12], two = 0.0, elbow_r = 40, elbow_l = 34, grip = [0.3, 1.0] },
-  { t = 0.40, hips = [0, -0.14, 0.06] },
-  { t = 0.62, hips = [0, -0.085, 0.01], hips_rot = [-24, -4, 0], spine = [6, -5, 0], chest = [6, -3, 0], head = [12, 2, 0], hand_l = [-0.02, -0.36, -0.30], hand_r = [0.16, -0.34, -0.33], blade = [-0.22, 0.55, -0.80], two = 1.0, elbow_l = 4, elbow_r = 22, grip = [1, 1] },
+  { t = 0.06, ease = "out", spine = [2, -6, 0], chest = [0, -8, 0], hand_r = [0.28, -0.12, -0.28], hand_l = [-0.24, 0.02, -0.30], blade = [-0.88, 0.44, 0.06] },
+  { t = 0.26, spine = [4, 2, 0], chest = [4, 4, 0], head = [18, -2, 0], hand_r = [0.26, -0.14, -0.40], hand_l = [-0.24, 0.02, -0.42], blade = [-0.92, 0.36, -0.12], two = 0.0, elbow_r = 40, elbow_l = 34, grip = [0.3, 1.0] },
 ]
-event = [{ t = 0.42, name = "free" }]
+# The blow slides off: the blade sweeps it aside
+[guard_turned]
+base = "guard"
+mask = "upper"
+key = [
+  { t = 0.0 },
+  { t = 0.08, ease = "out", spine = [10, 4, 0], chest = [20, 2, 0], hand_r = [0.40, 0.04, -0.44], hand_l = [-0.30, -0.20, -0.28], blade = [-0.30, 0.90, -0.32] },
+  { t = 0.20, spine = [-8, 2, 0], chest = [-16, 0, 0], hand_r = [0.52, -0.10, -0.24], blade = [0.66, 0.66, -0.34] },
+  { t = 0.42, spine = [4, 2, 0], chest = [4, 4, 0], head = [18, -2, 0], hand_r = [0.26, -0.14, -0.40], hand_l = [-0.24, 0.02, -0.42], blade = [-0.92, 0.36, -0.12], two = 0.0, elbow_r = 40, elbow_l = 34, grip = [0.3, 1.0] },
+]
 # A blade in each hand
 [two]
 base = "fight"

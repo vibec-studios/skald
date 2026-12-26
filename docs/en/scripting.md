@@ -661,7 +661,7 @@ function tick(dt) camera.follow(hero, target, dt) end
 
 ## `skald/combat`
 
-Health, poise, attacks with timing windows, dodging and hit feedback.
+Health, poise, attacks with timing windows, dodging, guard and parry, and hit feedback.
 
 ```lua
 local combat = require("skald/combat")
@@ -680,7 +680,7 @@ end
 
 | Function | |
 |---|---|
-| `combat.fighter(e, { hp, poise, poise_regen, team })` | Poise defaults to 20 and recovers 8 per second. Members of one team cannot hurt each other. |
+| `combat.fighter(e, { hp, poise, poise_regen, team, guard })` | Poise defaults to 20 and recovers 8 per second. Members of one team cannot hurt each other. `guard` is a table, see [Guard and parry](#guard-and-parry) |
 | `combat.of(e)` | Fighter of an entity |
 | `combat.clear()` | Forget all fighters |
 | `combat.damage(f, by, act, pos, dir)` | Deal damage without a blade, for example from an area attack |
@@ -691,6 +691,7 @@ end
 | `f:action(state, clip, { speed, fade, hold, turn, invuln })` | Any other action. `invuln = { from, to }` makes the fighter untouchable in that window. |
 | `f:choose(state, what, { way, to, yaw, push, at, … })` | The same, but the engine [finds the clip](motion.md#which-recording-fits): `f:choose("dodge", "dodge", { way = dir * 2.5, invuln = { 0.05, 0.35 } })` |
 | `f:update(dt, target)` | Call every frame. Turns towards `target` while the action allows it. |
+| `f:guard(on)` | Raise the guard or let it go, see [Guard and parry](#guard-and-parry) |
 | `f:ready()` | May something new begin? |
 | `f:heal(n)`, `f:dead()`, `f:reset()` | |
 
@@ -709,6 +710,7 @@ Fields: `hp`, `max_hp`, `shown` (follows `hp` slowly, for health bars), `poise`,
 | `stop`, `shake`, `knock` | 0.06, 0.3, 1 | Hit stop, camera shake, strength of the flinch |
 | `swing`, `pitch` | `"swing"`, 1 | Sound of the swing. Give your game a sound of that name or set another one. |
 | `sound` | – | Sound of the hit |
+| `guard`, `parry` | true, true | `guard = false`: a raised guard does not stop this blow. `parry = false`: it cannot be parried |
 
 The timing comes from markers in the clip: `on` turns damage on, `off` turns it off, `free` allows the next action, `turn_off` stops turning. See [Animation](animation.md#events).
 
@@ -716,9 +718,54 @@ The timing comes from markers in the clip: `on` turns damage on, `off` turns it 
 |---|---|
 | `damage` | `f, by, amount, pos, dir, act`. `amount` includes the attacker's `power`. |
 | `dodged` | `f, by, act` |
+| `guarded` | `f, by, amount, pos, dir, act, broke`. It comes instead of `damage`. `amount` is what got through, `broke` says whether the guard broke |
+| `parried` | `f, by, act, pos, dir, opens`. `opens` is true if the attacker stands open now |
 | `stagger` | `f, by, act, push` |
 | `death` | `f, by` |
 | `clip:<marker>` | `f, value` for every marker of a fighter's clip |
+
+### Guard and parry
+
+A fighter with `guard` can hold off blows from the front. Whoever raises it at the last moment turns the blow away and may strike back.
+
+```lua
+local hero = combat.fighter(world:find("hero"), {
+    hp = 100,
+    team = "hero",
+    guard = { parry = 0.2, clip = "guard", hit = "guard_hit", turned = "guard_turned" },
+})
+
+function tick(dt)
+    hero:update(dt, boss)
+    hero:guard(input:down("block"))
+    if input:pressed("attack") and hero:ready() then hero:attack{ clip = "slash", damage = 12 } end
+end
+
+on("parried", function(ev) print(ev.f.e.name, "parried", ev.by.e.name) end)
+```
+
+| Key of `guard` | Default | |
+|---|---|---|
+| `through` | 0.25 | Share of the damage that a raised guard lets through. The poise of the blow counts in full |
+| `arc` | 120 | Degrees in front of the fighter that the guard covers. What comes from behind, from the side or from above goes through |
+| `parry` | 0.2 | A blow is parried if the guard went up at most this many seconds before it. 0: no parry |
+| `open` | 1 | Seconds in which the attacker stands open after a parry |
+| `bonus` | 1.5 | Factor for the damage of every hit on an attacker who stands open |
+| `clip` | – | The pose while the guard is up, a clip with one key. The legs go on walking |
+| `hit`, `turned` | – | Clips for a caught and for a parried blow, on top of the pose. Without `turned`, `hit` is played for both |
+| `sound` | – | Sound of both |
+
+- Call `f:guard` every frame with the button held or not, or only when it changes. `f.guarding` says whether the guard is up right now.
+- The guard is up only while the fighter is [ready](#skaldcombat). An attack, a dodge or a stagger lowers it, and it comes back by itself while the button is held. Nothing slows the fighter down: set a lower speed yourself while `f.guarding`.
+- **It breaks at the poise.** Every caught blow takes its full poise. At 0 the guard breaks: `stagger` comes, and for 0.8 s no new guard goes up. Give the fighter more `poise` for a stronger guard.
+- **A parry** costs neither health nor poise. The blow of the attacker ends, they get the event `stagger`, and for `open` seconds every hit on them counts `bonus` times. An arrow of [`skald/ai`](ai.md) can be parried as well, but the archer does not stagger.
+- After letting go it takes 0.3 s until raising the guard can parry again, so tapping the button all the time is no use. The guard still catches blows in that time.
+- Only blows and arrows can be caught. What [abilities](abilities.md), [guns](weapons.md) and [`skald/health`](building-blocks.md#health) do goes through. For your own `combat.damage`, `dir` says where it comes from.
+- Sparks, a short stop and a slight shake come by themselves, also without any clip. The clips lie on the upper body and need a human figure. `skald check` names clips of the guard that do not exist.
+- The times are times of the game, so they are right in slow motion and with [`rollback`](networking.md) too.
+- Enemies do not raise a guard by themselves, but any script can call `f:guard` for them.
+
+The scene `fight` of the [laboratory](demos.md#the-laboratory) shows all of it in a duel.
 
 ## `skald/story`
 
@@ -939,7 +986,7 @@ These come only while the module is in use. Listen to them with `on(name, f)` li
 | `phase` | `name, before` | [`skald/phase`](building-blocks.md#skaldphase) |
 | `score` | `key, value, change, who` | [`skald/score`](building-blocks.md#skaldscore) |
 | `beat`, `missed`, `song_over` | `n, bar, song`; `note, song`; `song` | [`skald/beat`](building-blocks.md#skaldbeat) |
-| `damage`, `dodged`, `stagger`, `death`, `clip:<marker>` | [above](#skaldcombat) | `skald/combat` |
+| `damage`, `dodged`, `guarded`, `parried`, `stagger`, `death`, `clip:<marker>` | [above](#skaldcombat) | `skald/combat` |
 | `ability` | `u, name, phase`, where `phase` is `start`, `cast`, `end` or why it broke off | [`skald/ability`](abilities.md#in-scripts) |
 | `buff`, `shielded` | `u, name, on, by, secs`; `u, name, amount` | [`skald/ability`](abilities.md#buffs) |
 | `fire` | `s, weapon, from, dirs, hits, n, ahead, spread` | [`skald/shooter`](weapons.md#skaldshooter) |

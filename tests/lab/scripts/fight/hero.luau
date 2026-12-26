@@ -12,7 +12,11 @@ local HEAVY =
     { clip = "heavy", damage = 40, poise = 34, stop = 0.12, shake = 0.6, turn = 360, pitch = 0.8, sound = "stomper" }
 local chain = 0
 
-function H.start() H.f = combat.fighter(h, { hp = 120, poise = 24, poise_regen = 12, team = "hero" }) end
+local GUARD = { parry = 0.2, clip = "guard", hit = "guard_hit", turned = "guard_turned", sound = "clatter" }
+
+function H.start()
+    H.f = combat.fighter(h, { hp = 120, poise = 24, poise_regen = 12, team = "hero", guard = GUARD })
+end
 
 function H.take(finished)
     H.f.state, H.f.free = "scene", false
@@ -58,10 +62,7 @@ end
 
 local function trade(way)
     local f = H.f
-    if input:pressed("block") then
-        f:action("parade", "parade", { fade = 0.05, turn = 720, invuln = { 0.02, 0.26 } })
-        return true
-    elseif input:pressed("dodge") then
+    if input:pressed("dodge") then
         if vector.magnitude(way) > 0.1 then h.yaw = yaw_to(v3(), way) end
         f:action("dodge", "dodge", { fade = 0.05, invuln = { 0.03, 0.42 } })
         audio:play("dodge", { pos = h.pos, vol = 0.7 })
@@ -82,6 +83,7 @@ function H.tick(dt)
     H.target = if S.place == "fight" then S.watchman else nil
     f:update(dt, H.target)
     if f:dead() then return end
+    f:guard(H.target ~= nil and input:down("block"))
     if input:pressed("use") and H.potions > 0 then drink() end
     if f.state == "scene" then return end
     local ahead = vector.normalize(flat(cam.target - cam.pos))
@@ -89,8 +91,9 @@ function H.tick(dt)
     local k = math.min(vector.magnitude(way), 1)
     if H.armed and f:ready() and trade(way) then return end
     if f.state ~= "free" then return end
-    local runs = input:down("sprint")
-    h.vel = if k < 0.1 then v3() else vector.normalize(way) * k * (if runs then 5.2 elseif H.target then 2.6 else 1.9)
+    local runs = input:down("sprint") and not f.guarding
+    local speed = if runs then 5.2 elseif f.guarding then 1.5 elseif H.target then 2.6 else 1.9
+    h.vel = if k < 0.1 then v3() else vector.normalize(way) * k * speed
     if H.target and not runs then
         turn(h, yaw_to(h.pos, H.target.pos), 480, dt)
     elseif k > 0.1 then

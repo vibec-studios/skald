@@ -47,7 +47,7 @@ function M.hurt(e, amount, x)
         require("skald/health").hurt(e, amount, o)
         return
     end
-    local act = { damage = amount, poise = 0, stop = 0, shake = 0, knock = 0.4 }
+    local act = { damage = amount, poise = 0, stop = 0, shake = 0, knock = 0.4, guard = false, parry = false }
     combat.damage(f, x.by and combat.of(x.by), act, e.pos + v3(0, 1.1, 0), x.dir or UP)
 end
 function M.heal(e, amount)

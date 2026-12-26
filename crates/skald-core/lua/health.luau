@@ -40,7 +40,8 @@ function H.hurt(e, amount, o)
     if fighter then
         local was = fighter.hp
         local by = o.by and who.combat.of(o.by)
-        who.combat.damage(fighter, by, { damage = amount, knock = o.push and o.push / 4, stop = o.stop }, pos, dir)
+        local act = { damage = amount, knock = o.push and o.push / 4, stop = o.stop, guard = false, parry = false }
+        who.combat.damage(fighter, by, act, pos, dir)
         return was - fighter.hp
     end
     local h = H.of(e)

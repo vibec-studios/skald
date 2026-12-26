@@ -118,7 +118,7 @@ What it does when nothing else is said: it has 60 health, runs with 4.4 m/s, see
 
 ## Attacks
 
-`[[attacks]]` are those of [`skald/combat`](scripting.md#skaldcombat) with `reach = [from, to]`. The marker `on` in the clip says when a blow begins to hurt. Three more keys:
+`[[attacks]]` are those of [`skald/combat`](scripting.md#skaldcombat) with `reach = [from, to]`. The marker `on` in the clip says when a blow begins to hurt. `guard = false` makes a blow that no [guard](scripting.md#guard-and-parry) stops, `parry = false` one that cannot be parried. A parry ends the pattern. Three more keys:
 
 | Key of an attack | Meaning |
 |---|---|

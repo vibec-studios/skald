@@ -178,6 +178,11 @@ function B.attacks(list, where)
         end
         if type(a.reach) ~= "table" then error(`{at} needs reach = [from, to], in metres`, 0) end
         pair(a.reach, at .. ".reach")
+        for _, key in { "guard", "parry" } do
+            if a[key] ~= nil and type(a[key]) ~= "boolean" then
+                error(`{at}.{key} is true or false: may a raised guard stop this blow?`, 0)
+            end
+        end
     end
 end
 function B.bow(b, where)

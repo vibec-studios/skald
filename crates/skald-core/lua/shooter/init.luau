@@ -148,6 +148,7 @@ function S:hurt(amount, o)
     end
     if o.push and o.push ~= 0 then walk.push(self, dir * o.push) end
     local act = { damage = through, poise = 0, stop = 0, shake = 0, knock = clamp(amount / 60, 0.1, 0.8), gun = true }
+    act.guard, act.parry = false, false
     combat.damage(self.f, by and by.f, act, pos, dir)
     emit("hurt", {
         s = self, who = self.e, by = by, amount = through, armour = plate, zone = o.zone, pos = pos, dir = dir,

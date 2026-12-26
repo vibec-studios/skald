@@ -47,7 +47,7 @@ Every topic there has `scenes/<topic>.toml`, `scripts/<topic>.luau`, its materia
 | Things that break, burn, fall | `physics`, `collapse`, `burning` | [Physics](physics.md) |
 | Movement of figures | `animation`, `motion`, `motion_pick`, `motion_fall`, `motion_crowd` | [Animation](animation.md), [motion](motion.md) |
 | Climbing and swimming | `climbing` | [Traversal](traversal.md) |
-| Fighting | `fight` | [Moves](moves.md) |
+| Fighting, guard and parry | `fight` | [Combat](scripting.md#skaldcombat), [moves](moves.md) |
 | Animals and riding | `quadruped`, `riding` | [Beasts](beasts.md), [riding](riding.md) |
 | Guards, squads, bosses, companions | `ai`, `heads`, `heads_squad`, `heads_boss`, `heads_companion` | [AI](ai.md), [squads](squads.md), [bosses](bosses.md), [companions](companions.md) |
 | Villages and crowds | `heads_village`, `heads_life`, `crowd` | [Residents](residents.md), [villages](villages.md) |

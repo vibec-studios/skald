@@ -12,6 +12,7 @@ mod letters;
 #[path = "../steps/support.rs"]
 mod man;
 mod pair;
+mod parry;
 mod picture;
 mod race;
 mod remembered;

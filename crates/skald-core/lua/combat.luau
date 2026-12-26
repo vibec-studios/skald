@@ -3,6 +3,7 @@ local by, known, count = {}, nil, -1
 local F = {}
 F.__index = F
 require("skald/who").combat = M
+local guard = require("skald/combat/guard")
 
 function M.fighter(e, o)
     local f = setmetatable({
@@ -20,6 +21,9 @@ function M.fighter(e, o)
         hits = {},
         free = true,
     }, F)
+    if o.guard then
+        f.block, f.guarding = guard.new(e, o.guard), false
+    end
     for i = #M.list, 1, -1 do
         if not M.list[i].e.alive then table.remove(M.list, i) end
     end
@@ -81,6 +85,13 @@ function F:reset()
     self.e:attack_end()
 end
 
+function F:guard(on)
+    if not self.block then
+        error("this fighter has no guard. Give it one: combat.fighter(e, { hp = 100, guard = { parry = 0.2 } })", 2)
+    end
+    guard.hold(self, if on then true else false)
+end
+
 function F:dead() return self.hp <= 0 or not self.e.alive end
 function F:ready() return self.free and not self:dead() and self.state ~= "stagger" end
 function F:heal(n) self.hp = math.min(self.max_hp, self.hp + n) end
@@ -91,6 +102,7 @@ function F:update(dt, target)
     self.invuln = math.max(0, self.invuln - dt)
     if self.t > 1.5 or self.free then self.poise = math.min(self.max_poise, self.poise + self.poise_regen * dt) end
     self.shown = if self.shown > self.hp then math.max(self.hp, self.shown - self.max_hp * 0.35 * dt) else self.hp
+    if self.block then guard.settle(self) end
     local a = self.act
     if a then
         if a.invuln and self.t >= a.invuln[1] and self.t < a.invuln[2] then
@@ -130,23 +142,35 @@ function M.damage(f, by, act, pos, dir)
         emit("dodged", { f = f, by = by, act = act })
         return
     end
+    local met = if f.block then guard.meet(f, by, act, pos, dir) else nil
+    if met == "parried" then return end
     local amount = act.damage * (by and by.power or 1)
+    if f.opened and time.now < f.opened then amount *= f.bonus end
+    if met then amount *= f.block.o.through end
     f.hp = math.max(0, f.hp - amount)
     f.poise -= act.poise or act.damage
     local push = flat(f.e.pos - (by and by.e.alive and by.e.pos or pos))
     push = if vector.magnitude(push) > 0.01 then vector.normalize(push) else v3()
-    f.e:flinch((push * 2 + dir) * 1.6 * (act.knock or 1), pos)
-    time:hitstop(act.stop or 0.06)
-    cam:shake(act.shake or 0.3)
-    if act.sound then audio:play(act.sound, { pos = pos }) end
-    emit("damage", { f = f, by = by, amount = amount, pos = pos, dir = dir, act = act })
+    local broke = met ~= nil and f.hp > 0 and f.poise <= 0
+    f.e:flinch((push * 2 + dir) * 1.6 * (act.knock or 1) * (if met and not broke then 0.35 else 1), pos)
+    if met then
+        guard.catch(f, pos, dir)
+        emit("guarded", { f = f, by = by, amount = amount, pos = pos, dir = dir, act = act, broke = broke })
+    else
+        time:hitstop(act.stop or 0.06)
+        cam:shake(act.shake or 0.3)
+        if act.sound then audio:play(act.sound, { pos = pos }) end
+        emit("damage", { f = f, by = by, amount = amount, pos = pos, dir = dir, act = act })
+    end
     if f.hp <= 0 and f.dying and f.dying(f, by) then return end
     if f.hp <= 0 then
         if f.e.alive then f.e:attack_end() end
         f.state, f.free = "dead", false
+        if f.block then guard.settle(f) end
         emit("death", { f = f, by = by })
     elseif f.poise <= 0 then
         f.poise = f.max_poise
+        if broke then guard.broken(f) end
         emit("stagger", { f = f, by = by, act = act, push = push })
     end
 end

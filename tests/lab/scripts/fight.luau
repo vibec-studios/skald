@@ -1,5 +1,5 @@
 -- A duel in a stone circle: everything skald/combat reports, and every short effect of fx in its place.
--- use = draw the sword and drink, attack, heavy, block = parry at the right moment, dodge.
+-- use = draw the sword and drink, attack, heavy, dodge, block = hold it to catch blows, at the last moment it parries.
 local camera, combat, save = require("skald/camera"), require("skald/combat"), require("skald/save")
 local S = require("fight/stand")
 local hero, watchman = require("fight/hero"), require("fight/watchman")
@@ -19,7 +19,7 @@ local function begins()
     S.place = "fight"
     save.hold(true)
     save.auto("The circle")
-    display.saga("Block at the last moment turns a blow away.", 5)
+    display.saga("Hold block to catch a blow. At the last moment it turns it away.", 5)
     local p = S.stone.pos
     S.stone:collider(false)
     audio:play("physics_collapse", { pos = p, vol = 0.5 })
@@ -87,37 +87,14 @@ on("damage", function(ev)
     if ev.amount > 20 then S.tilt = if ev.f == hero.f then -5 else 3 end
 end)
 
-on("dodged", function(ev)
-    if ev.f == hero.f and hero.f.state == "parade" and ev.by then
-        emit("parade", { f = ev.f, by = ev.by, act = ev.act })
-        return
-    end
-    S.count("dodged")
+on("dodged", function() S.count("dodged") end)
+on("guarded", function(ev)
+    S.count("guarded")
+    if ev.broke then S.count("broken") end
 end)
-on("parade", function(ev)
-    S.count("parade")
-    local p = (ev.f.e:bone("hand_r") + ev.f.e:bone("hand_l")) * 0.5
-    time:hitstop(0.12)
-    cam:shake(0.35)
+on("parried", function()
+    S.count("parry")
     S.tilt = 4
-    audio:play("clatter", { pos = p, vol = 1 })
-    fx:ring({ pos = ev.f.e.pos, from = 0.3, to = 2.4, width = 0.5, life = 0.35, color = { 3, 2.4, 1.2, 1 } })
-    fx:burst({
-        kind = "sparks",
-        pos = p,
-        count = 90,
-        vel = ev.f.e.forward * 2 + UP,
-        spread = 3.5,
-        size = 0.006,
-        life = 0.6,
-        gravity = 8,
-        color = { 9, 5, 1.6, 1 },
-    })
-    ev.by.poise -= 34
-    if ev.by.poise <= 0 then
-        ev.by.poise = ev.by.max_poise
-        emit("stagger", { f = ev.by, by = ev.f, act = ev.act, push = v3() })
-    end
 end)
 on("stagger", function(ev)
     S.count("stagger")
