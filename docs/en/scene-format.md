@@ -109,6 +109,7 @@ They stand at the top of `scenes/<name>.toml`, before the first `[table]`. Below
 | `land` | – | A [landscape](land.md) from `lands/` instead of a height map |
 | `preload` | `[]` | Models, characters, prefabs and materials that only the script uses. Counts with `load = "scene"` |
 | `remember` | from [`[save]`](saving.md#slots) | true: what happened here is kept when the player leaves, false: it begins anew |
+| `signals` | `[]` | Signals that exist from the start and are off: switches that only a [script turns](building-blocks.md#in-scripts). `signals = ["paid"]` lets a door need `paid`, `signal("paid", true)` gives it |
 | `track` | – | A [race track](racing.md) from `tracks/` |
 | `assist` | `"sport"` | `"simulation"`, `"sport"` or `"arcade"`: help for the drivers of [cars](cars.md#help-for-the-driver) |
 | `sim` | – | A [simulation](simulation.md) from `sims/<name>.toml` that runs in this scene: a town, a swarm, an ecosystem |

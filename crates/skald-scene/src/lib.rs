@@ -112,6 +112,7 @@ pub struct SceneDesc {
     pub firm: Vec<String>,
     pub preload: Vec<String>,
     pub remember: Option<bool>,
+    pub signals: Vec<String>,
     pub accept: Vec<AcceptDesc>,
     pub track: Option<String>,
     pub road: String,

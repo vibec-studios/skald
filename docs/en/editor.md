@@ -56,7 +56,7 @@ If the script has a mistake, the picture says so, and the panel *Console* at the
 
 ### 5. Build the game
 
-*File* › *Build the game* opens the panel *Build*, checks everything and packs the game with its program into the folder `dist` of the project. *Play it* starts the finished game, *Open its folder* shows it: this folder is what you give to others, they need nothing else. If something is wrong, the panel lists it, and a click opens the file. [Shipping a game](shipping.md) has the rest.
+*File* › *Build the game* says how long it takes, then checks everything in the panel *Build* and packs the game with its program into the folder `dist` of the project. *Play it* starts the finished game, *Open its folder* shows it: this folder is what you give to others, they need nothing else. If something is wrong, the panel lists it, and a click opens the file. [Shipping a game](shipping.md) has the rest.
 
 ## Projects
 
@@ -78,7 +78,7 @@ While you work, the menu *File* has *New project*, *Open project*, *Recent proje
 | Icon | a square PNG or JPG of at least 256×256 pixels next to `game.toml`, see [name, version and icon](shipping.md#name-version-and-icon) |
 | Window | whether the game begins in a window or on the whole screen, and how large. Both go to `[defaults]` in [`settings.toml`](settings.md#a-games-own-options-settingstoml), players can change them in the menu |
 | What each quality means | the five from `low` to `cinematic` that a player can choose, and what differs in this game, such as fewer rays at `high` because its scenes look the same with them. It goes to [`[presets]`](settings.md#quality) in `settings.toml` |
-| Finished game | *Build the game* opens the panel [*Build*](#building-the-finished-game) and begins |
+| Finished game | *Build the game* asks and then begins in the panel [*Build*](#building-the-finished-game) |
 
 ## Working beside others
 
@@ -324,6 +324,8 @@ Everything the engine, the scripts and the editor report. A click on a place suc
 
 The line at the bottom runs Luau in the world you see: `return world:find('hero').pos`.
 
+While you play, the last error also stands in one line at the bottom of the picture. A click on it opens the script at that line and gives you the mouse back, the cross hides it. It goes by itself when you save a script.
+
 ## Building by hand
 
 **Several things at once**: the inspector changes everything selected. Where they differ, a slider shows a stroke for each and the range, and dragging keeps the differences. If the selection has things of several kinds, the row at the top chooses one kind, or *All* for what they have in common, such as their place. Every field of a number can reckon, for one thing or for many:
@@ -335,6 +337,10 @@ The line at the bottom runs Luau in the world you see: `return world:find('hero'
 | `(x + 1) / 2` | `x` is the old value |
 | `0.8..1.2` | each a random one from this range |
 | `0->10` | equal steps from the first to the last, in the order you selected them |
+
+Tab goes to the next field, from the third number of a place to the first number of the turn below it, Shift+Tab goes back.
+
+**Switches and signals**: *Needs* of a door, a clip, a mover or something that hurts has an arrow with everything the scene can offer: its switches, triggers and doors, and its signals. A tick takes one. *New signal* makes a [signal](scene-format.md#keys-above-the-first-table) that exists from the start of the scene and is off, until a script says `signal("paid", true)`. A name that nothing has gets a warning sign, a click on it makes the name a signal.
 
 A right click on the name of a field copies its value or everything set in that section, and pastes it into whatever is selected next, as far as it has these fields.
 
@@ -814,7 +820,7 @@ If something else in your game has the name already, nothing is written over, an
 
 ## Building the finished game
 
-The panel *Build* makes what others get. *File* › *Build the game* opens it and begins at once, *File* › *Check the game* only looks for mistakes. Both run beside the editor, so you can work on. They read the files, so the editor asks first if something is not saved.
+The panel *Build* makes what others get. *File* › *Build the game* asks first: it says how long the last time took, saves what is not saved yet, and offers *Only check* instead. *File* › *Check the game* only looks for mistakes. Both run beside the editor, so you can work on. They read the files, so a check or a build from the panel asks if something is not saved.
 
 | | |
 |---|---|
@@ -840,7 +846,7 @@ Drag a tab to dock its panel somewhere else. Right click a tab to open it in a w
 
 ### Layouts
 
-The button at the top right chooses how the windows stand: *Default*, *Scene and Game side by side* or *Small screen*. A window narrower than 1,500 points gets the one for small screens by itself, until you choose or move something. *Choose by the width of the window* turns that on again. On the small screen *Animation* is a tab beside *Scene* and *Game*, and *Files* shows its kinds and folders in a menu at the top. *Window* › *Default layout* starts over.
+The button at the top right chooses how the windows stand: *Default*, *Scene and Game side by side* or *Small screen*. A window narrower than 1,500 points gets the one for small screens by itself, until you choose or move something. *Choose by the width of the window* turns that on again. A panel that opens over the *Inspector* there, such as *Material*, gives the place back as soon as you select something else. A material that nothing wears yet stays open until it is on something, and a panel whose tab you click yourself stays too. On the small screen *Animation* is a tab beside *Scene* and *Game*, and *Files* shows its kinds and folders in a menu at the top. *Window* › *Default layout* starts over.
 
 *Save the layout …* keeps the arrangement under a name, for all your projects. *Save to file …* writes it to `editor/layouts/<name>.json` of the game, so that everybody who works on it has it.
 

@@ -39,6 +39,7 @@ struct Head {
     land: Option<String>,
     preload: Vec<String>,
     remember: Option<bool>,
+    signals: Vec<String>,
     nav: Option<NavDesc>,
     sound: SceneSound,
     accept: Vec<AcceptDesc>,
@@ -55,7 +56,7 @@ struct Head {
     compute: Vec<ComputeDesc>,
     screen: Vec<ScreenDesc>,
 }
-pub const HEAD: [&str; 28] = [
+pub const HEAD: [&str; 29] = [
     "env",
     "sky",
     "weather",
@@ -68,6 +69,7 @@ pub const HEAD: [&str; 28] = [
     "land",
     "preload",
     "remember",
+    "signals",
     "nav",
     "sound",
     "accept",
@@ -176,7 +178,7 @@ impl SceneDesc {
         (self.env, self.camera, self.fire) = (h.env, h.camera, h.fire);
         (self.sky, self.weather, self.physics, self.mood, self.accept) =
             (h.sky, h.weather, h.physics, h.mood, h.accept);
-        (self.script, self.height, self.preload) = (h.script, h.height, h.preload);
+        (self.script, self.height, self.preload, self.signals) = (h.script, h.height, h.preload, h.signals);
         self.road = h.track.as_deref().map(model_of).unwrap_or_default();
         (self.track, self.assist, self.sim, self.compute) = (h.track, h.assist, h.sim, h.compute);
         (self.remember, self.nav, self.sound, self.land) = (h.remember, h.nav, h.sound, h.land);
