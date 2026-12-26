@@ -7,6 +7,8 @@
   {"key": "Delete"},
   {"wait": 5},
   {"click": {"element": "south", "kind": "row", "inside": "Hierarchy"}},
+  {"panel": "inspector"},
+  {"wait": 10},
   {"click": {"element": "Position", "kind": "number", "inside": "Inspector", "nth": 1}},
   {"type": "1"},
   {"key": "Enter"},
