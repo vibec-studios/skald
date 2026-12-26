@@ -1,5 +1,5 @@
 import { Home, listed } from "./home.js";
-import { needs, part, plain } from "./needs.js";
+import { handheld, needs, part, plain } from "./needs.js";
 import { Speaker } from "./speaker.js";
 import { Thumbs } from "./thumbs.js";
 
@@ -166,7 +166,7 @@ const listen = () => {
     stage.point(e.clientX * k, e.clientY * k);
   });
   canvas.addEventListener("wheel", (e) => stage.scroll(-Math.sign(e.deltaY)), { passive: true });
-  addEventListener("pointerdown", () => speaker?.rest(false));
+  ["pointerdown", "pointerup", "touchend"].forEach((name) => addEventListener(name, () => speaker?.rest(false)));
   addEventListener("blur", () => { thumbs.free(); stage.let_go(); });
   addEventListener("resize", () => stage.resize(...wanted()));
   document.addEventListener("visibilitychange", () => speaker?.rest(document.hidden));
@@ -177,7 +177,7 @@ const start = async (e) => {
   play.onclick = null;
   cover.hidden = true;
   canvas.focus();
-  if (thumbs.on) document.documentElement.requestFullscreen?.({ navigationUI: "hidden" }).catch(() => {});
+  if (thumbs.on && !handheld()) document.documentElement.requestFullscreen?.({ navigationUI: "hidden" }).catch(() => {});
   seen.stage = "playing";
   try {
     speaker = await Speaker.open();

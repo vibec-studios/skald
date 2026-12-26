@@ -5,8 +5,8 @@ const MOST = 4096;
 export class Speaker {
   static async open() {
     const context = new AudioContext({ sampleRate: RATE, latencyHint: "interactive" });
-    await context.audioWorklet.addModule(new URL("mouth.js", import.meta.url));
     context.resume();
+    await context.audioWorklet.addModule(new URL("mouth.js", import.meta.url));
     return new Speaker(context);
   }
   constructor(context) {

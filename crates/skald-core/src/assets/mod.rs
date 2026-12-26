@@ -123,6 +123,7 @@ impl Assets {
             components: vec![],
         };
         a.desk.settings = Settings::new(&a)?;
+        a.desk.settings.flat = a.is_flat_game();
         a.refresh_words()?;
         Ok(a)
     }

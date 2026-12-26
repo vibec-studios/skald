@@ -54,12 +54,13 @@ Tape.note(name: string, data: any): () -- Remembers something. When the tape com
 Tape.pose(object: Object, ago: number): any -- Where an object was so many seconds ago: { pos, yaw }
 Tape.into(f: () -> ()): () -- Effects made inside f belong to the old scene, not to the present
 Settings.language: string -- The language of the player, such as "en"
+Settings.pads: boolean -- Can gamepads be used here? False in a browser
 Settings.playstation: boolean -- Should buttons look like those of a PlayStation gamepad?
 Settings.fresh: boolean -- True until the player has seen the settings for the first time
 Settings.get(key: string): any -- The value of an option
 Settings.set(key: string, value: any): () -- Changes an option
 Settings.reset(what: string?): () -- Puts back an option, a page, or everything
-Settings.groups(): { any } -- The pages of options, a list of { name, label }
+Settings.groups(): { any } -- The pages of options, a list of { name, label, empty }. Leave out pages that are empty
 Settings.list(page: string?): { any } -- The options of a page, with label, help, value and range
 Settings.save_point(): string -- Remembers all options, for settings:restore
 Settings.restore(point: string): () -- Brings the options of settings:save_point back

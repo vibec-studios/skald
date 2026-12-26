@@ -65,6 +65,7 @@ default = 80
 
 [[option]]
 key = "sound.device"
+part = "desktop"
 label = { en = "Output", de = "Ausgabe" }
 help = { en = "Speakers or headphones the sound goes to.", de = "Lautsprecher oder Kopfhörer, aus denen der Ton kommt." }
 source = "audio"
@@ -72,6 +73,7 @@ default = "auto"
 
 [[option]]
 key = "sound.microphone"
+part = "desktop"
 asked = true
 label = { en = "Microphone", de = "Mikrofon" }
 help = { en = "What other players hear while you talk to them. Off: they hear nothing.", de = "Was andere hören, während du mit ihnen redest. Aus: Sie hören nichts." }
@@ -80,6 +82,7 @@ default = "off"
 
 [[option]]
 key = "sound.background"
+part = "desktop"
 label = { en = "Sound in the background", de = "Ton im Hintergrund" }
 help = { en = "Keep playing sound while another window is active.", de = "Auch klingen, während ein anderes Fenster aktiv ist." }
 default = false

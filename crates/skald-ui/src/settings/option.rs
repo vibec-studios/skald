@@ -7,6 +7,7 @@ use serde::Deserialize;
 use skald_render::PRESETS;
 use std::collections::BTreeMap;
 
+const PARTS: [&str; 3] = ["", "3d", "desktop"];
 const BUILTIN: [&str; 6] = [
     include_str!("options/graphics.toml"),
     include_str!("options/picture.toml"),
@@ -39,6 +40,7 @@ pub struct Opt {
     pub ms: BTreeMap<String, f32>,
     pub when: BTreeMap<String, When>,
     pub needs: String,
+    pub part: String,
     pub apply: String,
     pub preview: String,
     pub asked: bool,
@@ -97,6 +99,7 @@ impl Opt {
         let k = &self.key;
         let shape = k.split_once('.').is_some_and(|(a, b)| !a.is_empty() && !b.is_empty());
         ensure!(shape, "Option '{k}': the key has the form group.name");
+        ensure!(PARTS.contains(&&self.part[..]), "Option '{k}': part is 3d or desktop, not '{}'", self.part);
         if let Some([a, b]) = self.range {
             ensure!(a <= b, "Option '{k}': range = [{a}, {b}] starts with the smaller number");
         }
@@ -227,6 +230,7 @@ impl Catalog {
                 ),
                 values: vec!["hold".into(), "toggle".into()],
                 names: names.map(|(k, w)| (k.to_string(), w)).into(),
+                part: "desktop".into(),
                 default: "hold".into(),
                 ..Default::default()
             });
