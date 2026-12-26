@@ -114,6 +114,7 @@ fn play(e: &mut Engine, s: &Shot) -> Result<String> {
             }
         }
     }
+    e.capture()?.save(&s.out)?;
     let drawn = whole.iter().filter(|w| w.2.contains("wood")).map(|w| format!("{}: {:.2} ({})", w.1, w.0, w.2));
     println!("Frames with wood shadows: {}", drawn.collect::<Vec<_>>().join(" | "));
     let mean = whole.iter().map(|w| w.0).sum::<f32>() / whole.len() as f32;
