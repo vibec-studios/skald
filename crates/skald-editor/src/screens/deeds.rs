@@ -74,6 +74,17 @@ pub fn add(cx: &mut Cx, kind: Kind) {
     let answer = act(cx, "object.add", args);
     choose(cx, answer);
 }
+pub fn wrap(cx: &mut Cx, kind: Kind) {
+    let own = &cx.ed.screens;
+    let (Some(b), Some(s)) = (own.picked(), &own.seen) else { return };
+    let up = b.up.map(|up| format!("{}/", s.blocks[up].name)).unwrap_or_default();
+    let mut all = std::iter::once(kind.to_string()).chain((2..).map(|n| format!("{kind}_{n}")));
+    let name = all.find(|n| s.find(&format!("{up}{n}")).is_none());
+    let args = json!({ "what": b.name, "name": name, "kind": kind.name() });
+    let answer = act(cx, "object.group", args);
+    warn(cx, answer.as_ref());
+    choose(cx, answer);
+}
 pub fn rename(cx: &mut Cx, name: &str) {
     let Some(what) = cx.ed.screens.pick.clone() else { return };
     let answer = act(cx, "object.rename", json!({ "what": what, "name": name }));

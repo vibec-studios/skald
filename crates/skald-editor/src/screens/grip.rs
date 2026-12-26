@@ -73,10 +73,10 @@ fn inner(b: &Block) -> [f32; 2] {
         _ => [n(0); 2],
     }
 }
-fn is_in(name: &str, around: &str) -> bool {
+pub fn is_in(name: &str, around: &str) -> bool {
     name == around || name.strip_prefix(around).is_some_and(|rest| rest.starts_with('/'))
 }
-fn takes(s: &Screen, at: usize, own: &str) -> bool {
+pub fn takes(s: &Screen, at: usize, own: &str) -> bool {
     match s.blocks[at].kind {
         Kind::List => false,
         Kind::Button => {
@@ -130,7 +130,7 @@ fn line(s: &Shown, up: &Block, area: Rect, own: &str, at: Pos2) -> Aim {
     };
     Aim::Line { up: up.name.clone(), beside, mark }
 }
-fn stays(s: &Screen, own: &str, up: &str, beside: &Option<(String, bool)>) -> bool {
+pub fn stays(s: &Screen, own: &str, up: &str, beside: &Option<(String, bool)>) -> bool {
     let Some(at) = s.find(own) else { return true };
     if own.rsplit_once('/').map(|n| n.0) != Some(up) {
         return false;
@@ -157,20 +157,21 @@ pub fn drop_it(cx: &mut Cx, s: &Shown, grip: &Grip, now: Pos2) {
             deeds::act(cx, "object.set", json!({ "what": what, "with": with }));
         }
         Aim::Free { up, at } => free(cx, what, &up, at),
-        Aim::Line { up, beside, .. } => {
-            if stays(&s.screen, what, &up, &beside) {
-                return;
-            }
-            let mut args = json!({ "what": what });
-            match beside {
-                Some((name, after)) => args[if after { "after" } else { "before" }] = json!(name),
-                None => args["to"] = json!(up),
-            }
-            let answer = deeds::act(cx, "object.move", args);
-            deeds::warn(cx, answer.as_ref());
-            deeds::choose(cx, answer);
-        }
+        Aim::Line { up, beside, .. } => shift(cx, &s.screen, what, &up, beside),
     }
+}
+pub fn shift(cx: &mut Cx, s: &Screen, what: &str, up: &str, beside: Option<(String, bool)>) {
+    if stays(s, what, up, &beside) {
+        return;
+    }
+    let mut args = json!({ "what": what });
+    match beside {
+        Some((name, after)) => args[if after { "after" } else { "before" }] = json!(name),
+        None => args["to"] = json!(up),
+    }
+    let answer = deeds::act(cx, "object.move", args);
+    deeds::warn(cx, answer.as_ref());
+    deeds::choose(cx, answer);
 }
 fn free(cx: &mut Cx, what: &str, up: &str, at: [f32; 2]) {
     let label = format!("Move {what}");

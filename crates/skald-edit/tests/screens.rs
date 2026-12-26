@@ -168,6 +168,44 @@ fn a_block_goes_with_everything_in_it_and_all_of_that_counts() {
     assert_eq!(act(&mut p, "object.delete", json!({ "what": "stall/foot" })).deleted(), 3);
 }
 #[test]
+fn blocks_are_put_into_a_new_one_where_the_first_of_them_stood() {
+    let (_place, mut p) = open("screens_group");
+    act(&mut p, "object.set", json!({ "what": "stall/title", "key": "w", "value": "50%" }));
+    let both = json!({ "what": ["stall/buy", "stall/title"], "name": "foot", "kind": "row" });
+    let made = act(&mut p, "object.group", both);
+    assert_eq!(made.more["path"], json!("stall/foot"));
+    assert_eq!(made.warnings.len(), 1);
+    assert_eq!(names(&mut p), ["stall", "stall/foot", "stall/foot/title", "stall/foot/buy"]);
+    let s = p.screen("screens/stall.toml").unwrap();
+    let wide = |i: usize| s.blocks[i].values.get("w").and_then(|w| w.as_str());
+    assert_eq!((s.blocks[1].kind.name(), wide(1), wide(2)), ("row", Some("50%"), Some("grow")));
+    assert!(text(&p).contains("# What it sells\n[[block]]\nname = \"stall/foot/buy\""));
+    act(&mut p, "object.group", json!({ "what": "stall", "name": "all", "kind": "stack" }));
+    act(&mut p, "object.set", json!({ "what": "all/stall", "with": { "left": 20, "top": 8 } }));
+    act(&mut p, "object.group", json!({ "what": "all/stall", "name": "in" }));
+    let s = p.screen("screens/stall.toml").unwrap();
+    assert_eq!((s.blocks[1].name.as_str(), s.blocks[1].kind.name()), ("all/in", "column"));
+    assert!(s.blocks[1].values.contains_key("left") && !s.blocks[2].values.contains_key("left"));
+    fails(&mut p, "object.group", json!({ "what": "buy", "name": "x", "kind": "button" }), "not into 'button'");
+    fails(&mut p, "object.group", json!({ "what": ["buy", "in"], "name": "in" }), "already a block 'all/in'");
+    fails(&mut p, "object.group", json!({ "what": "buy", "name": "a/b" }), "a name has no '/'");
+    (0..5).for_each(|_| assert!(p.undo().is_some()));
+    assert_eq!(text(&p), STALL);
+}
+#[test]
+fn an_entry_of_a_list_is_changed_by_its_number() {
+    let (_place, mut p) = open("screens_entries");
+    let list = json!({ "with": { "kind": "list", "each": "goods" }, "parent": "stall", "name": "all" });
+    act(&mut p, "object.add", list);
+    let set =
+        json!({ "what": "/", "with": { "preview.goods.1.title": "Rope", "preview.goods.3": { "title": "Key" } } });
+    act(&mut p, "object.set", set);
+    act(&mut p, "object.unset", json!({ "what": "/", "key": "preview.goods.0" }));
+    let goods = p.screen("screens/stall.toml").unwrap().preview.unwrap()["goods"].as_array().unwrap().clone();
+    let titles: Vec<&str> = goods.iter().filter_map(|g| g["title"].as_str()).collect();
+    assert_eq!(titles, ["Rope", "Third", "Key"]);
+}
+#[test]
 fn every_kind_can_be_added_and_is_read_again() {
     let (_place, mut p) = open("screens_kinds");
     for kind in skald_screen::Kind::ALL {

@@ -7,7 +7,7 @@ use crate::{
     },
 };
 use anyhow::{Result, anyhow, bail};
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use skald_screen::{Change, Screen};
 
 pub(super) fn toml(v: &Value) -> Result<Option<toml::Value>> {
@@ -34,6 +34,13 @@ fn label(verb: &str, s: &Screen, all: &[usize]) -> String {
     }
 }
 
+fn samples(s: &Screen) -> impl Iterator<Item = Change> {
+    s.samples(true).into_iter().map(|(key, value)| Change::Preview { key, value: Some(value) })
+}
+fn is_in(pairs: &Map<String, Value>, key: &str) -> bool {
+    pairs.contains_key(&format!("preview.{key}"))
+}
+
 pub(super) fn set(p: &mut Project, s: &Screen, args: &Args) -> Result<Answer> {
     let mut pairs = pairs(args);
     match (args.text("key"), args.get("value")) {
@@ -47,8 +54,7 @@ pub(super) fn set(p: &mut Project, s: &Screen, args: &Args) -> Result<Answer> {
     let mut changes = vec![];
     if what(args) == HEAD {
         if s.preview.is_none() && pairs.keys().any(|k| k.starts_with("preview.")) {
-            let all = s.samples(true).into_iter().filter(|(k, _)| !pairs.contains_key(&format!("preview.{k}")));
-            changes.extend(all.map(|(key, value)| Change::Preview { key, value: Some(value) }));
+            changes.extend(samples(s).filter(|c| !matches!(c, Change::Preview { key, .. } if is_in(&pairs, key))));
         }
         for (key, value) in &pairs {
             changes.push(match key.strip_prefix("preview.") {
@@ -71,11 +77,13 @@ pub(super) fn set(p: &mut Project, s: &Screen, args: &Args) -> Result<Answer> {
 pub(super) fn unset(p: &mut Project, s: &Screen, args: &Args) -> Result<Answer> {
     let key = args.text("key").unwrap_or_default().to_string();
     if what(args) == HEAD {
-        let change = match key.strip_prefix("preview.") {
+        let inner = key.strip_prefix("preview.").filter(|k| k.contains('.'));
+        let mut changes: Vec<Change> = samples(s).filter(|_| s.preview.is_none() && inner.is_some()).collect();
+        changes.push(match key.strip_prefix("preview.") {
             Some(key) => Change::Preview { key: key.into(), value: None },
             None => Change::Screen { key: key.clone(), value: None },
-        };
-        p.change_screen(&s.file, &format!("Reset {key} of the screen"), &[change])?;
+        });
+        p.change_screen(&s.file, &format!("Reset {key} of the screen"), &changes)?;
         return Ok(Answer::default());
     }
     let all = some(s, &what(args))?;

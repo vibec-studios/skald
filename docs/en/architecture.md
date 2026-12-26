@@ -532,7 +532,7 @@ A shadow is as fine as the picture: 80 texels for a whole tree, about 12 cm for 
 
 ### Lamps without rays
 
-Both ways share the grid of the lamps and its format, not how it is filled. With rays a full cell draws lots, and the denoiser removes the noise. Without rays there is no denoiser: `raster_lamp_grid.slang` keeps the strongest lamps of a full cell, 32 in the finest level. The grid is filled again only when a lamp has changed or the camera has gone two metres further (`Store::moved`).
+Both ways share the grid of the lamps and its format, not how it is filled. With rays a full cell draws lots, and the denoiser removes the noise. A lamp that would win more than one lot is in for certain and counts exactly, and only the others draw for the places left: otherwise one strong projector would win nearly every lot, and a hundred candles beside it would share the few left over. Without rays there is no denoiser: `raster_lamp_grid.slang` keeps the strongest lamps of a full cell, 32 in the finest level. The grid is filled again only when a lamp has changed or the camera has gone two metres further (`Store::moved`).
 
 `raster_lamps.slang` adds up all lamps of a cell for each pixel. A point or a spot is one direction. A surface, a tube or a glowing model close by is four points of it for the light, further away one. Its highlight comes from the point next to the mirrored view. Skin and hair have formulas of their own, which ask `s.spec` how much of the light arrives. The faces of visible lamps are looked up for each pixel, at most twelve of them, the largest first.
 
