@@ -7,11 +7,20 @@ pub struct Target {
     pub server: &'static str,
     pub about: &'static str,
 }
-pub static TARGETS: [Target; 4] = [
+pub const GAME: usize = 0;
+pub const WEB: usize = 1;
+pub const SERVERS: usize = 2;
+pub static TARGETS: [Target; 5] = [
     Target {
         title: "The game",
         server: "",
         about: "Runs on computers with the same system as this one. Players need nothing else",
+    },
+    Target {
+        title: "A web page",
+        server: "",
+        about: "Whoever opens its address plays, without a download. Only for 2D games so far, and players need a \
+                browser with WebGPU, such as a current Chrome or Edge",
     },
     Target {
         title: "A server for Linux",
@@ -33,11 +42,13 @@ const STAGES: [(&str, usize, &str); 4] = [
 ];
 pub const PARTS: usize = 3;
 const FINE: &str = "Everything is fine";
+const INSIDE: [&str; 2] = ["Inside: ", "Up to the first picture "];
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Work {
     Check,
     Build(usize),
+    Browser,
 }
 pub struct Running {
     pub job: Job,
@@ -66,6 +77,7 @@ pub struct Built {
     pub about: String,
     pub inside: String,
     pub program: Option<PathBuf>,
+    pub zip: Option<PathBuf>,
 }
 pub enum Ended {
     Built(Built),
@@ -79,6 +91,7 @@ pub struct Builds {
     pub now: Option<Running>,
     pub last: Option<Ended>,
     pub pressed: bool,
+    pub served: Option<Job>,
     asked: Option<Work>,
     want: Option<Work>,
 }
@@ -92,6 +105,7 @@ pub fn begin(cx: &mut Cx, work: Work) {
     let (title, reads) = match work {
         Work::Check => ("Save before checking?", "The check reads the files."),
         Work::Build(_) => ("Save before building?", "The build reads the files."),
+        Work::Browser => ("Save before trying it?", "The page is made of the files."),
     };
     cx.ed.question = Some(Question {
         title: title.into(),
@@ -120,6 +134,9 @@ fn start(ctx: &Context, cx: &mut Cx, work: Work) {
         Work::Check => args.extend(["check", "--all"]),
         Work::Build(target) => {
             args.push("build");
+            if target == WEB {
+                args.push("--web");
+            }
             let server = TARGETS[target].server;
             if !server.is_empty() {
                 args.extend(["--server", server]);
@@ -128,10 +145,12 @@ fn start(ctx: &Context, cx: &mut Cx, work: Work) {
                 args.extend(["--program", own.as_str()]);
             }
         }
+        Work::Browser => args.extend(["play", "--web"]),
     }
     let job = Job::start(&cx.ed.root, &cx.ed.game, &args, ctx);
     let builds = &mut cx.ed.projects.build;
     match job {
+        Ok(job) if work == Work::Browser => (builds.served, builds.last) = (Some(job), None),
         Ok(job) => (builds.now, builds.last) = (Some(Running { job, work, stage: 0 }), None),
         Err(e) => builds.last = Some(Ended::Wrong(format!("It could not start: {e:#}"), vec![])),
     }
@@ -145,6 +164,13 @@ pub fn step(ctx: &Context, cx: &mut Cx) {
     if let Some(work) = take(&mut builds.want).filter(|_| builds.now.is_none()) {
         start(ctx, cx, work);
     }
+    let builds = &mut cx.ed.projects.build;
+    if let Some((_, out)) = builds.served.as_mut().and_then(Job::done) {
+        let err = builds.served.take().map(|mut job| take(&mut job.err)).unwrap_or_default();
+        let ended = wrong(&err, &out, "");
+        tell(cx, &ended);
+        cx.ed.projects.build.last = Some(ended);
+    }
     let Some(run) = &mut cx.ed.projects.build.now else { return };
     run.stage = reached(&run.job.line(), run.stage);
     let Some((good, out)) = run.job.done() else { return };
@@ -152,8 +178,9 @@ pub fn step(ctx: &Context, cx: &mut Cx) {
     let ended = match work {
         Work::Check => checked(good, &out, &run.job.err),
         Work::Build(target) => built(target, good, &out, &run.job.err),
+        Work::Browser => return,
     };
-    if let (Work::Build(0), Ended::Built(_)) = (work, &ended) {
+    if let (Work::Build(GAME), Ended::Built(_)) = (work, &ended) {
         cx.ed.prefs.build_secs.insert(cx.ed.game.clone(), secs);
     }
     tell(cx, &ended);
@@ -191,11 +218,13 @@ fn built(target: usize, good: bool, out: &str, err: &str) -> Ended {
     let Some((dir, took)) = finished(out).filter(|_| good) else { return wrong(err, out, "") };
     let files = skald_files::walk(&dir);
     let size = files.iter().filter_map(|f| f.metadata().ok()).map(|m| m.len()).sum();
+    let zip = dir.with_file_name(format!("{}.zip", dir.file_name().unwrap_or_default().to_string_lossy()));
     let program = dir.file_name().map(|n| dir.join(format!("{}{EXE_SUFFIX}", n.to_string_lossy())));
     Ended::Built(Built {
         about: format!("{} files, {}, made in {took}", files.len(), size_text(size)),
-        inside: out.lines().rfind(|l| l.starts_with("Inside: ")).unwrap_or_default().into(),
-        program: program.filter(|p| TARGETS[target].server.is_empty() && p.is_file()),
+        inside: out.lines().rfind(|l| INSIDE.iter().any(|i| l.starts_with(i))).unwrap_or_default().into(),
+        program: program.filter(|p| target == GAME && p.is_file()),
+        zip: Some(zip).filter(|p| target == WEB && p.is_file()),
         dir,
     })
 }

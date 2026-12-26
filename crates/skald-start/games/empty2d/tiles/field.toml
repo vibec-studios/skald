@@ -1,0 +1,27 @@
+# Grass, earth and planks. The picture was made with code, see scripts/flat_art in the repository of Skald
+size = 16                  # edge of a tile in points of the picture
+
+[tile.earth]
+key = "#"                  # its sign in the rows of a map
+at = [0, 0]
+auto = "blob"              # edges and corners come by themselves
+fill = { at = [2, 0], size = [4, 4] }
+solid = true
+[[tile.earth.deco]]        # blades of grass where nothing stands on it
+near = "?.?/###/???"
+at = [[3, 4], [4, 4], [5, 4]]
+offset = [0, 1]
+chance = 0.5
+sway = 0.05
+
+[tile.plank]
+key = "="
+at = [1, 4]
+solid = true
+one_way = true             # one jumps through it from below, and falls through with the key for down
+[[tile.plank.rule]]
+near = "???/.##/???"
+at = [[0, 4]]
+[[tile.plank.rule]]
+near = "???/##./???"
+at = [[2, 4]]

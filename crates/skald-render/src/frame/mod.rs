@@ -97,7 +97,7 @@ impl Renderer {
         Ok(())
     }
     pub fn shadow_loads(&self) -> Vec<(String, f32)> {
-        self.passes.shadow_loads()
+        if self.passes.is_there() { self.passes.shadow_loads() } else { vec![] }
     }
 }
 fn things(v: &View) -> &[Instance] {

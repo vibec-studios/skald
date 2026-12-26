@@ -1,0 +1,5 @@
+# Runs and jumps, see scripts/components/hero.luau. It stands on its place, so pos is where its feet are
+[root]
+sprite = { image = "hero", order = 2 }
+body2d = { kind = "mover", size = [0.7, 1.4], corner = 0.25 }
+hero = { speed = 6.5, jump = 3.2 }

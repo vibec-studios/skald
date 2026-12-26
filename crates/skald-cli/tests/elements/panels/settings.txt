@@ -543,6 +543,10 @@ panel "Settings"
   button "Usual keys of Rename block …" hidden
   row "Build the server" hidden
   button "Usual keys of Build the server" hidden
+  row "Build the web page" hidden
+  button "Usual keys of Build the web page" hidden
+  row "Try it in the browser" hidden
+  button "Usual keys of Try it in the browser" hidden
   row "Explain the selection" = "F1" hidden
   button "Usual keys of Explain the selection" hidden
   row "Delete block" = "Menus: Delete" hidden

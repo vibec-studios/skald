@@ -30,7 +30,8 @@ skald play
 | `football` | Three against three and two keepers in a cage under floodlights, a match of three minutes: alone, up to four people at one screen in one picture, or six over the network, together or against each other | [`net.toml`](networking.md) and [`net.person`](networking.md#two-people-at-one-computer), a ball in plain numbers |
 | `cards` | A deck of cards against four foes, one after the other: energy, guard, poison, a new card after every fight | `skald/deck`, `skald/hand`, `skald/phase` |
 | `rhythm` | Four keys, four lanes, two songs written in a text file: every key hit in time is a note of the melody | `skald/beat`, `skald/phase` |
-| `empty` | Ground, sky, one cube. The beginning of [a 2D game of your own](2d.md#your-first-2d-game) too | |
+| `empty` | Ground, sky, one cube | |
+| `empty2d` | Sky and grass in pixels, seen from the side, and a runner, coins and a flag ready to be put in: the beginning of a 2D game of your own | [`canvas`](2d.md), three short [components](objects.md#your-own-components) |
 
 More whole games to look at and to change are [examples](examples.md#what-there-is), loaded from the internet: `skald new mygame --example puzzle`.
 
@@ -151,7 +152,7 @@ Something that no card can do yet is one more `if` in `effects` in `scripts/figh
 
 ### empty
 
-Ground, sky and one cube that turns. There is nothing to win. Take it when no other camera and control fits, or for a [2D game of your own](2d.md#your-first-2d-game).
+Ground, sky and one cube that turns. There is nothing to win. Take it when no other camera and control fits. For a 2D game there is [`empty2d`](#empty2d).
 
 | | Keyboard and mouse | Gamepad |
 |---|---|---|
@@ -214,6 +215,44 @@ end
 ```
 
 `skald test` lets it play. [Your first character](first-character.md) goes on from here: colours, weight, a blow and an opponent.
+
+### empty2d
+
+Sky, hills and grass in pixels, seen from the side. Nobody is there yet and there is nothing to win: put the hero in, paint platforms and coins, set the flag at the end. Everything for that is in the game itself, without a [package](packages.md).
+
+| | Keyboard | Gamepad |
+|---|---|---|
+| Run | A D or arrows | Left stick or D-pad |
+| Jump, hold for a higher one | Space, W or arrow up | A |
+| Down through planks | S or arrow down | Stick or D-pad down |
+
+| File | What is in it |
+|---|---|
+| `scenes/start.toml` | The sky, the hills and the map: one sign is one metre |
+| `prefabs/hero.toml`, `coin.toml`, `goal.toml` | Hero, coin and flag to put into the scene |
+| `scripts/components/` | What the three do, about 50, 20 and 40 lines |
+| `scripts/start.luau` | The pause menu, the hint with the keys, no coins at the beginning |
+
+**Change first.** `speed` in metres per second and `jump` in metres of `hero` in `prefabs/hero.toml`. A level is painted with signs, `#` is earth, `=` a plank, `o` a coin:
+
+```toml
+# scenes/start.toml, the hero stands at the left, the flag at the right
+[[object]]
+name = "hero"
+prefab = "hero"
+pos = [3, 2]
+
+[[object]]
+name = "goal"
+prefab = "goal"
+pos = [30, 2]
+```
+
+`coins = 5` for the component `goal` lets the flag count only once five coins are collected. `next = "cave"` leads to the scene `cave` afterwards.
+
+**Test.** The bot runs to the right and jumps over gaps, up steps and onto planks until it stands at the flag. Without a hero or a flag it only looks whether the scene runs.
+
+**Read on.** [2D games](2d.md), [2D scenes in the editor](editor.md#2d-scenes), [a page to play it](browser.md). Dashes, wall jumps and swimming are in the package [`platformer`](2d.md#the-package-platformer).
 
 ### factory
 
