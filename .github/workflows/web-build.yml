@@ -2,7 +2,8 @@ name: Web page
 on:
   workflow_dispatch:
   push:
-    branches: ["ci-web-build*", "ci-web-saves*", "ci-web-meadow*", "ci-web-licences*", "ci-web-more*"]
+    branches: ["ci-web-build*", "ci-web-saves*", "ci-web-meadow*", "ci-web-licences*", "ci-web-more*",
+               "ci-web-next*"]
 permissions:
   contents: read
 concurrency:
@@ -35,6 +36,12 @@ jobs:
           key: web-page-${{ hashFiles('crates/**', 'Cargo.*', 'tests/web/draw/src/**', 'tests/web/draw/Cargo.*', 'tests/web/*.sh') }}
       - if: steps.made.outputs.cache-hit != 'true'
         run: bash tests/web/draw.sh
+      - if: steps.made.outputs.cache-hit != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: weight
+          path: cache/web/weight.*
+          retention-days: 7
       - run: cp tests/web/draw/page/* cache/web/wgsl/shaders.json cache/web/page
       - run: python3 scripts/web/player.py | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
@@ -134,7 +141,8 @@ jobs:
     needs: [player, skald]
     if: >-
       github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'ci-web-meadow') ||
-      startsWith(github.ref_name, 'ci-web-licences') || startsWith(github.ref_name, 'ci-web-more')
+      startsWith(github.ref_name, 'ci-web-licences') || startsWith(github.ref_name, 'ci-web-more') ||
+      startsWith(github.ref_name, 'ci-web-next')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -193,6 +201,8 @@ jobs:
           - { name: The overview and Jumper on a computer, run: games.py cache/web/play, as: computer }
           - { name: Meadow on a phone, run: phone.py cache/web/play meadow, as: phone-meadow }
           - { name: Jumper on a phone, run: phone.py cache/web/play jumper, as: phone-jumper }
+          - { name: Jumper on slow phones, run: speed.py cache/play cache/web/play jumper, as: speed-jumper }
+          - { name: Meadow on slow phones, run: speed.py cache/play cache/web/play meadow, as: speed-meadow }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7

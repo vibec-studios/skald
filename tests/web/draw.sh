@@ -9,6 +9,7 @@ wasm-bindgen --target web --no-typescript --remove-name-section --remove-produce
     target/wasm32-unknown-unknown/release/web_draw.wasm
 cp page/* "$out"
 cp ../../../crates/skald-start/games/topdown2d/kind.jpg "$out/title.jpg"
+python3 ../weigh.py target/wasm32-unknown-unknown/release/web_draw.wasm "$out/../weight.txt" > "$out/../weight.md"
 wasm=$out/web_draw_bg.wasm
 echo "- Program: $(stat -c %s "$wasm") bytes, gzip -9 $(gzip -9c "$wasm" | wc -c)" |
     tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
