@@ -15,7 +15,7 @@ has = "OLD: v0.2.2"
 
 [[stays]]
 file = "scripts/ci/nightly.md"
-has = "0.2.1 or 0.2.2"
+has = "Skald 0.2.2 and older cannot join"
 
 [[stays]]
 file = "CONTRIBUTING.md"
@@ -67,6 +67,11 @@ now = "v0.2.2/skald-0.2.2-windows"
 then = "vVERSION/skald-VERSION-windows"
 
 [[text]]
+file = "docs/en/first-game-editor.md"
+now = "> The source of the engine and its nightly builds can do this. In version 0.2.2 some of the menus are missing.\n\n"
+then = ""
+
+[[text]]
 file = "site/index.html"
 now = "Version 0.2.2, an early alpha."
 then = "Version VERSION, an early alpha."
@@ -108,8 +113,8 @@ then = ""
 
 [[text]]
 file = "site/index.html"
-now = "A trial, for 2D games only. The nightly build makes such pages, version 0.2.2 does not."
-then = "A trial, for 2D games only."
+now = " The nightly build makes such pages, version 0.2.2 does not."
+then = ""
 
 [[text]]
 file = "site/index.html"
