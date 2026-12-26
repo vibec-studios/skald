@@ -146,7 +146,7 @@ These are the names for `settings:get`, `[defaults]`, `use`, `hide`, `skald sett
 | `display.beside` | true, false | true | Prepares a picture while the game computes the next step |
 | `display.fps_limit` | 0 to 360 fps | 0 | 0 = no limit |
 | `display.background_fps` | 5 to 60 fps | 30 | While another window is active |
-| `display.pause_in_background` | true, false | true | |
+| `display.pause_in_background` | true, false | true | While another window is active. The first second of a scene still runs, so that there is something to see |
 | `display.death_cam` | `eyes`, `shoulder`, `off` | `eyes` | Asked |
 | `controls.mouse_speed` | 10 to 400 % | 100 | |
 | `controls.pad_speed_x`, `controls.pad_speed_y` | 20 to 300 % | 100 | |
