@@ -6,7 +6,7 @@ A 2D game can also be played on a web page: whoever opens the address plays, wit
 
 ![The web page of Meadow: a pixel forest, in front of it a card with the button Play and the keys to walk, strike, roll and pause](../media/site/meadow.webp)
 
-This is [Meadow](https://skaldengine.github.io/play/meadow/), a new game of the kind `topdown2d`. Open it to see what your players would get.
+This is [Meadow](https://skaldengine.github.io/play/meadow/), a new game of the kind `topdown2d`. Open it to see what your players would get, or [Jumper](https://skaldengine.github.io/play/jumper/), one of the kind `platformer2d`. Both stand on the page with [all browser games](https://skaldengine.github.io/play/).
 
 ```sh
 skald play --web      # try it on this computer

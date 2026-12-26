@@ -114,7 +114,7 @@ A key can name another object: `needs = "lever"`. It is looked up from the neare
 | Take away a component of a child | `set."lamp_l".light = false` |
 | Leave out a child and what is below it | `without = ["driver_cam"]` |
 | An additional child | an ordinary object: `name = "taxi/flag"` |
-| A variant | a prefab whose `[root]` has a `prefab` |
+| A variant | a prefab whose `[root]` has a `prefab`. *Make a variant …* in the editor or `skald prefab variant` writes it |
 
 A `[[place]]` with `prefab` takes the same keys.
 
@@ -309,7 +309,7 @@ An address says which objects are meant:
 
 | Command | What it does |
 |---|---|
-| `object list [WHAT]` | Path, prefab, components, file and line. Parts of prefabs are only counted, `--full` lists them |
+| `object list [WHAT]` | Path, prefab, components, file and line. Parts of prefabs are only counted, `--full` lists them. Without `WHAT` also a line for every `[[place]]` and the total of the scene |
 | `object get WHAT [KEY]` | What is written, all values with the line they come from, the place below the parent and in the world |
 | `object add` | `--parent`, `--name`, `--prefab`, `KEY=VALUE …`. It stands behind the last child of the same parent |
 | `object shape KIND` | A visible `cube`, `sphere`, `cylinder`, `capsule`, `plane` or `ramp` with a collider: `object shape cube pos=0;0;4 scale=2;1;3`. `--parent`, `--name`. See [Simple shapes](editor.md#simple-shapes) |

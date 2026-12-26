@@ -6,7 +6,7 @@ use crate::{
     theme::{self, icons, widgets},
 };
 use egui::{CursorIcon, Key, Modifiers, Rect, Response, Sense, Ui, UiBuilder, vec2};
-use skald_screen::Call;
+use skald_screen::{Block, Call, Screen, key};
 
 const KEYS: &[(Key, &str)] = &[
     (Key::ArrowUp, "menu_up"),
@@ -17,10 +17,16 @@ const KEYS: &[(Key, &str)] = &[
     (Key::Escape, "menu_back"),
 ];
 const MOST: usize = 4;
+const DEAF: &str = "In the game this needs modal = true";
 
 pub enum Deed {
     Choose(String),
     Press(&'static str),
+}
+pub fn is_deaf(s: &Screen) -> bool {
+    let modal = s.get("modal").and_then(|v| v.as_bool()).unwrap_or(false);
+    let runs = |b: &Block, k: &str| !matches!(k, "draw" | "make") && key(b.kind, k).is_some_and(|k| k.is_call());
+    !modal && s.blocks.iter().any(|b| b.values.keys().any(|k| runs(b, k)))
 }
 pub fn told(c: &Call) -> String {
     let args: Vec<String> = c.args.iter().map(ToString::to_string).collect();
@@ -59,6 +65,14 @@ pub fn ui(ui: &mut Ui, cx: &mut Cx, s: &Shown, r: &Response, v: &Glass) {
         ui.interact(row, ui.scope_id().with(("said", i)), Sense::hover()).named(egui::Role::Row, line);
         at.y = row.bottom() + 3.0;
     }
+    if is_deaf(&s.screen) {
+        let text = widgets::cut(ui, &format!("{}  {DEAF}", icons::INFO), 12.0, theme::WEAK, r.rect.width() - 30.0);
+        let size = text.size() + vec2(12.0, 6.0);
+        let row = Rect::from_min_size(r.rect.left_bottom() + vec2(8.0, -8.0 - size.y), size);
+        ui.painter().rect_filled(row, 4.0, theme::PANEL);
+        ui.painter().galley(row.min + vec2(6.0, 3.0), text, theme::WEAK);
+        ui.interact(row, ui.scope_id().with("deaf"), Sense::hover()).named(egui::Role::Row, DEAF);
+    }
     if s.frame.blocks.is_empty() {
         let place = Rect::from_center_size(r.rect.center(), vec2(200.0, 70.0));
         ui.scope_builder(UiBuilder::new().max_rect(place), |ui| {
@@ -76,4 +90,11 @@ pub fn ui(ui: &mut Ui, cx: &mut Cx, s: &Shown, r: &Response, v: &Glass) {
 fn a_function_is_told_with_what_it_gets() {
     let call = Call { name: "take".into(), args: vec![serde_json::json!({ "id": "rope" }), 2.into()] };
     assert_eq!(told(&call), "take({\"id\":\"rope\"}, 2)");
+}
+#[test]
+fn a_display_with_a_button_is_deaf_in_the_game() {
+    let text = "[screen]\nmodal = false\n\n[[block]]\nname = \"a\"\nkind = \"button\"\non = \"close\"\n";
+    let deaf = |text: &str| is_deaf(&skald_screen::read("screens/a.toml", text).unwrap());
+    assert!(deaf(text));
+    assert!(!deaf(&text.replace("false", "true")) && !deaf(&text.replace("on = \"close\"\n", "")));
 }

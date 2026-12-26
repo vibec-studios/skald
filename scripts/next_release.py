@@ -3,6 +3,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LIST = next((Path(a).resolve() for a in sys.argv[1:] if a.endswith(".toml")), ROOT / "scripts/next_release.toml")
+WHERE = ["*.md", "*.py", "*.yml", "site", "examples.toml", "Cargo.toml"]
 
 
 def read(p):
@@ -16,6 +17,26 @@ def write(p, t, end):
         f.write(t.replace("\n", end))
 
 
+def around(old, line):
+    m = old.search(line)
+    return line[max(m.start() - 50, 0) : m.end() + 50].strip()
+
+
+def speaks_old(old, new):
+    known = subprocess.run(["git", "ls-files", *WHERE], cwd=ROOT, check=True, capture_output=True, encoding="utf8")
+    for f in known.stdout.splitlines():
+        p = ROOT / f
+        if f.startswith(("games/", "examples/", "tests/", "art/")) or p == LIST or not p.is_file():
+            continue
+        try:
+            text = new[p][0] if p in new else read(p)[0]
+        except UnicodeDecodeError:
+            continue
+        for n, line in enumerate(text.splitlines(), 1):
+            if old.search(line):
+                yield f, n, line
+
+
 def main():
     raw, end = read(LIST)
     o = tomllib.loads(raw)
@@ -23,7 +44,7 @@ def main():
     if unknown := given.keys() - o.get("words", {}).keys():
         sys.exit(f"{LIST.name} has no such word under [words]: {', '.join(sorted(unknown))}")
     words = {"VERSION": o.get("version", ""), **o.get("words", {}), **given}
-    files, wrong = {}, []
+    files, wrong, old = {}, [], re.compile(o["old"], re.I)
     check = "--check" in sys.argv
     if not check and (empty := [w for w in o.get("words", {}) if not words[w]]):
         sys.exit(f"Fill in first, under [words] in {LIST.name}: {', '.join(empty)}")
@@ -48,26 +69,21 @@ def main():
     if wrong:
         sys.exit(f"Change {LIST.name} together with these texts:\n  " + "\n  ".join(wrong))
     if check:
+        stays = [(s["file"], s["has"]) for s in o.get("stays", [])]
+        left = [(f, n, t) for f, n, t in speaks_old(old, files) if not any(f == a and b in t for a, b in stays)]
+        if left:
+            lines = "\n  ".join(f"{f}:{n}: {around(old, t)}" for f, n, t in left)
+            sys.exit(f"These lines are wrong after {o['what']} and nothing in {LIST.name} changes them. Give each a "
+                     f"[[text]] there, or a [[stays]] if it stays true:\n  {lines}")
         print(f"{len(o.get('text', []) + o.get('page', []))} texts are ready for {o['what']}")
         return
     for p, (text, ending) in files.items():
         write(p, text, ending)
         print("changed", p.relative_to(ROOT).as_posix())
     write(LIST, re.split(r"\[\[(?:text|page)\]\]", raw)[0].rstrip() + "\n", end)
-    old = re.compile(o["old"], re.I)
     print("\nThese lines may still speak of what was before. Look at each of them:")
-    known = subprocess.run(["git", "ls-files", "*.md", "site", "examples.toml", "Cargo.toml"], cwd=ROOT, check=True,
-                           capture_output=True, encoding="utf8").stdout.splitlines()
-    for f in known:
-        if f.startswith(("games/", "examples/", "tests/", "art/")) or not (ROOT / f).is_file():
-            continue
-        try:
-            lines = read(ROOT / f)[0].splitlines()
-        except UnicodeDecodeError:
-            continue
-        for n, line in enumerate(lines, 1):
-            if m := old.search(line):
-                print(f"  {f}:{n}: {line[max(m.start() - 50, 0):m.end() + 50].strip()}")
+    for f, n, line in speaks_old(old, {}):
+        print(f"  {f}:{n}: {around(old, line)}")
 
 
 main()

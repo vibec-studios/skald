@@ -77,7 +77,7 @@ function Move:go(way, dt, c)
         dash = c.dash,
         look = c.look,
     }, w, dt)
-    self.crouched = crouch
+    self.crouched, self.did = crouch, list
     e.vel = v3(s.vx, 0, s.vz)
     if s.up then e.jump = s.up end
     e.gravity, e.low, e.heading, e.yaw = s.g, s.low, s.yaw, s.yaw
@@ -100,6 +100,16 @@ function Move:pose()
     self.once = nil
     if n then self.e:play(n, { fade = 0.14, hold = true }) else self.e:stop(0.18) end
     self.posed = n
+end
+function Move:why(what)
+    local s = self.s
+    if what == "dash" then
+        if s.name == "dash" or s.rest > 0 then return `dashing rests for {math.ceil(s.rest * 10) / 10} s more` end
+        return "there is no dash left before the ground"
+    end
+    if s.name == "dash" then return "nobody jumps in the middle of a dash" end
+    if s.low < 1 then return "there is no room above to stand up" end
+    return "the figure is in the air and has no jump left"
 end
 function Move:push(v, up)
     local s = self.s

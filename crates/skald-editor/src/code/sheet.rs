@@ -6,8 +6,8 @@ use crate::{
     theme::{self, icons, widgets},
 };
 use egui::{
-    Align, Align2, FontId, Frame, Key, Label, Layout, Margin, Rect, RichText, ScrollArea, Sense, TextBuffer, TextEdit,
-    Ui, pos2,
+    Align, Align2, FontId, Frame, Key, Label, Layout, Margin, Rect, RichText, Role, ScrollArea, Sense, TextBuffer,
+    TextEdit, Ui, pos2,
     text::{CCursor, CCursorRange},
     vec2,
 };
@@ -151,6 +151,7 @@ impl Sheet {
             let edit = edit.desired_rows((high / 18.0) as usize).layouter(&mut paint);
             let frame = Frame::NONE.inner_margin(Margin { left: GUTTER, right: 6, top: 4, bottom: 4 });
             let out = edit.frame(frame).show(ui);
+            out.response.named(Role::MultilineTextInput, file);
             let at = |c: usize| out.galley.pos_from_cursor(CCursor::new(c)).translate(out.galley_pos.to_vec2());
             if let Some((a, b)) = self.mark.filter(|_| !out.response.changed()) {
                 let (a, b) = (at(a), at(b));

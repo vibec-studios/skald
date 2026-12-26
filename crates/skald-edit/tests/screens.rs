@@ -134,6 +134,40 @@ fn blocks_come_move_double_and_go() {
     assert_eq!(text(&p), STALL);
 }
 #[test]
+fn a_copied_block_goes_into_another_screen_with_its_samples() {
+    let (_place, mut p) = open("screens_paste");
+    let (stall, bar) = ("screens/stall.toml", "screens/bar.toml");
+    p.act("screen.new", &json!({ "name": "bar" }).into()).unwrap();
+    p.act("object.set", &json!({ "what": "/", "with": { "preview.coins": 1 }, "in": "bar" }).into()).unwrap();
+    let clip = p.copy_block(stall, "stall/buy").unwrap();
+    assert!(clip.starts_with("# What it sells\n[[block]]\n") && clip.ends_with("first = true\n"), "{clip}");
+    assert_eq!(p.paste_blocks(stall, Some("stall/title"), &clip).unwrap(), ["stall/buy_2"]);
+    assert_eq!(names(&mut p), ["stall", "stall/title", "stall/buy_2", "stall/buy"]);
+    assert_eq!(text(&p).matches("first = true").count(), 1);
+    let clip = clip.replace("\"Buy\"", "\"Buy for {price}\"");
+    assert_eq!(p.paste_blocks(bar, Some("bar"), &clip).unwrap(), ["bar/buy"]);
+    let two = format!("{clip}\n[[block]]\nname = \"line\"\nkind = \"rule\"\n");
+    assert_eq!(p.paste_blocks(bar, Some("bar/title"), &two).unwrap(), ["bar/buy_2", "bar/line"]);
+    let s = p.screen(bar).unwrap();
+    let all: Vec<&str> = s.blocks.iter().map(|b| b.name.as_str()).collect();
+    assert_eq!(all, ["bar", "bar/title", "bar/buy_2", "bar/line", "bar/buy"]);
+    assert!(s.blocks[4].values.contains_key("first") && !s.blocks[2].values.contains_key("first"));
+    let preview = s.preview.unwrap();
+    assert_eq!((preview["coins"].as_integer(), preview["price"].as_str()), (Some(1), Some("price")));
+    let error = p.paste_blocks(bar, None, "[[object]]\nname = \"lamp\"\n").unwrap_err().to_string();
+    assert!(error.contains("nothing is copied that belongs into a screen"), "{error}");
+    assert!(p.copy_block(stall, "stall/bye").is_err());
+}
+#[test]
+fn a_block_goes_with_everything_in_it_and_all_of_that_counts() {
+    let (_place, mut p) = open("screens_count");
+    act(&mut p, "object.add", json!({ "with": { "kind": "row" }, "name": "foot" }));
+    act(&mut p, "object.move", json!({ "what": ["stall/title", "stall/buy"], "to": "stall/foot" }));
+    let gone = json!({ "what": "stall/foot", "in": "stall" }).into();
+    assert_eq!(p.rehearse(&[], "object.delete", &gone).unwrap().deleted(), 3);
+    assert_eq!(act(&mut p, "object.delete", json!({ "what": "stall/foot" })).deleted(), 3);
+}
+#[test]
 fn every_kind_can_be_added_and_is_read_again() {
     let (_place, mut p) = open("screens_kinds");
     for kind in skald_screen::Kind::ALL {
@@ -159,7 +193,11 @@ fn a_new_screen_begins_with_something_to_look_at() {
         let script = p.act("screen.script", &json!({ "name": format!("own_{like}") }).into()).unwrap();
         assert!(script.more["script"].as_str().unwrap().contains(&format!("U.screen(\"own_{like}\"")), "{like}");
     }
-    assert!(new(&mut p, json!({ "name": "x", "like": "men" })).unwrap_err().contains("--like takes empty, menu"));
+    assert!(
+        new(&mut p, json!({ "name": "x", "like": "men" }))
+            .unwrap_err()
+            .contains("--like takes empty, menu, pause, counter")
+    );
     assert!(new(&mut p, json!({ "name": "stall" })).unwrap_err().contains("already exists"));
     assert!(new(&mut p, json!({ "name": "../out" })).unwrap_err().contains("is no name"));
 }

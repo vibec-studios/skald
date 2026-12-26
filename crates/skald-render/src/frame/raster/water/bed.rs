@@ -1,7 +1,7 @@
 use super::pieces::{Piece, Reach, SIDE};
 use crate::{
     WaterDesc, WaterSet,
-    water::{COLS, DRY},
+    water::{COLS, DRY, Fall},
 };
 use anyhow::Result;
 use bytemuck::{Pod, Zeroable, cast_slice};
@@ -55,6 +55,7 @@ pub struct Bed {
     pub set: Arc<WaterSet>,
     pub banks: Buffer,
     pub reaches: Vec<Reach>,
+    pub falls: Vec<Fall>,
     pub map: Image,
 }
 impl Bed {
@@ -76,6 +77,7 @@ impl Bed {
             set: set.clone(),
             banks: l.buffer("river banks", cast_slice(&banks))?,
             reaches,
+            falls: set.list.iter().flat_map(|w| w.falls()).collect(),
             map: l.image(&ImageDesc::d2("water level", vk::Format::R32_SFLOAT, n, n), cast_slice(&level), &[0])?,
         })
     }

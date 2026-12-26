@@ -35,6 +35,7 @@ impl Job {
 pub enum Piece {
     Set(String, SetImages),
     Mesh(String, Box<GpuMesh>),
+    Lacks(String, u32, String),
 }
 #[derive(Default)]
 struct Desk {
@@ -177,7 +178,11 @@ impl Hand {
                 }
             }
             Job::Mesh(n) => {
-                Piece::Mesh(n.clone(), Box::new(GpuMesh::ready(&mut self.l, n, self.cook.mesh(n)?, names)?))
+                let m = self.cook.mesh(n)?;
+                match names.lacks(n, &m.info.materials) {
+                    Some(why) => Piece::Lacks(n.clone(), names.edition(), why),
+                    None => Piece::Mesh(n.clone(), Box::new(GpuMesh::ready(&mut self.l, n, m, names)?)),
+                }
             }
         })
     }

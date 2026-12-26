@@ -4,7 +4,7 @@ use crate::{
     gpu_types::InstanceGpu,
     lamps::LightGpu,
     res::GpuMesh,
-    view::{I_CLEAR, I_UNSEEN},
+    view::{I_CLEAR, I_LAND, I_UNSEEN},
 };
 use glam::Vec3;
 use skald_work::gather;
@@ -23,6 +23,7 @@ pub struct Caster {
     pub lamps: u32,
     pub mid: Vec3,
     pub r: f32,
+    pub land: bool,
 }
 
 pub struct Stage<'a> {
@@ -59,7 +60,8 @@ fn caster(s: &Stage, all: &[Option<Cascade>], lamps: &LampShadows, k: usize) -> 
         near if near != 0 && i.skinned.is_none() => lamps.darkened_by(near, &i.xform, [m.min, m.max]),
         near => near,
     };
-    (near != 0 || lamps != 0).then(|| Caster { thing: k as u32, stamp: stamp(i), near, lamps, mid, r })
+    let land = i.flags & I_LAND != 0;
+    (near != 0 || lamps != 0).then(|| Caster { thing: k as u32, stamp: stamp(i), near, lamps, mid, r, land })
 }
 
 pub fn stamp(i: &Instance) -> u64 {

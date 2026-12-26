@@ -7,6 +7,7 @@ mod near;
 mod plan;
 mod rain;
 mod shade;
+mod shine;
 mod sky;
 mod smooth;
 mod stars;
@@ -27,7 +28,7 @@ use super::{
     shade::{self as shadow, Shadows},
     volumes::Volumes,
 };
-use crate::{AIR_CLOUDS, AIR_SKY, AIR_WEATHER, Quality, Rays, lamps::Store};
+use crate::{AIR_CLOUDS, AIR_SKY, AIR_WEATHER, Level, Quality, Rays, lamps::Store};
 use anyhow::{Context, Result};
 use clouds::Clouds;
 use far::FarTrees;
@@ -129,7 +130,7 @@ impl Raster {
     }
     pub fn wanted_far(&self) -> impl Iterator<Item = Pipe> + use<> {
         let shade = self.shade.wanted(Kinds { far: true, ..Default::default() });
-        self.far.pipes().into_iter().chain(shade)
+        self.far.pipes().into_iter().chain(self.shadows.wood.pipes()).chain(shade)
     }
     pub(crate) fn visible(&self) -> &Buffer {
         &self.lists.visible
@@ -137,6 +138,9 @@ impl Raster {
     pub(super) fn shadows(&mut self, cmd: &mut Cmd, x: &Ctx, task: &Task, n: u64) -> Result<bool> {
         self.lists.begin(cmd);
         self.shadows.record(cmd, x, &self.lists.work, task.depth, n)
+    }
+    pub(super) fn woods(&mut self, cmd: &mut Cmd, x: &Ctx, sheets: u64) -> Result<()> {
+        if sheets == 0 { Ok(()) } else { self.shadows.woods(cmd, x, sheets) }
     }
     pub(super) fn geometry(&mut self, cmd: &mut Cmd, x: &Ctx, task: &Task, (n, asked): (u64, bool)) {
         let (t, hz) = (x.t, &x.t.hzb);
@@ -193,10 +197,10 @@ impl Raster {
     }
     pub(super) fn water(&mut self, gpu: &Gpu, cmd: &mut Cmd, x: &Ctx, q: &Quality) -> Result<()> {
         let mirror = q.reflections >= Rays::Half && x.reset != 1;
-        cmd.scope("water", |cmd| self.water.record(gpu, cmd, x, mirror))
+        cmd.scope("water", |cmd| self.water.record(gpu, cmd, x, (mirror, q.water)))
     }
-    pub(super) fn veils(&self, cmd: &mut Cmd, x: &Ctx, smoke: (&Volumes, &Effects)) {
-        self.veils.record(cmd, x, smoke);
+    pub(super) fn veils(&self, cmd: &mut Cmd, x: &Ctx, smoke: (&Volumes, &Effects), shine: (&Store, Level)) {
+        self.veils.record(cmd, x, smoke, (shine.0.table(), shine.1));
     }
     pub(super) fn near(&mut self, gpu: &Gpu, cmd: &mut Cmd, x: &Ctx) -> Result<()> {
         cmd.scope("small shadows", |cmd| self.near.record(gpu, cmd, x))

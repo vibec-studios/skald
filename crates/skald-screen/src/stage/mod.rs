@@ -126,9 +126,12 @@ impl Stage {
         Ok(Self { lua, host, api, size, calls })
     }
     pub fn show(&self, screen: &Screen, values: &toml::Table) -> Result<()> {
-        self.open(screen, values).and_then(|_| self.steps()).map_err(clean)
+        self.open(screen, values, false).and_then(|_| self.steps()).map_err(clean)
     }
-    fn open(&self, screen: &Screen, values: &toml::Table) -> R<()> {
+    pub fn hear(&self, screen: &Screen, values: &toml::Table) -> Result<()> {
+        self.open(screen, values, true).and_then(|_| self.steps()).map_err(clean)
+    }
+    fn open(&self, screen: &Screen, values: &toml::Table, hears: bool) -> R<()> {
         self.know(screen)?;
         self.host.set("values", plain(&self.lua, values)?)?;
         let silent = |k: &str| matches!(k, "draw" | "make");
@@ -146,7 +149,7 @@ impl Stage {
         loud.remove("close");
         let list = |all: BTreeSet<String>| self.lua.create_sequence_from(all);
         let show = self.api.get::<Function>("show")?;
-        show.call((screen.name.as_str(), list(loud)?, list(quiet)?))
+        show.call((screen.name.as_str(), list(loud)?, list(quiet)?, hears))
     }
     fn know(&self, screen: &Screen) -> R<()> {
         let name = format!("screens/{}", screen.name);

@@ -6,7 +6,7 @@ use skald_edit::{
     actions::{Agents, Args},
 };
 
-pub(super) fn agents() -> Agents {
+pub fn agents() -> Agents {
     let text = std::fs::read_to_string(personal::notes().join("agents.toml")).unwrap_or_default();
     toml::from_str(&text).unwrap_or_default()
 }
@@ -18,7 +18,9 @@ pub fn may_go(p: &mut Project, folder: &Folder, shown: Option<&str>, name: &str,
     let (answer, _) = act_as(p, folder, shown, name, args, |p, args| p.rehearse(&[], name, args))?;
     let what = match (name, answer.deleted()) {
         ("file.delete", _) => "files".to_string(),
-        (_, n) if agents.is_large(n, 0) => format!("{n} objects"),
+        (_, n) if agents.is_large(n, 0) => {
+            format!("{n} {}", if args.get("in").is_some() { "blocks" } else { "objects" })
+        }
         _ => return Ok(()),
     };
     bail!(

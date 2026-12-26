@@ -16,13 +16,13 @@ use std::collections::BTreeSet;
 
 pub(super) struct Names(BTreeSet<String>);
 impl Names {
-    fn of(s: &Screen) -> Self {
+    pub fn of(s: &Screen) -> Self {
         Self(s.blocks.iter().map(|b| b.name.clone()).collect())
     }
     pub fn join(up: Option<&str>, last: &str) -> String {
         up.map_or_else(|| last.to_string(), |up| format!("{up}/{last}"))
     }
-    fn free(&mut self, up: Option<&str>, last: &str) -> String {
+    pub fn free(&mut self, up: Option<&str>, last: &str) -> String {
         let stem = last.trim_end_matches(|c: char| c.is_ascii_digit()).trim_end_matches('_');
         let stem = if stem.is_empty() { last } else { stem };
         let mut all = std::iter::once(last.to_string()).chain((2..).map(|n| format!("{stem}_{n}")));

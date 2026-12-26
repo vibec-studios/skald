@@ -14,7 +14,7 @@ It reads and writes the same text files as everybody else, see [Working beside o
 
 ## Your first game, step by step
 
-From a double click to a finished game, without a command line.
+From a double click to a finished game, without a command line, in five short steps. [Your first game in the editor](first-game-editor.md) takes about twenty minutes and shows every step in a picture: walls, coins, a door, a display and a mistake to find.
 
 ### 1. Create a project
 
@@ -107,6 +107,8 @@ With *Ask first* a card says what would change, with the old and the new value. 
 
 The eye on a card shows the scene as it would be, before anything has happened. The eye beside the name of a task does so for everything that waits in it. A bar above the scene switches between *Before* and *After*, and has *Accept* and *Reject*. Handles and symbols are there in *Before* only. The cross ends the preview, and the card still waits. If you change something yourself meanwhile, the preview takes it along; while you drag, it goes back to *Before*. It ends when you play or open another scene. *Compare before and after a proposal* in Ctrl+K does the same, and takes a key of your own under *Settings*. Whole files that are moved, copied or deleted cannot be looked at this way.
 
+*Ask first* and the list hold for every command that changes the game, not only for objects: a new model, a landscape, a scene in the old form. What counts only in the running game, such as `skald set` and `skald eval`, goes without a question, because a reload takes it away.
+
 In the hierarchy an object somebody asks about has an empty violet ring. The cards wait in `cache/editor/<game>/proposals/`, also while the editor is closed. If you change something meanwhile and a card no longer fits, it stays there and says why. Whoever switches the review off while something waits is asked whether it is applied or dropped.
 
 One thing asks in all three ways: an agent that deletes more than 20 objects in one task, or any file. A bar above the scene then says what, with *Show*, *Delete* and *Refuse*. `ask_before_large_delete = false` or another number for `large_delete` in `agents.toml` change that. The file lies in the folder of your settings, not in the project.
@@ -115,7 +117,7 @@ What reaches beyond the scenes asks as well, unless you chose *Off*: an agent th
 
 While an agent works, the top bar has a violet button with its name, and with a number if something waits for you. A click opens *Review*. A right click opens a menu: *Pause agents* refuses every change until you let them go on, the three ways from above, and *End the connection* for a single one. Agents see what you select and what you change, and are told about it with their next command. If you changed a value an agent has not seen yet, its command does not overwrite it. It can also select something for you or show it to you, but not while you type or drag: then you get a note.
 
-Every step in *History* that is not yours carries a name, in all three ways: that of the agent, *Another program* for a file that was changed without a command, *An agent* for a command that named nobody. A right click takes back this step or its whole task, and leaves alone what came after it. [Agents](agents.md#who-did-it) says how an agent gets its name.
+Every step in *History* that is not yours carries a name, in all three ways: that of the agent, *Another program* for a file that was changed without a command (not for what you start in the editor yourself, such as going back to a version), *An agent* for a command that named nobody. A right click takes back this step or its whole task, and leaves alone what came after it. [Agents](agents.md#who-did-it) says how an agent gets its name.
 
 **Ctrl+Z takes back what you did last**, not what an agent did last. The steps of the agent stay and stand before yours in *History*. Ctrl+Y does yours again, also if an agent changed something meanwhile. If somebody changed the same value after you, the editor asks: *Take back anyway* returns to the value from before your step, *Leave that alone* takes back only the rest of the step. What an agent did you take back in *Review* or in *History*, where a click still goes to any moment, with everything that came after it.
 
@@ -186,7 +188,7 @@ Drag a model, prefab, character, effect or, in a [2D scene](#2d-scenes), a sprit
 
 Drop a model (`.glb`, `.gltf`, `.vrm`, `.fbx`, `.usdz`, `.usd`, `.obj`), a motion (`.bvh`, `.vrma`) or a whole folder from the file manager into the window, or choose it with *File, Import models …* (Ctrl+Shift+I). There you can also give the options of [`skald import`](cli.md#skald-import-file), such as `--scale 0.01`. The model appears in *Files*, what was taken and what not stands in the console. Import a changed file again in the same way: your own changes to its materials [stay](importing.md#importing-again).
 
-*Object, New model from stock …* makes a barrel, a fence, a hut or a tree without a file from elsewhere: choose the kind, how old it is and how large. The model appears in *Files* with its prefab. It is the same as [`skald model new`](models.md).
+*Object, New model from stock …* makes a barrel, a fence, a hut or a tree without a file from elsewhere: choose the kind, how old it is and how large. It stands where the camera looks, and *Files* has its prefab for more of them. It is the same as [`skald model new`](models.md). *Object, Figure to play* does the same with a [figure that walks](models.md#a-figure-to-play): press F5 and steer it.
 
 *Show what looks like it* in the menu of a picture, or `like:pine` in the search field, orders them by appearance: colour, brightness and outline of the pictures. What has no picture yet stands at the end.
 
@@ -239,6 +241,7 @@ A scene made of objects shows them as a tree, each below its parent. Scenes in t
 | switch it off | the check mark at the right end of the row: not drawn, no light, no sound, no script, the same for everything below |
 | hide or lock it only in the editor | the eye and the lock, also for a single part of a prefab |
 | make a prefab | *Make a prefab …* in its menu, a copy of the new prefab takes its place |
+| make a variant of a prefab | *Make a variant …* in the menu of a copy, or of the prefab in the library. The new prefab starts the same, follows the first one, and keeps only what you change in it |
 | put something from the library below an object | drag it onto the row |
 | fold | the arrow in front, or the left and right arrow keys |
 
@@ -303,7 +306,7 @@ The panel *Scripts* shows the scripts of the game: those of scenes, shared ones 
 
 A mistake in writing is marked in red a moment after you stop typing. What the game reports while it plays is marked too, until you change the text. Everything that names a line of a script leads here: the console, the message in the picture, *Find*, a failed test. Undo is the one of the editor, so a change in a script and one in the scene come back in order.
 
-What is not saved yet has a dot. The script of the open scene plays as you see it here. `data()` sees unsaved text as well. What it fetches with `require` is read from the disk, so save first, a message at the start of playing says which ones are meant. A running game takes over a saved script at once.
+What is not saved yet has a dot. The script of the open scene plays as you see it here. `data()` sees unsaved text as well. What it fetches with `require` is read from the disk, so save first, a message at the start of playing says which ones are meant. A running game takes over a saved script at once. The fields that a [component](objects.md) declares stand in the *Inspector* as soon as it is saved.
 
 Click left of a line number, and the game stops there while it plays: with the values of all variables, line by line if you like. [Stopping a script](debugging.md#in-the-editor) shows how.
 
@@ -317,6 +320,7 @@ Everything the engine, the scripts and the editor report. A click on a place suc
 - *Everybody* shows only the messages of the scripts, of Skald itself or of what you typed.
 - The stack puts equal messages into one line with a count, the last one stays.
 - The pause sign stops the game at the first error, so that you can look at it as it was.
+- The messages of scripts stay when you stop playing. Playing again begins without them, so what stands there then is new.
 
 The line at the bottom runs Luau in the world you see: `return world:find('hero').pos`.
 
@@ -441,7 +445,7 @@ The panel *Material* shows one [material](scene-format.md#materials) on a sphere
 
 Base layer, second layer and fine structure are closed groups. The plus next to a missing one adds it. Below them, *Layers on top* holds up to eight [further layers](materials.md#layers), the topmost first. Each has a texture and up to four conditions: `Height above the ground 0.9 m → 0.1 m` puts moss on the foot of a wall. The arrows change their order.
 
-The line under the preview says how many things of the scene use the material and selects them. *Object → New file → New material* and the copy button make a new one.
+The line under the preview says how many things of the scene use the material and selects them. *Object → New file → New material* and the copy button make a new one. *Object → New file → New material from stock …* makes brick, planks, gravel or rust from [rules](materials.md#surfaces-in-stock), with a picture that follows how worn it is, and opens it here. *Put it on the selection* or a drag from *Files* onto a thing puts it on.
 
 ## Shaders
 
@@ -591,17 +595,15 @@ A double click on a file in `screens/` opens the window *Screens*, *Create → N
 4. Drag a block to another place. In a row, a column or a grid a line shows where it will stand. In a stack it stands where you let go, and the outermost block moves the whole screen. Drag the right edge, the lower edge or the corner to give it a size. Escape lets go without a change.
 5. On the right write its words, choose its style and color, and name the function that a button runs. The braces before a choice let the script decide instead: write a name such as `{poor}`. The arrow behind a key takes the default again.
 
-`Delete` deletes the chosen block with everything in it, `Ctrl+D` doubles it, `Alt+Up` and `Alt+Down` move it among its neighbours, a double click in the list renames it. Each step can be taken back with `Ctrl+Z`. In a list the block that is repeated stands in the picture several times, a change counts for all of them.
+`Delete` deletes the chosen block with everything in it, `Ctrl+D` doubles it, `Alt+Up` and `Alt+Down` move it among its neighbours, `F2` or a double click in the list renames it. `Ctrl+C`, `Ctrl+X` and `Ctrl+V` copy, cut and paste it, also into another screen: into the chosen block if it has room, otherwise behind it. If the other screen has sample values, the pasted names get some too. The copied block is text as it stands in the file, so it can be pasted into a script editor or a chat as well. Each step can be taken back with `Ctrl+Z`. In a list the block that is repeated stands in the picture several times, a change counts for all of them.
 
 Below the picture stands what is wrong: a text without enough room, a block outside of the screen, a style, a picture or an icon that the game does not have. A click on the line chooses the block. What a script draws, `custom` and `slot`, is a frame with the name of its function.
 
 *Screen* also holds the *Sample values*: what the script would give, such as the number of coins. They are kept in `[preview]` of the file. A name you write in braces for the first time gets one by itself.
 
-The hand at the top tries the screen: the mouse and the arrow keys choose, a click or Enter runs. Which function that would be, and what it gets, stands in the corner of the picture. The button with the two letters chooses a language of the game, or one of two for trying: every text twice as long, or everything from right to left. Below them is the size of the letters that a player can set. The button with the brackets copies the lines that open the screen from a script.
+The hand at the top tries the screen: the mouse and the arrow keys choose, a click or Enter runs. Which function that would be, and what it gets, stands in the corner of the picture. This works for a display too. In the game only a screen with `modal = true` takes the mouse and the keys, and if one has buttons without it, a line at the lower edge of the picture says so. The button with the two letters chooses a language of the game, or one of two for trying: every text twice as long, or everything from right to left. Below them is the size of the letters that a player can set. The button with the brackets copies the lines that open the screen from a script.
 
-The list of screens ends with ready ones to begin with: an empty panel, a first menu, a pause, a health bar with coins, a dialogue. [Your first screen](first-screen.md) goes through all of it once.
-
-The keys for cutting, copying and pasting still mean the objects of the scene.
+The list of screens ends with ready ones to begin with: an empty panel, a first menu, a pause, a counter, a health bar with coins, a dialogue. The counter is seen in the game at once: `start` of *Screen* is on, and its number is `store.coins`. Tick `start` for a [display of your own](screens.md#a-display-without-a-script) that needs no script. [Your first screen](first-screen.md) goes through all of it once.
 
 ## All other files
 
@@ -915,7 +917,7 @@ What a panel paints itself needs a name, otherwise neither a test nor a screen r
 
 ### Without a graphics card
 
-`skald edit --no-gpu --script steps.json` runs the same editor and the same game without drawing them, in a few seconds and on any computer. A click into the picture is answered from the triangles of the models. `shot` is left out and listed under `skipped`, `drawn` counts how often the picture of the scene would have been drawn anew. Rewinding, playing with several players on one computer, clicks into the picture of a 2D scene and previews need a graphics card. While it runs it takes the commands for [objects](cli.md#skald-object-component-prefab-data-edit-git-editor) and [files](cli.md#skald-file) from other programs, like the editor with a window. Other live commands such as `skald look` it refuses. For those that answer in words there is [`skald dev --headless --no-gpu`](cli.md#without-a-graphics-card).
+`skald edit --no-gpu --script steps.json` runs the same editor and the same game without drawing them, in a few seconds and on any computer. A click into the picture is answered from the triangles of the models. `shot` is left out and listed under `skipped`, `drawn` counts how often the picture of the scene would have been drawn anew. Rewinding, playing with several players on one computer, clicks into the picture of a 2D scene and previews need a graphics card. While it runs it takes the commands for [objects](cli.md#skald-object-component-prefab-data-edit-git-editor) and [files](cli.md#skald-file) from other programs, like the editor with a window. Commands about the running game that answer in words work too, such as `skald describe`, `skald query`, `skald press` and `skald eval`: [the same ones as in `skald dev` without a graphics card](cli.md#without-a-graphics-card). The first of them takes a moment longer, since the game is loaded once more for it. Those that need a picture such as `skald look` it refuses and names another way.
 
 ### A test of the editor
 

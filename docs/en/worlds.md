@@ -157,7 +157,7 @@ every = 30            # seconds between two saves, 1 to 3600
 
 The game does not wait for the disk. If saving fails, because the disk is full for example, the server says so and tries again with the next save. If the last save fails when it stops, `skald host` ends with the error and exit code 1. At the end of a step the engine only notes what is different, another thread makes text of it and writes it. `net.stats().save_ms` tells how long that took. What lies in scenes and zones that nobody is near, and did not change since the last time, is not looked at again. A large [simulation](simulation.md) is the exception: all of it is noted in one step.
 
-The server also saves when it ends: after `quit`, after the command `stop` or `restart`, after Ctrl+C, when a service is stopped or the computer shuts down. If it crashes, or the power fails, what happened since the last save is lost, at most `every` seconds.
+The server also saves when it ends: after `quit`, after the command `stop` or `restart`, after Ctrl+C, when a service is stopped or the computer shuts down. If it crashes, or the power fails, what happened since the last save is lost: at most `every` seconds plus the time a save takes (`save_ms`), because the next one begins only when the one before is on the disk. Each save that fails adds another `every`.
 
 **The world and its people never drift apart.** Somebody takes ten coins out of a chest, and the computer dies in the middle of saving: after the restart the coins are in the chest or in the bag, not in both and not in neither. Everything goes back to the same save.
 

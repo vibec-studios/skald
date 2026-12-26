@@ -34,6 +34,7 @@ Input.pressed(button: string): boolean -- Was this button pressed in this frame?
 Input.down(button: string): boolean -- Is this button held?
 Input.value(button: string): number -- How far a button is pressed, 0 to 1
 Input.consume(button: string?): () -- Uses up a press: nobody else sees it in this frame
+Input.answer(button: string, took: boolean, why: string | (() -> string)): () -- Says what became of a press, for skald press: who took it, or why nobody did
 Input.seize(): () -- For menus: nobody else sees any input for the rest of this frame
 Input.device(name: string): Input -- One device alone: keys, keys2, pad1 to pad4
 Input.apart(on: boolean?): () -- From now on every device can be asked for itself, for several players at one computer

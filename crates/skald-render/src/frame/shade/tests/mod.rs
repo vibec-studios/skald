@@ -152,7 +152,7 @@ fn a_map_of_the_roofs_holds_what_the_rain_reaches() {
 
 fn caster(thing: u32, x: f32) -> Caster {
     let i = Instance::new(thing, Mat4::from_translation(Vec3::X * x));
-    Caster { thing, stamp: stamp(&i), near: 0b11, lamps: 0, mid: Vec3::X * x, r: 1.0 }
+    Caster { thing, stamp: stamp(&i), near: 0b11, lamps: 0, mid: Vec3::X * x, r: 1.0, land: false }
 }
 #[test]
 fn what_stands_still_is_drawn_once() {
@@ -179,6 +179,22 @@ fn what_stands_still_is_drawn_once() {
     assert!(last.waits[0] >= memory::CALM - 1 && !last.gone[0]);
     m.draw(0, &[tree, stone, door]);
     assert_eq!(m.drawn(&door), 1);
+}
+#[test]
+fn ground_that_gets_finer_may_wait_and_never_counts_as_moving() {
+    let (tree, coarse, fine) = (caster(1, 0.0), caster(2, 5.0), caster(3, 5.0));
+    let [coarse, fine] = [coarse, fine].map(|c| Caster { land: true, ..c });
+    let mut m = Memory::default();
+    m.forget();
+    m.look(1000, &[tree, coarse]);
+    m.draw(0, &[tree, coarse]);
+    assert!(!m.look(1001, &[tree, coarse]).land[0]);
+    let seen = m.look(1002, &[tree, fine]);
+    assert!(!seen.gone[0] && seen.land[0], "the old ground is still in the image");
+    assert_eq!((seen.waits[0], m.drawn(&fine)), (0, fine.near));
+    m.draw(0, &[tree, fine]);
+    assert!(!m.look(1003, &[tree, fine]).land[0], "it is in the image at once");
+    assert!(m.look(1004, &[tree]).land[0] && m.look(1005, &[fine]).gone[0]);
 }
 #[test]
 fn only_what_changes_the_shadow_gives_a_thing_another_stamp() {

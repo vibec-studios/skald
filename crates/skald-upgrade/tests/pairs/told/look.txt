@@ -1,0 +1,6 @@
+scripts/fight.luau:2: this blow plays the sound 'swing' since Skald 0.3.0, before it was 'hieb', and sounds/ has neither of them. If a program brings the sounds or they lie elsewhere, call hieb.wav swing.wav there and hieb_1.wav swing_1.wav, otherwise nobody hears the blow
+scripts/people.luau:3: if this goes to crowd.walk, 'punkte' is called 'points' now
+scripts/people.luau:4: crowd.walk gets a table from elsewhere here: its keys punkte, halt, blick and ende are called points, stops, look and done now
+scripts/town.luau:2: if this goes to crowd.walk, 'halt' is called 'stops' now
+tools/fetch.sh:1: if hieb_1.wav is the sound of a blow, call it swing_1.wav: that is its name since Skald 0.3.0
+tools/world.py:2: if this program writes scenes, it has to write the new form: [[object]] instead of [[entity]] and [[light]]
