@@ -1,0 +1,28 @@
+name: The live pages
+on:
+  push:
+    branches: ["try-live-play"]
+permissions:
+  contents: read
+jobs:
+  look:
+    name: ${{ matrix.game }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [overview, lamps, jumper, meadow]
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          python3 -m pip install --quiet --break-system-packages pillow numpy
+          "$CHROMEWEBDRIVER/chromedriver" --port=9515 > /dev/null &
+          sleep 2
+          python3 tests/web/live.py . ${{ matrix.game }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: live-${{ matrix.game }}
+          path: cache/web/chrome
+          retention-days: 7
