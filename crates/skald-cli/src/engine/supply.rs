@@ -180,7 +180,8 @@ impl Hand {
             Job::Mesh(n) => {
                 let m = self.cook.mesh(n)?;
                 match names.lacks(n, &m.info.materials) {
-                    Some(why) => Piece::Lacks(n.clone(), names.edition(), why),
+                    Some(why) if names.edition() == u32::MAX => Piece::Lacks(n.clone(), names.edition(), why),
+                    Some(why) => anyhow::bail!("{why}"),
                     None => Piece::Mesh(n.clone(), Box::new(GpuMesh::ready(&mut self.l, n, m, names)?)),
                 }
             }
