@@ -95,7 +95,7 @@ This is how one idea fell: `[profile.fast]` takes over from `release` that a few
 | `python scripts/kind_pictures.py [KIND …]` | Takes the pictures for the window "New project". Needs a graphics card. `SKALD`: the program |
 | `python scripts/font.py FONT.ttf GAME [--weight 500]` | Writes `font.png` (distance field) and `font.json` into the game. Needs numpy, scipy, Pillow |
 | `python scripts/sheet.py OUT.png COLUMNS WIDTH PICTURE …` | Puts pictures beside each other |
-| `scripts/flat_art/cave.py`, `glade.py`, `vale.py`, `depths.py`, `knight.py`, `tallow_game.py` with a game folder | Paint the pictures of the 2D games. The other files there are their tools. Rows and columns are `[row, column]`, row 0 is at the top |
+| `scripts/flat_art/cave.py`, `glade.py`, `vale.py`, `depths.py`, `knight.py`, `tallow_game.py`, `field.py` with a game folder | Paint the pictures of the 2D games. The other files there are their tools. Rows and columns are `[row, column]`, row 0 is at the top |
 | `python scripts/flat_art/preview.py OUT.png PICTURE …` | The same pictures enlarged |
 
 ## Measuring agents

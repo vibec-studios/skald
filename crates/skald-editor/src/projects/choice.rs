@@ -88,7 +88,7 @@ fn icon(kind: &str) -> &'static str {
         "factory" => icons::FACTORY,
         "football" => icons::SOCCER_BALL,
         "metroidvania" => icons::MAP_TRIFOLD,
-        "platformer" | "platformer2d" => icons::STAIRS,
+        "empty2d" | "platformer" | "platformer2d" => icons::STAIRS,
         "puzzle" => icons::PUZZLE_PIECE,
         "racing" => icons::FLAG_CHECKERED,
         "rhythm" => icons::MUSIC_NOTES,

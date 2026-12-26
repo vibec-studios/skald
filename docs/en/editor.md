@@ -14,7 +14,7 @@ It reads and writes the same text files as everybody else, see [Working beside o
 
 ## Your first game, step by step
 
-From a double click to a finished game, without a command line, in five short steps. [Your first game in the editor](first-game-editor.md) takes about twenty minutes and shows every step in a picture: walls, coins, a door, a display and a mistake to find.
+From a double click to a finished game, without a command line, in five short steps. [Your first game in the editor](first-game-editor.md) shows every step in a picture: walls, coins, a door, a display and a mistake to find.
 
 ### 1. Create a project
 
@@ -816,12 +816,14 @@ The panel *Build* makes what others get. *File* › *Build the game* opens it an
 
 | | |
 |---|---|
-| Result | the game for computers with the same system as yours, or a [server](shipping.md#a-server-by-itself) for Linux, for Linux on ARM or for Windows. A server needs a [`net.toml`](networking.md) and no graphics card |
+| Result | the game for computers with the same system as yours, [a web page](browser.md) for a 2D game, or a [server](shipping.md#a-server-by-itself) for Linux, for Linux on ARM or for Windows. A server needs a [`net.toml`](networking.md) and no graphics card |
 | Files, Textures | how the game is divided into files, and the longest side of its textures. Both go to [`[build]`](shipping.md#ways-to-split) in `game.toml` and count for `skald build` too. A server does not need them |
 | Program of the server | empty for the one that comes with Skald, or a file of your own. A path begins in the folder of the game |
 | *Only check* | does what [`skald check`](cli.md) does: reads every file and runs every scene for three seconds |
 
-While it builds, the bar shows the three steps: checking, preparing, writing. *Stop* ends it. *Build the server*, also in the search with Ctrl+K, makes the kind of server chosen last. Afterwards the panel shows the folder, its size and what is inside, *Open its folder* and, for a game, *Play it*. If something is wrong, every mistake has a line of its own, and a click opens the place.
+While it builds, the bar shows the three steps: checking, preparing, writing. *Stop* ends it. *Build the server*, also in the search with Ctrl+K, makes the kind of server chosen last. Afterwards the panel shows the folder, its size and what is inside, *Open its folder* and, for a game, *Play it*. A web page comes as a folder and as one file to upload. If something is wrong, every mistake has a line of its own, and a click opens the place.
+
+**A web page**: *Try it in the browser* packs the saved files and opens them in your browser, at an address only this computer can reach. After a change, save and load the page again, *Stop the page* ends it. *Build the web page* makes what you upload. If the part of Skald that runs a game in a browser is missing, the panel says so before you begin.
 
 Nothing is uploaded. What you do with the folder is up to you, see [Shipping a game](shipping.md).
 

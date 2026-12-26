@@ -46,7 +46,7 @@ Hints from [`board.keys` and `board.press`](building-blocks.md) name these butto
 
 ## The finished page
 
-`skald build --web` runs `check` and writes two things:
+In the editor it is the result *A web page* in the panel [*Build*](editor.md#building-the-finished-game). `skald build --web` runs `check` and writes two things:
 
 | | |
 |---|---|

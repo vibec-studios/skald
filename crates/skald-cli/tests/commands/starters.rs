@@ -46,3 +46,36 @@ fn nothing_is_wrong_with_the_meadow_and_its_crystal_says_why_it_was_not_touched(
 fn nothing_is_wrong_with_the_2d_starter() {
     played("topdown2d", |_| ());
 }
+
+const ROWS: [&str; 12] = [
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "................oo......................",
+    "...............====.....................",
+    "............==..........................",
+    "......oo...............##....o..........",
+    "##########..############################",
+    "##########..############################",
+];
+
+#[test]
+fn a_bot_wins_a_level_made_of_the_empty_2d_starter() {
+    played("empty2d", |game| {
+        let scene = game.read("scenes/start.toml");
+        let (head, rest) = scene.split_once("rows = '''\n").unwrap();
+        let (_, tail) = rest.split_once("\n'''").unwrap();
+        let one = |name: &str, x: f32, more: &str| {
+            format!("\n[[object]]\nname = \"{name}\"\nprefab = \"{name}\"\npos = [{x}, 2]\n{more}")
+        };
+        let level = one("hero", 2.5, "") + &one("goal", 36.0, "goal = { coins = 2 }\n");
+        let text = format!("{head}rows = '''\n{}\n'''{tail}{level}", ROWS.join("\n"));
+        std::fs::write(game.0.join("scenes/start.toml"), text).unwrap();
+        let said = game.command(env!("CARGO_BIN_EXE_skald")).args(["test", "run"]).output().unwrap();
+        let said = String::from_utf8_lossy(&[said.stdout, said.stderr].concat()).into_owned();
+        assert!(said.contains("at the flag with"), "{said}");
+    });
+}

@@ -10,7 +10,7 @@ pub enum Way {
 }
 
 pub const SAME: &[(&str, &str)] = &[
-    ("build", "project.build project.server"),
+    ("build", "project.build project.server project.web"),
     ("check", "project.check"),
     ("component add", "make.vehicle"),
     ("cutscene key", "sequence.key sequence.new"),
@@ -59,6 +59,7 @@ pub const SAME: &[(&str, &str)] = &[
     ("object spread", "arrange.spread_x arrange.spread_y arrange.spread_z arrange.stack"),
     ("object vary", "arrange.size arrange.turn"),
     ("perf", "profile.compare profile.mark profile.next profile.save"),
+    ("play", "project.browser"),
     ("prefab make", "edit.prefab"),
     ("prefab unpack", "edit.unpack"),
     ("prefab variant", "edit.variant"),

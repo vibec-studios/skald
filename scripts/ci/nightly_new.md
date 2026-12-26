@@ -7,3 +7,4 @@
 - `skald model` makes a coin, a key and a heart to collect, and a lever and a plate to switch something.
 - [From 0.2 to 0.3](https://github.com/{repo}/blob/{commit}/docs/en/upgrade-to-0-3.md) is a new guide for games of an older version. The website and the guides show the editor as it looks today.
 - Repaired: `skald package add` waits up to 30 seconds for a virus scanner. The crowns of trees stay on their trunks in a gust, and shadows of single trees no longer go missing. The figures of all new games can be hit. The window for menus fits on small monitors.
+- *Empty 2D* is a new kind of project: sky, grass, and a hero, coins and a flag to put in with the mouse. The panel *Build* in the editor makes a web page of a 2D game, and *Try it in the browser* plays it on your computer.
