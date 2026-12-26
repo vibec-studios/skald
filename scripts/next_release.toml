@@ -1,6 +1,6 @@
 version = "0.3.0"
 what = "release 0.3.0"
-old = '(?<![\d.])0\.2\.2\b|next version|newest nightly|not released yet|not yet released|no released version'
+old = '(?<![\d.])0\.2\.2\b|next version|newest nightly|nightly builds?\b|not released yet|not yet released|no released version'
 
 [words]
 SIZE = ""
@@ -16,6 +16,10 @@ has = "OLD: v0.2.2"
 [[stays]]
 file = "scripts/ci/nightly.md"
 has = "0.2.1 or 0.2.2"
+
+[[stays]]
+file = "CONTRIBUTING.md"
+has = "What only the nightly build has is called so"
 
 [[text]]
 file = "README.md"
@@ -76,3 +80,38 @@ then = "Version VERSION, ZIP, SIZE MB."
 file = "site/llms.txt"
 now = "Version 0.2.2 has a graphical editor"
 then = "Version VERSION has a graphical editor"
+
+[[text]]
+file = "README.md"
+now = "<sub>The editor of the [nightly build](https://github.com/skaldengine/skald/releases/tag/nightly). In version 0.2.2 it looks a little different.</sub>\n\n"
+then = ""
+
+[[text]]
+file = "docs/en/browser.md"
+now = "> The source of the engine and its nightly builds can do this, no released version yet.\n\n"
+then = ""
+
+[[text]]
+file = "docs/en/debugging.md"
+now = "> The ways to stop a script are in the source of the engine and its nightly builds, no released version has them yet.\n\n"
+then = ""
+
+[[text]]
+file = "docs/en/screens.md"
+now = "> Screens as files and their editor are in the source of the engine and its nightly builds, no released version has them yet.\n\n"
+then = ""
+
+[[text]]
+file = "site/index.html"
+now = "  <p class=\"note\">These pictures show the <a href=\"{{repo}}/releases/tag/nightly\">nightly build</a>. In version 0.2.2 the editor looks a little different, and objects, stopping scripts and menus are missing.</p>\n"
+then = ""
+
+[[text]]
+file = "site/index.html"
+now = "A trial, for 2D games only. The nightly build makes such pages, version 0.2.2 does not."
+then = "A trial, for 2D games only."
+
+[[text]]
+file = "site/index.html"
+now = "In the nightly build you accept or reject each of them"
+then = "You accept or reject each of them"
