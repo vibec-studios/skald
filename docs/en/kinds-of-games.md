@@ -174,7 +174,7 @@ collider = { shape = "box", size = [0.5, 0.5, 0.5], offset = [0, 0.5, 0] }
 
 `sun_height`, `sun_angle` and `fog` under `[env]` change the time of day. `skald material list` and `skald model list` show surfaces and models that need no download.
 
-**Test.** The bot turns the view and looks whether the cube is still there. It is 12 lines long, a good one to read first.
+**Test.** The bot turns the view and looks whether the cube is still there. Without the cube, or once somebody plays a figure, it only looks whether the scene runs. It is 13 lines long, a good one to read first.
 
 **Read on.** [Your first action game](first-3d-game.md), [scene format](scene-format.md), [building blocks](building-blocks.md), [scripting](scripting.md).
 
@@ -198,7 +198,7 @@ prefab = "hero"
 pos = [0, 0, 4]
 ```
 
-That is all: the prefab has the component [`player`](building-blocks.md#player), so whoever starts the game steers the figure, and the script of the empty game leaves the camera to it. Only the bot is still there for a camera that circles. Now it walks:
+That is all: the prefab has the component [`player`](building-blocks.md#player), so whoever starts the game steers the figure, and the script of the empty game leaves the camera to it. The bot only looks whether the scene runs now. Let it walk:
 
 ```lua
 -- bots/look.luau
