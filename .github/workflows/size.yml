@@ -38,7 +38,7 @@ jobs:
             grep -q "^name = \"$c\"" tests/web/draw/Cargo.lock && printf '\n[profile.release.package.%s]\nopt-level = "s"\n' $c >> tests/web/draw/Cargo.toml
           done
           tail -40 tests/web/draw/Cargo.toml
-      - run: cargo test -p skald-parse --features small
+      - run: cargo test -p skald-parse
       - run: bash tests/web/draw.sh
       - run: |
           cat cache/web/weight.md >> "$GITHUB_STEP_SUMMARY"
