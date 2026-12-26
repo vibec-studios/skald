@@ -1,6 +1,7 @@
 import json, os, statistics, subprocess, sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[2]
 PROGRAM = Path(sys.argv[1]).resolve()
 ROUNDS = int(sys.argv[2]) if len(sys.argv) > 2 else 5
 STEPS = 3000
@@ -36,7 +37,10 @@ def play(kind, bot, way):
 
 
 def main():
-    subprocess.run([PROGRAM, "make", *[k for k, _ in CLOSE + MORE]], check=True)
+    games = [name for name, _ in CLOSE + MORE]
+    if away := [name for name in games if not (ROOT / "crates/skald-start/games" / name).is_dir()]:
+        subprocess.run([sys.executable, ROOT / "scripts/packages.py", "--examples", *away], check=True)
+    subprocess.run([PROGRAM, "make", *games], check=True)
     rows, everything = [], []
     for kind, bot in CLOSE + MORE:
         play(kind, bot, "normal")

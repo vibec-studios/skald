@@ -7,7 +7,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-KIND, PACKAGE = "platformer2d", "platformer"
+KIND, PACKAGE, EXAMPLE = "platformer2d", "platformer", "puzzle"
 NOWHERE = "http://127.0.0.1:9"
 WAY = "skald package fetch"
 
@@ -43,6 +43,26 @@ def loaded(game):
     return tomllib.loads((game / "packages.lock").read_text("utf8")) if (game / "packages.lock").is_file() else {}
 
 
+def stop_unless(said, *parts):
+    missing = [part for part in parts if part not in said]
+    if missing or "panicked" in said:
+        sys.exit(f"Without a network the message does not say {', '.join(missing) or 'it calmly'}")
+
+
+def example(skald, base, online):
+    user, new = base / "user", ("new", "--example", EXAMPLE)
+    if EXAMPLE not in run(skald, "new", "--list", at=base, env=online).split('"examples"')[-1]:
+        sys.exit(f"{EXAMPLE} is not in the list of examples")
+    for name, env in [("stones", online), ("again", surroundings(user, False))]:
+        run(skald, *new, name, at=base, env=env)
+        run(skald, "check", at=base / name, env=env)
+        run(skald, "test", at=base / name, env=env)
+    run(skald, "new", "older", "--kind", EXAMPLE, at=base, env=online)
+    run(skald, "check", at=base / "older", env=online)
+    said = run(skald, *new, "never", at=base, env=surroundings(base / "new user", False), works=False)
+    stop_unless(said, EXAMPLE, "cannot be loaded")
+
+
 def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as base:
         base = Path(base)
@@ -56,13 +76,12 @@ def main():
         run(skald, "check", at=base / "jumper", env=surroundings(base / "user", False))
 
         said = run(skald, "new", "alone", "--kind", KIND, at=base, env=offline, works=False)
-        missing = [part for part in (PACKAGE, WAY, "internet") if part not in said]
-        if missing or "panicked" in said:
-            sys.exit(f"Without a network the message does not say {', '.join(missing) or 'it calmly'}")
+        stop_unless(said, PACKAGE, WAY, "internet")
         run(skald, "new", "plain", "--kind", "empty", at=base, env=offline)
         run(skald, "package", "fetch", at=base / "alone", env=online)
         run(skald, "check", at=base / "alone", env=online)
-    print("A new game loads its package from the list, and without a network it says what to do.")
+        example(skald, base, online)
+    print("New games load packages and examples from the lists, and without a network they say what to do.")
 
 
 if __name__ == "__main__":

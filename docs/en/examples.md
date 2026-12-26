@@ -17,6 +17,14 @@ skald package search --kind example light     # only the examples that have this
 
 A copy is a game like any other. It has the title and the folder you gave it, a place of its own for saved games, and no connection to the example. If a newer version of the example appears, your game stays as it is.
 
+## What there is
+
+| `--example` | What you get | Built from |
+|---|---|---|
+| `puzzle` | Stones, mirrors and beams of light on squares, with undo and six levels | [`skald/grid`](building-blocks.md#skaldgrid), [`skald/phase`](building-blocks.md#skaldphase), [components](objects.md#your-own-components) |
+
+`README.md` in the new game has the keys and says what to change first.
+
 ## What an example can do that a kind cannot
 
 The [kinds](kinds-of-games.md) `empty`, `thirdperson` and `topdown2d` are inside the program and work without a connection. They are beginnings. An example shows one kind of game to its end: with levels, menus, enemies and a bot that wins it.
@@ -72,7 +80,7 @@ The examples of Skald are in the folder `examples/` of [skaldengine/packages](ht
 
 | What you see | Why, and what to do |
 |---|---|
-| `'puzzle' is an example now and is loaded from the internet. Write --example instead of --kind: …` | Up to Skald 0.2 this game was a kind inside the program. Use the command in the message |
+| `'puzzle' is an example now and comes from the internet, the same as: skald new --example puzzle` | Up to Skald 0.2 this game was a kind inside the program. `--kind puzzle` goes on working, only the files are loaded now |
 | `there is no example 'x'. There are: …` | The list that follows has the right names |
 | `the example 'x' cannot be loaded: …` | The list or the files did not come. The rest of the message says why. Without a connection only examples you have taken before are there |
 | `the example x 0.1.0 does not suit: nobody has tried it with Skald 0.4.0 yet. To take it anyway, add --untested` | It was made for another Skald. With `--untested` you get it all the same. Run `skald check` in the new game |

@@ -57,15 +57,15 @@ pub fn kind(name: &str) -> Result<&'static Kind> {
     if let Some(kind) = KINDS.iter().find(|k| k.name == name) {
         return Ok(kind);
     }
-    ensure!(!EXAMPLES.contains(&name), "{}", moved(name));
+    ensure!(
+        !moved(name),
+        "'{name}' is an example. Write --example instead of --kind: skald new mygame --example {name}"
+    );
     let all = KINDS.iter().map(|k| k.name).collect::<Vec<_>>().join(", ");
     bail!("There is no kind '{name}'. There are: {all}. Whole games to begin with: skald new --list")
 }
-fn moved(name: &str) -> String {
-    format!(
-        "'{name}' is an example now and is loaded from the internet. Write --example instead of --kind: \
-         skald new mygame --example {name}"
-    )
+pub fn moved(name: &str) -> bool {
+    EXAMPLES.contains(&name) && KINDS.iter().all(|k| k.name != name)
 }
 const LOOK: &str = "ui.toml";
 const LETTERS: &str = "\
@@ -194,9 +194,9 @@ mod tests {
         let why = |name: &str| kind(name).err().unwrap().to_string();
         assert!(kind(DEFAULT).is_ok());
         assert!(why("chess").contains("There are: ") && why("chess").ends_with("skald new --list"));
-        assert!(moved("puzzle").ends_with("skald new mygame --example puzzle"));
-        for name in EXAMPLES.iter().filter(|n| KINDS.iter().all(|k| k.name != **n)) {
-            assert_eq!(why(name), moved(name));
+        assert!(moved("puzzle") && !moved("empty") && !moved("chess"));
+        for name in EXAMPLES.iter().filter(|n| moved(n)) {
+            assert!(why(name).ends_with(&format!("skald new mygame --example {name}")));
         }
         let stay = KINDS.iter().map(|k| k.name).filter(|n| !EXAMPLES.contains(n)).collect::<Vec<_>>();
         assert_eq!(stay, ["empty", "thirdperson", "topdown2d"]);
