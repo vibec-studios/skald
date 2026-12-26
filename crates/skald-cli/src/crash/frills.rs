@@ -46,6 +46,7 @@ pub fn left_out() -> Vec<Frill> {
     NOW.lock().map(|n| n.out.clone()).unwrap_or_default()
 }
 pub fn drawn_with(preset: &str) {
+    super::photo::preset(preset);
     LOW.store(preset == "low", Relaxed);
 }
 pub fn lost(why: &str) -> Option<String> {

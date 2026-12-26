@@ -1,4 +1,5 @@
 use super::Engine;
+use crate::crash::Seen;
 use anyhow::Result;
 use skald_gpu::Swapchain;
 use skald_render::{Camera, FlatView, Overlay, Renderer, View};
@@ -128,6 +129,9 @@ impl Engine {
         let (spare, rects) = {
             let w = self.game.world.borrow();
             let all = w.panes.rects();
+            let flat = views.first().is_some_and(|v| v.flat.is_some());
+            let scene = w.scene_name.clone();
+            crate::crash::seen(Seen { scene, size, scale: self.r.quality.scale, flat, out });
             (w.spare.clone(), if views.len() == all.len() { all } else { w.panes.layout.rects(views.len()) })
         };
         self.aside.things = views.iter().map(|v| v.instances.len() as u32).sum();
