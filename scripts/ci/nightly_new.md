@@ -8,7 +8,7 @@
 - [From 0.2 to 0.3](https://github.com/{repo}/blob/{commit}/docs/en/upgrade-to-0-3.md) is a new guide for games of an older version. The website and the guides show the editor as it looks today.
 - Repaired: `skald package add` waits up to 30 seconds for a virus scanner. The crowns of trees stay on their trunks in a gust, and shadows of single trees no longer go missing. The figures of all new games can be hit. The window for menus fits on small monitors.
 - [Your first game in the editor](https://github.com/{repo}/blob/{commit}/docs/en/first-game-editor.md) is a new guide: a court with walls, coins and a door, in about twenty minutes and nearly without typing. *Object* › *Figure to play* puts a figure into the scene that walks at once.
-- *New project* and `skald new --example` begin with a whole small game from the internet. The first one is `puzzle`, which was a kind of game inside the program before. [Examples](https://github.com/{repo}/blob/{commit}/docs/en/examples.md)
+- *New project* and `skald new --example` begin with a whole small game from the internet. The first one is `puzzle`. [Examples](https://github.com/{repo}/blob/{commit}/docs/en/examples.md)
 - The window for menus tries a screen with mouse and keys, and its blocks can be dragged, copied and pasted into another screen. A counter for coins needs no script.
 - `skald press` says who took each key, or why nobody did. `skald editor windows` tells an agent in words what the windows show, and `skald editor look` takes a picture of them.
 - A prefab gets a variant from its menu: it follows the first one and keeps only what you change in it.
