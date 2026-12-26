@@ -117,15 +117,9 @@ impl Stream {
             return;
         }
         let spans = model.pages.iter().map(|p| [p.need, p.needs]).collect();
-        match self.book.add(spans, model.needs.clone()) {
-            Some(first) => {
-                m.gpu.page_first = first;
-                self.owners.insert(first, id);
-            }
-            None => {
-                log::warn!("mesh '{}' cannot be shown, too much geometry is loaded at once", m.name);
-                m.gpu.node_count = 0;
-            }
+        match self.book.take_in(&mut m.gpu, spans, model.needs.clone()) {
+            Some(first) => drop(self.owners.insert(first, id)),
+            None => log::warn!("mesh '{}' cannot be shown, too much geometry is loaded at once", m.name),
         }
     }
     pub fn remove(&mut self, gpu: &Gpu, m: &mut GpuMesh) {
@@ -137,7 +131,7 @@ impl Stream {
             }
         }
         if m.gpu.page_count > 0 && self.owners.remove(&m.gpu.page_first).is_some() {
-            self.book.remove(m.gpu.page_first, m.gpu.page_count);
+            self.book.let_go(&m.gpu);
         }
         m.model = None;
     }
