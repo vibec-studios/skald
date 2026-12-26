@@ -6,7 +6,7 @@ $sum = '13E1EAC06EAE95235D9FC539479E76249AAE620073DB2A9F3724C25A4D92F48C'
 
 New-Item -ItemType Directory -Force "$place\out", "$place\mesa" | Out-Null
 icacls "$place" /grant '*S-1-5-32-545:(OI)(CI)M' /Q | Out-Null
-Copy-Item "$PSScriptRoot\*.py", "$PSScriptRoot\picture.ps1" $place
+Copy-Item "$PSScriptRoot\*.py", "$PSScriptRoot\picture.ps1", "$PSScriptRoot\press.ps1" $place
 
 $archive = Join-Path $env:RUNNER_TEMP 'mesa.7z'
 Invoke-WebRequest $mesa -OutFile $archive

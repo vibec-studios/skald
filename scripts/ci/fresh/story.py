@@ -4,6 +4,7 @@ import traceback
 from pathlib import Path
 
 import drawn
+import every
 import hub
 import leaving
 import lifting
@@ -19,6 +20,7 @@ PARTS = [
     (f"3. Skald {plan['new']} beside it", lifting.beside),
     ("4. The old game in the new editor", lifting.in_the_editor),
     ("5. The old game through the Hub", lifting.through_the_hub),
+    ("5b. Every kind of old game goes there and back", every.there_and_back),
     ("6. A new game, a few clicks, a finished game", making.new_game),
     ("7. The same with a card drawn by the processor", drawn.windows),
     ("8. Everything is removed", leaving.leave),

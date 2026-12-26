@@ -5,8 +5,8 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "out"
-QUIET = 0x08000000
+OUT = Path(os.environ.get("FRESH_OUT", HERE / "out"))
+QUIET = 0x08000000 if os.name == "nt" else 0
 
 
 class Said:

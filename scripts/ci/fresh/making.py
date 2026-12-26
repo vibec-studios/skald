@@ -53,9 +53,9 @@ def old_games(t):
     opens(t, "quest", f"editor_{old}")
 
 
-def opens(t, game, name, more=None):
+def opens(t, game, name):
     was = {w.at for w in screen.windows()}
-    said = t.hub("open", game, limit=240, more=more)
+    said = t.hub("open", game, limit=240)
     time.sleep(5)
     screen.picture(name)
     new = [w for w in screen.windows() if w.at not in was]
