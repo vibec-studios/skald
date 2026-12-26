@@ -109,8 +109,9 @@ def played(base, name, files):
         if name == "jumper":
             tab.put(0, tab.middle("jump"))
             by = far(tab, lambda d: d[1] > 0.6, secs=20)
+            down = tab.run(DOWN)
             tab.lift()
-            tell("jumper: the button jumps", by[1] > 0.6, f"{by} metres")
+            tell("jumper: the button jumps", by[1] > 0.6, f"{by} metres, {down} button down")
         menu(tab, name)
         tab.turn(SIDEWAYS)
         time.sleep(2)
