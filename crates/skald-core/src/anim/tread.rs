@@ -56,7 +56,7 @@ fn feel(f: &Frame, probe: Probe, at: Vec3, yaw: f32) -> Tread {
     let flat = (a.y - b.y).abs() < 0.12 * f.u;
     let (y, n) = if flat { ((a.y + b.y) * 0.5, (a.normal + b.normal).normalize_or(Vec3::Y)) } else { (top.y, Vec3::Y) };
     let normal = if n.y < 0.75 { n.lerp(Vec3::Y, 0.6).normalize() } else { n };
-    let sideways = f.i.hold.is_some_and(|h| h.walks);
+    let sideways = f.i.hold.is_some_and(|h| h.walks) && std::env::var_os("SKALD_OLD").is_none();
     let y = y + if sideways { edges(probe, Vec3::new(at.x, y, at.z), normal, ahead, away) } else { 0.0 };
     Tread { at: Vec3::new(at.x, y, at.z), normal, entity: top.entity, fresh: 0.2 }
 }
