@@ -66,7 +66,7 @@ pub fn pass(name: &str) -> &'static str {
         "Fewer or simpler models in view: lower count or far in [[scatter]], and use coarser models for leaves and grass"
     } else if is(&["characters", "skin"]) {
         "Fewer characters near the camera"
-    } else if is(&["particles", "smoke", "flow"]) {
+    } else if is(&["particles", "effects", "veils", "haze", "smoke", "flow"]) {
         "Fewer and shorter effects at once. Large smoke close to the camera costs most"
     } else if is(&["water", "waves", "river", "open sea", "moving water"]) {
         "Water that fills less of the picture, a larger cell in sim, or graphics.water = \"low\""

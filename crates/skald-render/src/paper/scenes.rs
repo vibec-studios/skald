@@ -1,4 +1,4 @@
-use super::{stage::Stage, state::state};
+use super::{burning::effects, stage::Stage, state::state};
 use crate::{
     AIR_CLOUDS, AIR_SKY, AIR_WEATHER, AirGpu, AirView, Art, Decal, FOREVER, Fit, FlatLook, FlatView, I_TERRAIN, Lamp,
     LayerGpu, Levels, MistGpu, Quality, RibbonVert, SparkView, Stamp, Tread, UiItem, View, WaterDesc, WaterSet,
@@ -221,8 +221,10 @@ fn an_intel_card_never_draws_onto_a_picture_that_it_computes() -> Result<()> {
     assert_eq!((last.rw.len(), last.compute().rw.len()), (0, 1));
     fill(s.view());
     s.view().air.gpu.stars = 1.0;
+    s.view().effects = effects();
     s.wood()?;
     s.frames(3)?;
+    assert_eq!((s.does("bent_fs"), s.does("haze_bend")), (1, 0), "heat is drawn onto the picture, not computed");
     let painted = ["stars_fs", "paint_fs", "fall_fs"].map(|n| s.does(n) > 0);
     assert_eq!((painted, s.does("shade_plain") > 0), ([true; 3], true));
     let both: Vec<_> = state().images.values().filter(|i| i.both).map(|i| i.name.clone()).collect();
