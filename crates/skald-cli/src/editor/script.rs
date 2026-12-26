@@ -96,7 +96,10 @@ fn twelve() -> u32 {
 impl dyn Hands + '_ {
     pub fn act(&mut self, s: Step) -> Result<()> {
         match s {
-            Step::Wait(n) => self.frames(n),
+            Step::Wait(n) => {
+                self.frames(n)?;
+                self.read_files()
+            }
             Step::Settle(most) => self.settle(most),
             Step::Click(s) => self.click(&s, PointerButton::Primary),
             Step::Menu(s) => self.click(&s, PointerButton::Secondary),

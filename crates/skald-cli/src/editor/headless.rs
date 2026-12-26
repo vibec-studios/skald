@@ -23,6 +23,8 @@ use std::{
     time::{Duration, Instant},
 };
 
+const READS: Duration = Duration::from_secs(10);
+
 pub struct Stage {
     pub front: Option<Front>,
     pub desk: Option<Desk>,
@@ -152,6 +154,14 @@ impl Hands for Stage {
                 f.frame(raw, self.o.size, &mut self.canvas, None)?;
             }
             self.switch()?;
+        }
+        Ok(())
+    }
+    fn read_files(&mut self) -> Result<()> {
+        let end = Instant::now() + READS;
+        while self.desk.as_ref().is_some_and(Desk::reads) && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(5));
+            self.frames(1)?;
         }
         Ok(())
     }

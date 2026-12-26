@@ -62,6 +62,7 @@ pub struct Files {
     changed: Receiver<PathBuf>,
     _watch: notify::RecommendedWatcher,
     open: BTreeMap<PathBuf, Instant>,
+    pub late: Duration,
 }
 impl Files {
     pub fn watch(root: &Workspace, game: &str) -> Result<Self> {
@@ -91,7 +92,7 @@ impl Files {
             std::fs::create_dir_all(&d)?;
             w.watch(&d, RecursiveMode::NonRecursive)?;
         }
-        Ok(Self { game, packages, named, changed, _watch: w, open: BTreeMap::new() })
+        Ok(Self { game, packages, named, changed, _watch: w, open: BTreeMap::new(), late: Duration::ZERO })
     }
     pub fn collect(&mut self) {
         while let Ok(p) = self.changed.try_recv() {
@@ -115,7 +116,8 @@ impl Files {
         self.collect();
         let wait = |p: &Path| {
             let text = p.extension().is_some_and(|e| ["toml", "luau", "talk", "slang"].iter().any(|x| e == *x));
-            Duration::from_millis(if text { 120 } else { 500 })
+            let usual = Duration::from_millis(if text { 120 } else { 500 });
+            if self.kind(p) == Some(Kind::Materials) { usual.max(self.late) } else { usual }
         };
         if self.open.iter().any(|(p, t)| t.elapsed() < wait(p)) {
             return None;

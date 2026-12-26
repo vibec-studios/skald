@@ -32,6 +32,7 @@ use std::{
 
 const SIZE: [u32; 2] = [1600, 900];
 const SHARPEN: Duration = Duration::from_millis(150);
+const LATE: Duration = Duration::from_secs(3);
 
 pub struct Desk {
     pub shell: Shell,
@@ -82,6 +83,9 @@ impl Desk {
             ed.recall_breakpoints();
         }
         (dev.light, dev.still) = (true, true);
+        if gpu.is_paper() {
+            dev.hold_materials(LATE);
+        }
         let mut d = Self {
             painter: Painter::new(&gpu, boot::shaders_on(&gpu, root))?,
             shell: Shell::new(ed, fixed),
@@ -127,6 +131,9 @@ impl Desk {
         };
         let job = std::thread::Builder::new().name("loading".into()).stack_size(8 << 20).spawn(work);
         self.job = Some(job.expect("Thread"));
+    }
+    pub fn reads(&self) -> bool {
+        !self.dev.is_settled()
     }
     pub fn waits(&self) -> bool {
         let loads = self.job.is_some() || self.dev.waits() || self.snap.waits() || self.glances.waits();

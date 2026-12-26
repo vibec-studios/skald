@@ -890,7 +890,7 @@ The same key can do different things in different windows: Ctrl+Shift+F aligns w
 | `project` | open the project in this folder, also from the window with the projects |
 | `panel` | id of a panel to bring to the front, for example `sound` |
 | `camera` | `pos`, `target` |
-| `wait` | frames, 60 per second |
+| `wait` | frames, 60 per second. Then the editor finishes reading files that have just changed, for at most 10 seconds |
 | `settle` | wait until everything is loaded and every preview is drawn, at most this many seconds |
 | `see`, `miss` | this text must be visible, must not be visible |
 | `eval` | Luau in the world that is visible, `is` is the expected result |
@@ -928,7 +928,7 @@ What a panel paints itself needs a name, otherwise neither a test nor a screen r
 
 `skald edit --no-gpu --script steps.json` runs the same editor and the same game without drawing them, in a few seconds and on any computer. A click into the picture is answered from the triangles of the models. `shot` is left out and listed under `skipped`, `drawn` counts how often the picture of the scene would have been drawn anew. Rewinding, playing with several players on one computer, clicks into the picture of a 2D scene and previews need a graphics card. While it runs it takes the commands for [objects](cli.md#skald-object-component-prefab-data-edit-git-editor) and [files](cli.md#skald-file) from other programs, like the editor with a window. Commands about the running game that answer in words work too, such as `skald describe`, `skald query`, `skald press` and `skald eval`: [the same ones as in `skald dev` without a graphics card](cli.md#without-a-graphics-card). The first of them takes a moment longer, since the game is loaded once more for it. Those that need a picture such as `skald look` it refuses and names another way.
 
-`--no-gpu` never loads a model or a material, so it does not notice a model that needs a material nobody has. `skald edit --paper --script steps.json` does: it is the editor as it runs on a graphics card, with all its loading and every pass of the picture, on a [card made of paper](architecture.md#the-list-of-a-frame) that accepts everything and draws nothing. Whatever would end the editor on a real card before the first pixel ends it there too, and a run that leaves a game that does not load fails. It takes a few times as long. `shot` is left out here as well, and `rest` does not work.
+`--no-gpu` never loads a model or a material, so it does not notice a model that needs a material nobody has. `skald edit --paper --script steps.json` does: it is the editor as it runs on a graphics card, with all its loading and every pass of the picture, on a [card made of paper](architecture.md#the-list-of-a-frame) that accepts everything and draws nothing. Whatever would end the editor on a real card before the first pixel ends it there too, and a run that leaves a game that does not load fails. New materials always arrive there three seconds late, after whatever wears them: with a real card that happens only now and then. It takes a few times as long. `shot` is left out here as well, and `rest` does not work.
 
 ### A test of the editor
 

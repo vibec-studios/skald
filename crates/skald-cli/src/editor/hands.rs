@@ -52,6 +52,9 @@ pub trait Hands {
     fn frames(&mut self, n: u32) -> Result<()>;
     fn settle(&mut self, most: f32) -> Result<()>;
     fn shot(&mut self, p: &Path) -> Result<()>;
+    fn read_files(&mut self) -> Result<()> {
+        Ok(())
+    }
     fn rest(&mut self, _seconds: f32) -> Result<Rest> {
         bail!("only a run with --no-gpu counts frames")
     }
