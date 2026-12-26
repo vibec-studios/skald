@@ -110,6 +110,12 @@ impl Lasting {
     pub fn took(&self) -> f64 {
         self.den.took()
     }
+    pub fn is_safe(&self, count: u64) -> bool {
+        self.den.saved() >= count
+    }
+    pub fn next_save(&self) -> u64 {
+        self.count + 1
+    }
     fn pass(&mut self, now: Time) {
         let dt = now.saturating_sub(self.seen.unwrap_or(now)) as f64 / 1e6;
         self.seen = Some(now);
