@@ -6,6 +6,9 @@ use super::{
 use crate::phys::Ground;
 use glam::{Quat, Vec3};
 
+const HALF: f32 = 0.045;
+const HIGH: f32 = 0.2;
+
 pub type Probe<'a> = &'a dyn Fn(f32, f32, f32) -> Ground;
 
 #[derive(Clone, Copy, Debug)]
@@ -53,7 +56,17 @@ fn feel(f: &Frame, probe: Probe, at: Vec3, yaw: f32) -> Tread {
     let flat = (a.y - b.y).abs() < 0.12 * f.u;
     let (y, n) = if flat { ((a.y + b.y) * 0.5, (a.normal + b.normal).normalize_or(Vec3::Y)) } else { (top.y, Vec3::Y) };
     let normal = if n.y < 0.75 { n.lerp(Vec3::Y, 0.6).normalize() } else { n };
+    let sideways = f.i.hold.is_some_and(|h| h.walks);
+    let y = y + if sideways { edges(probe, Vec3::new(at.x, y, at.z), normal, ahead, away) } else { 0.0 };
     Tread { at: Vec3::new(at.x, y, at.z), normal, entity: top.entity, fresh: 0.2 }
+}
+fn edges(probe: Probe, at: Vec3, normal: Vec3, ahead: Vec3, away: f32) -> f32 {
+    let (side, unit) = (ahead.cross(Vec3::Y) * HALF, ahead.length());
+    let more = |side: Vec3| {
+        let p = at + side;
+        probe(p.x, p.z, away).y - at.y + side.dot(normal) / normal.y
+    };
+    [side, -side].map(more).into_iter().filter(|h| *h < HIGH * unit).fold(0.0, f32::max)
 }
 fn keep(t: &mut Tread, f: &Frame, probe: Probe, (at, yaw): (Vec3, f32), slack: f32, new: &mut bool) -> Tread {
     t.fresh -= f.dt;

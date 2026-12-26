@@ -96,6 +96,7 @@ impl Squeeze {
             && let Some(g) = cx.gap(me.pos + self.dir * 0.4 * s, self.dir).filter(|g| g.width < 1.2 * s)
         {
             self.front = Some(g.mid - self.n * g.width * 0.5);
+            side = (g.mid - me.pos).reject_from(self.dir).with_y(0.0) * damp(6.0, dt);
         }
         let old = me.pos;
         let (to, _) = cx.feel.drift(&slim, me.pos + up, self.dir * self.v * dt + side);
