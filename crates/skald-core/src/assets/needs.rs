@@ -263,7 +263,7 @@ mod tests {
         a.folder.game = d.join("game");
         let miss = ["model 'chair'".to_string()];
         assert!(!a.missing(&miss).contains("a link"), "{}", a.missing(&miss));
-        link(&d.join("elsewhere"), &d.join("game/models"));
+        link(&d.join("elsewhere"), &d.join("game").join("models"));
         assert!(!a.missing(&miss).contains("a link"), "{}", a.missing(&miss));
         fs::remove_dir(d.join("elsewhere")).unwrap();
         let told = a.missing(&miss);
