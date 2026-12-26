@@ -84,6 +84,9 @@ impl World {
         through(self.tend_zones_in_pieces(a, now))
     }
     pub(super) async fn tend_zones_in_pieces(&mut self, a: &Assets, now: bool) -> Result<()> {
+        if crate::FLAT {
+            return Ok(());
+        }
         let eye = self.seen_from.unwrap_or(self.cam.pos);
         let now = now || eye.distance(self.eye) > JUMP;
         self.follow_speed(eye, now);

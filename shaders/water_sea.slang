@@ -26,7 +26,7 @@ WOut sea_vs(uint vi: SV_VertexID, uint ii: SV_InstanceID) {
     WOut o = {};
     o.pos = float4(0, 0, -1, 1);
     float3 mid = float3(tile.x + size * .5, l->level, tile.y + size * .5);
-    bool ocean = l->ocean != nullptr;
+    bool ocean = l->sea != 0;
     float room = size * .72 + 6 + (ocean ? l->ocean->height * 1.2 : 0);
     for (int k = 0; k < 4; k++)
         if (dot(f->frustum[k].xyz, mid) + f->frustum[k].w < -room) return o;

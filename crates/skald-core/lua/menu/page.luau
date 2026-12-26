@@ -22,19 +22,27 @@ function S.pick(keys)
     return out
 end
 
+function S.tabs(wanted)
+    local out = {}
+    for _, g in settings:groups() do
+        if not g.empty and (not wanted or table.find(wanted, g.name)) then
+            table.insert(out, { name = g.name, label = g.label, at = 1, top = 0 })
+        end
+        if g.name == "controls" and (not wanted or table.find(wanted, "keys")) then
+            table.insert(out, { name = "keys", label = B.say("keys"), at = 1, top = 0, keys = true })
+        end
+    end
+    return out
+end
+
 function S.open(o)
     o = o or {}
     local p = setmetatable({ full = true, blur = 1, live = o.live, by = o.by, tab = 1, x = 0, tabs = {} }, S)
     p.on_close, p.title = o.closed, o.title
     if o.only then p.tabs = { { name = "only", only = o.only, at = 1, top = 0 } } end
-    for _, g in settings:groups() do
-        if o.only then break end
-        if not o.tabs or table.find(o.tabs, g.name) then
-            table.insert(p.tabs, { name = g.name, label = g.label, at = 1, top = 0 })
-        end
-        if g.name == "controls" and not (o.tabs and not table.find(o.tabs, "keys")) then
-            table.insert(p.tabs, { name = "keys", label = B.say("keys"), at = 1, top = 0, keys = true })
-        end
+    if not o.only then
+        p.tabs = S.tabs(o.tabs)
+        if #p.tabs == 0 then p.tabs = S.tabs() end
     end
     for i, t in p.tabs do
         if t.name == o.tab then p.tab = i end

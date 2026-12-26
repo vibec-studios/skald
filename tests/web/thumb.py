@@ -1,6 +1,7 @@
-import time
+import base64, time
 
 import look
+import watch
 from trouble import Page
 
 COUNT = """
@@ -31,6 +32,10 @@ class Phone(Page):
             super().cdp("Emulation.setTouchEmulationEnabled", enabled=True, maxTouchPoints=5)
             super().cdp("Emulation.setUserAgentOverride", userAgent=AGENT)
         return super().cdp(cmd, **params)
+
+    def page(self, name):
+        picture = super().cdp("Page.captureScreenshot", format="png")["data"]
+        (watch.OUT / f"{name}.png").write_bytes(base64.b64decode(picture))
 
     def turn(self, size):
         way = {"type": "portraitPrimary", "angle": 0} if size == UPRIGHT else {"type": "landscapePrimary", "angle": 90}

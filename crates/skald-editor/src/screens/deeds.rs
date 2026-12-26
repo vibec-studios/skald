@@ -85,16 +85,21 @@ pub fn wrap(cx: &mut Cx, kind: Kind) {
     warn(cx, answer.as_ref());
     choose(cx, answer);
 }
-pub fn rename(cx: &mut Cx, name: &str) {
-    let Some(what) = cx.ed.screens.pick.clone() else { return };
+pub fn rename(cx: &mut Cx, what: &str, name: &str) {
     let answer = act(cx, "object.rename", json!({ "what": what, "name": name }));
     warn(cx, answer.as_ref());
     choose(cx, answer);
 }
 pub fn ask_name(cx: &mut Cx) {
-    let Some(name) = cx.ed.screens.picked().map(|b| b.last().to_string()) else { return };
+    let Some(b) = cx.ed.screens.picked() else { return };
+    let (screen, what, name) = (cx.ed.screens.file.clone(), b.name.clone(), b.last().to_string());
     let hint = "Unique among its brothers. Scripts that name the block are not changed, a message lists them";
-    cx.ed.prompt = Some(Prompt::new("Rename block", hint, &name, rename));
+    cx.ed.prompt = Some(Prompt::new("Rename block", hint, &name, move |cx, name| match cx.ed.screens.file == screen {
+        true => rename(cx, &what, name),
+        false => {
+            cx.ed.toasts.add(Tone::Bad, format!("Nothing was renamed, the screen '{screen}' is not open any more"))
+        }
+    }));
 }
 pub fn warn(cx: &mut Cx, answer: Option<&Answer>) {
     for text in answer.iter().flat_map(|a| &a.warnings) {

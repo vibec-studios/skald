@@ -24,7 +24,7 @@ pub const SAVE: (&str, &str) = ("spielstand.json", "save.json");
 pub const HERO: (&str, &str) = ("held", "hero");
 
 pub const PACK: &str = "skald/pack";
-pub const FIGHTS: [&str; 6] = ["skald/combat", "skald/ai", "skald/ability", "skald/shooter", PACK, "skald/mount"];
+pub const FIGHTS: [&str; 4] = ["skald/combat", "skald/ai", "skald/ability", "skald/shooter"];
 pub const EFFECT_KEYS: [&str; 3] = ["kind", "effect", "fx"];
 pub const SOUND_KEYS: [&str; 2] = ["sound", "swing"];
 pub const FIGURE_KEYS: [&str; 14] =

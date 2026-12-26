@@ -44,6 +44,8 @@ struct Set {
     Tide* tide;
     uint lace;
     float eye_level;
+    uint moves;
+    uint pad;
 };
 struct Push {
     Frame* f;

@@ -148,7 +148,7 @@ gpu! { pub struct WaterSetGpu {
     wdepth: u32, wflow: u32, wnormal: u32, wuv: u32, prev_hdr: u32, prev_depth: u32,
     wave_a: [u32; 3], wave_b: [u32; 3], ripple: u32, ripple_pos: [f32; 2], ripple_size: f32, under: f32,
     river: u32, ground: u32, falls: u64, falls_n: u32, mask_out: u32, above: u32, own: u32,
-    tide: u64, lace: u32, eye_level: f32,
+    tide: u64, lace: u32, eye_level: f32, moves: u32, pad: u32,
 } }
 
 pub fn rows(m: &Mat4) -> [[f32; 4]; 3] {

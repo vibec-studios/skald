@@ -2,6 +2,7 @@ use crate::named::Named;
 use crate::{
     action,
     editor::{Ask, Cx},
+    packages::repair,
     panel::{Home, Panel, PanelInfo},
     pictures,
     theme::{self, icons, logo, widgets},
@@ -69,6 +70,7 @@ impl Panel for Start {
                     ui.add_space(26.0);
                     self.head(ui, cx);
                     ui.add_space(22.0);
+                    repair::note(ui, cx);
                     head_line(ui, "Scenes");
                     self.cards(ui, cx, wide);
                     ui.add_space(20.0);

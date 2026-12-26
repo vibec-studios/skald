@@ -135,3 +135,23 @@ fn check_luau_only_reads() {
     place.put(file, "return {}");
     assert_eq!(place.packages("plain"), "");
 }
+#[test]
+fn markers_of_the_game_itself_are_known() {
+    let place = Place::new("marks");
+    let hears = |mark: &str| {
+        let text = format!("on(\"anim\", function(ev)\n    if ev.name == \"{mark}\" then print(1) end\nend)\n");
+        place.put("games/plain/scripts/start.luau", &text);
+        let a = Assets::open(&Workspace::shared(HOME, &place.0), "plain").unwrap();
+        assert!(a.packs.list.iter().all(|p| p.dir != a.game));
+        marks::hints(&a).join("\n")
+    };
+    for dir in ["anims", "dist"] {
+        fs::create_dir_all(place.0.join("games/plain").join(dir)).unwrap();
+    }
+    place
+        .put("games/plain/anims/hero.toml", "[a]\nevent = [{ t = 0.1, name = \"an\" }, { t = 0.2, name = \"aus\" }]\n");
+    place.put("games/plain/dist/old.toml", "[a]\nevent = [{ t = 0.1, name = \"gone\" }]\n");
+    assert_eq!((hears("an"), hears("aus")), (String::new(), String::new()));
+    let gone = hears("gone");
+    assert!(gone.starts_with("Hint: scripts/start.luau:2 waits for the marker 'gone'"), "{gone}");
+}

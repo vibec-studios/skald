@@ -64,7 +64,7 @@ impl World {
     async fn furnish_ground(&mut self, a: &Assets, born: &mut Vec<(u32, String)>) -> Result<()> {
         let w = self;
         let mut soil = None;
-        for s in w.scene.scatter.clone() {
+        for s in w.scene.scatter.clone().into_iter().filter(|_| !crate::FLAT) {
             let first = w.next;
             let field = w.scatter(a, &s, &mut soil)?;
             w.grown.push((first, w.next, field));
@@ -73,6 +73,9 @@ impl World {
         w.lay_maps(|id, d| born.push((id, key(d)))).await
     }
     pub(super) async fn load_walls(&mut self, a: &Assets) -> Result<()> {
+        if crate::FLAT {
+            return Ok(());
+        }
         let solid: BTreeSet<String> = self.scene.walls().filter(|m| !self.phys.has_mesh(m)).cloned().collect();
         let solid: Vec<_> = solid.into_iter().collect();
         let mut hull: BTreeSet<String> = self.scene.solids("hull").cloned().collect();

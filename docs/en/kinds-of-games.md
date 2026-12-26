@@ -68,6 +68,7 @@ The name becomes the folder, and the title too, with a capital letter and with s
 | `scenes/start.toml`, `scenes/start/*.toml` | Light, camera, things. The files in the folder belong to the same scene | all, the folder where a scene is long |
 | `scripts/start.luau` | The rules. Further files beside it are loaded with `require("name")` | all |
 | `input.toml` | Keys and gamepad | all |
+| `ui.toml` | The edge of letters, later your own [fonts, styles and icons](ui.md#text) | all |
 | `materials.toml`, `models/`, `textures/` | Surfaces and models, generated once, from then on ordinary files | 3D kinds |
 | `sprites/`, `tiles/` | Pictures and tiles | 2D kinds |
 | `sounds/` | Generated sounds | all but `empty` and `thirdperson` |

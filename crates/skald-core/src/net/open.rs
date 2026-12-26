@@ -1,7 +1,7 @@
 use super::{
     Deed, Follow, Net, Player, Role, Serve, Watch, address::address, mates::MATES, port, roll::Way, serve::grace,
 };
-use anyhow::{Result, bail};
+use anyhow::{Result, bail, ensure};
 use skald_net::{
     directory::Listing,
     door::{Guest, Host, Info, Rules as House, Wish, number, password},
@@ -62,6 +62,7 @@ pub(super) fn local_only() -> bool {
 }
 impl Net {
     pub fn host(&mut self, o: HostOpts) -> Result<()> {
+        ensure!(!crate::FLAT, "net.host needs a line to other computers, and this program has none");
         if self.is_busy() {
             bail!("net.host: this game already has a connection, call net.leave() first");
         }
@@ -144,6 +145,7 @@ impl Net {
         self.me.and_then(|k| self.players[k].as_ref()).map_or("Player".into(), |p| p.name.clone())
     }
     pub fn join(&mut self, to: &str, o: JoinOpts) -> Result<()> {
+        ensure!(!crate::FLAT, "net.join needs a line to other computers, and this program has none");
         if self.is_busy() {
             bail!("net.join: this game already has a connection, call net.leave() first");
         }

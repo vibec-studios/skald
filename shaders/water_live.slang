@@ -26,6 +26,8 @@ struct Live {
     float4 area;
     float2 lo, hi;
     Ocean* ocean;
+    uint sea;
+    uint pad;
 };
 struct Hull {
     float3 pos;

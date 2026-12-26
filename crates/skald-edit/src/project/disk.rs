@@ -46,6 +46,12 @@ impl Project {
     pub fn save_whole(&mut self) -> Result<Saved> {
         self.save_as(true)
     }
+    pub fn save_only(&mut self, file: &str) -> Result<()> {
+        while self.is_open() {
+            self.commit();
+        }
+        self.put_down(file)
+    }
     fn save_as(&mut self, whole: bool) -> Result<Saved> {
         while self.is_open() {
             self.commit();

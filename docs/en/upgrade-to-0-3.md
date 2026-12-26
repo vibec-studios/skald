@@ -8,7 +8,7 @@ Make a copy of the folder of the game first, or commit it. Skald keeps the old f
 
 ## With the editor
 
-Open the game in the new editor. If it needs something, it says so in the picture:
+Open the game in the new editor. If it needs something, it says so on the page *Start* and in the picture of the scene:
 
 - *Bring the game up to date* does everything of the next section.
 - *Add the package platformer*, or another name, appears if the game only lacks a [package](packages.md).
@@ -49,9 +49,10 @@ It rewrites scenes, prefabs and scripts. Comments and order stay. [From the old 
 
 ## What is left for you
 
-The answer of `skald upgrade` has a list `look_at`, with file, line and reason. Mostly it is empty. Otherwise it names what no program can decide:
+The answer of `skald upgrade` has a list `look_at`, with file, line and reason. Mostly it is empty. Otherwise it names what no program can decide. What may stop the game comes first, and what is the same in many places is one entry with all of them in `also`:
 
 - a script that puts names together while it runs
+- a clip whose [markers your scripts read](changed-names.md#markers-that-your-scripts-read) in their own way: it has the old and the new names now, and works
 - a program of your own that writes scenes: it has to write the new names too
 - a sound that is not in the folder of the game: `hieb.wav` for a blow is called `swing.wav` now, also where a program fetches it from
 - a package you copied into `packages/`: it stays as it is, `skald package update` takes a newer one

@@ -555,7 +555,7 @@ The screen is always 1080 units high and `ui.width` wide, whatever the resolutio
 
 | Method | |
 |---|---|
-| `ui:text(x, y, text, { size, color, align, spacing, shadow, outline, weight })` | `y` is the baseline, `align` 0, 0.5 or 1. Returns the width. Default size 22. `weight = 0.1` thickens the strokes, which helps text below size 16. `outline = 0.07` draws a dark edge, as a share of the size and at most 0.12, so that text can be read on any ground. |
+| `ui:text(x, y, text, { size, color, align, spacing, shadow, outline, weight })` | `y` is the baseline, `align` 0, 0.5 or 1. Returns the width. Default size 22. `weight = 0.1` thickens the strokes, which helps text below size 16. `outline = 0.07` draws a dark edge, as a share of the size and at most 0.12, so that text can be read on any ground. Without it `text_outline` of [`ui.toml`](ui.md#text) counts, 0.04 in a new game. |
 | `ui:measure(text, size, spacing)` | Width |
 | `ui:wrap(text, size, max)` | List of lines |
 | `ui:rect(x, y, w, h, color, radius, soft)` | |
@@ -876,7 +876,7 @@ What each of them means is in [Cars](cars.md#entitycar-in-scripts), those for a 
 | `settings:get(key)`, `settings:set(key, value)`, `settings:reset(what)` | [Options of the player](settings.md#settings-in-scripts) |
 | `settings:groups()`, `settings:list(group)`, `settings:save_point()`, `settings:restore(point)`, `settings:stats()`, `settings:detect()` | For a menu of your own |
 | `settings:actions()`, `settings:bind(…)`, `settings:unbind(…)`, `settings:reset_keys(…)`, `settings:clashes(…)`, `settings:key_name(…)`, `settings:listen(device)`, `settings:heard()` | Keys |
-| `settings.language`, `settings.playstation` | |
+| `settings.language`, `settings.playstation`, `settings.pads` | |
 | `facts.name`, `facts.group.name = value`, `facts()`, `facts:has(name)` | [What is true in the story](quests.md#facts): read, write, all of it as a table. `has` answers 1 for a fact, 2 for a group of facts, nil for neither |
 | `language.now`, `language.source`, `language.all`, `language:set(code)` | The language of the [texts](texts.md), the one the game is written in, all there are |
 | `tape:keep(secs)`, `tape:play{ ago, secs, speed, hide }`, `tape:stop()`, `tape:note(name, data)`, `tape:pose(e, ago)`, `tape:into(f)`, `tape.on`, `tape.time`, `tape.bytes` | The [last seconds](matches.md#tape) once more |
