@@ -14,16 +14,18 @@ one() {
     echo "== $name: $*"
     for t in 2 4 6 10 14 20; do
         sleep $((t - ${last:-0})); last=$t
-        import -window root "$out/$name-$t.png" 2> /dev/null
+        timeout 10 import -window root "$out/$name-$t.png" 2> /dev/null
         id=$(xwininfo -root -tree | grep -E '"(Meadow|.*Skald.*|vkcube|VkCube)"' | awk '{print $1}' | head -1)
-        state=$(xwininfo -id "$id" 2> /dev/null | grep -E "Map State|Depth|Width|Height" | tr -s ' ' | tr '\n' ' ')
-        inside=$(xwd -id "$id" -silent 2> /dev/null | convert xwd:- -format %k info: 2> /dev/null)
+        [ -n "$id" ] || { echo "$t s: root $(identify -format %k "$out/$name-$t.png"), no window"; continue; }
+        state=$(timeout 5 xwininfo -id "$id" 2> /dev/null | grep -E "Map State|Depth|Width|Height" | tr -s ' ' | tr '\n' ' ')
+        inside=$(timeout 10 xwd -id "$id" -silent 2> /dev/null | convert xwd:- -format %k info: 2> /dev/null)
         echo "$t s: root $(identify -format %k "$out/$name-$t.png"), window $inside, $state"
     done
     last=0
-    kill "$p" 2> /dev/null; sleep 1; kill -9 "$p" 2> /dev/null; tail -12 "$out/$name.txt"; kill "$x"; sleep 1
+    kill "$p" 2> /dev/null; sleep 1; kill -9 "$p" 2> /dev/null; grep -v -i alsa "$out/$name.txt" | tail -12; kill "$x"; sleep 1
 }
 one cube no vkcube
+one edit no "$S" edit --mute
 one plain no "$S" play --mute --size 1280x720
 one manager yes "$S" play --mute --size 1280x720
 one unsynced no "$S" play --mute --size 1280x720 --no-vsync
