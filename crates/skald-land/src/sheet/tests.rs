@@ -3,7 +3,7 @@ use crate::{
     Land, LandDesc, Sources,
     land::{Use, tests::valley},
 };
-use glam::{Vec3, Vec3Swizzles};
+use glam::{Vec2, Vec3, Vec3Swizzles};
 
 fn land(t: &str) -> Land {
     let d = LandDesc::parse(&[("a".into(), format!("size = 512\ngrid = 2\nbase = 10\n{t}"))]).unwrap();
