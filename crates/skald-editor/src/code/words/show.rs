@@ -58,7 +58,8 @@ impl Words {
         let list = self.list.as_mut()?;
         let jumps = std::mem::take(&mut list.jumps);
         let mut hit = None;
-        ScrollArea::vertical().id_salt("words").auto_shrink(false).max_height(high).show(ui, |ui| {
+        let area = ScrollArea::vertical().id_salt("words").auto_shrink(false);
+        area.min_scrolled_height(high).max_height(high).show(ui, |ui| {
             for (n, word) in list.found.all.iter().enumerate() {
                 let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), ROW), Sense::click());
                 let on = n == list.at;
@@ -77,10 +78,10 @@ impl Words {
                 let name = ui.painter().layout_no_wrap(word.name.clone(), font, color);
                 let left = r.left() + 6.0;
                 let room = r.right() - left - name.size().x - 14.0;
-                let kind = widgets::cut(ui, &word.kind, 11.5, theme::FAINT, room);
+                let kind = widgets::cut(ui, &word.kind, 11.5, theme::WEAK, room);
                 let to = left + name.size().x + 8.0;
                 ui.painter().galley(egui::pos2(left, r.center().y - name.size().y / 2.0), name, color);
-                ui.painter().galley(egui::pos2(to, r.center().y - kind.size().y / 2.0), kind, theme::FAINT);
+                ui.painter().galley(egui::pos2(to, r.center().y - kind.size().y / 2.0), kind, theme::WEAK);
                 if resp.clicked() {
                     hit = Some(n);
                 }

@@ -64,7 +64,8 @@ impl Words {
             return;
         }
         let hit = |key| ui.input_mut(|i| i.count_and_consume_key(Modifiers::NONE, key));
-        self.asked |= ui.input_mut(|i| i.consume_key(Modifiers::CTRL, Key::Space));
+        let opens = [Modifiers::COMMAND, Modifiers::CTRL];
+        self.asked |= ui.input_mut(|i| opens.iter().any(|m| i.consume_key(*m, Key::Space)));
         if self.is_open() && hit(Key::Escape) > 0 {
             return self.close();
         }
