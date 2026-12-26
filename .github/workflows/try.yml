@@ -1,0 +1,38 @@
+name: Upgrade of the demos
+on:
+  push:
+    branches: ["try-upgrade-0-3"]
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 1
+  CARGO_TERM_COLOR: never
+jobs:
+  lift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v7
+      - id: tools
+        uses: ./.github/actions/setup
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: tests-Linux-${{ steps.tools.outputs.rust }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: |
+            tests-Linux-${{ steps.tools.outputs.rust }}-${{ hashFiles('Cargo.lock') }}-
+            tests-Linux-${{ steps.tools.outputs.rust }}-
+      - run: |
+          python3 scripts/ci/stamp.py restore
+          cargo build --locked --profile fast -p skald-cli --bins
+          df -h . | tail -1
+      - run: bash try/lift.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lifted
+          path: target/lifted
+          retention-days: 5
