@@ -115,3 +115,13 @@ then = "A trial, for 2D games only."
 file = "site/index.html"
 now = "In the nightly build you accept or reject each of them"
 then = "You accept or reject each of them"
+
+[[text]]
+file = "README.md"
+now = "still change without notice, and nothing converts an old game for you."
+then = "still change without notice. A game from 0.2 comes along with [one command](docs/en/upgrade-to-0-3.md)."
+
+[[text]]
+file = "README.md"
+now = "3D needs a card with mesh shaders and ray tracing (RTX 20, RX 6000, Arc A or newer), without a fallback for older ones."
+then = "3D is made for cards with mesh shaders and ray tracing (RTX 20, RX 6000, Arc A or newer). Older ones draw it in a simpler way that is new and hardly tried."
