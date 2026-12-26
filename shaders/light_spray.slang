@@ -73,7 +73,7 @@ Wet froth_at(Frame* f, Fall a, uint vi, uint who) {
     float sun = sun_in_air(f, mid, a.width * .3) * saturate(f->sun_dir.y);
     float3 c = ambient_foam(f, mid, normalize(f->cam - mid)) * .8 + f->sun_color * sun * .24;
     o.uv = q;
-    o.seed = -1 - who;
+    o.seed = -1 - float(who);
     o.pos = mul(f->vp, float4(at, 1));
     o.w = o.pos.w;
     o.color = float4(c, .85);
