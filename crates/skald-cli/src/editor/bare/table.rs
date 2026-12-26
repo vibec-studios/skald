@@ -6,6 +6,7 @@ use super::super::{
     play::{begun, opened, paused, playing, pose, stopped},
     views::Views,
 };
+use super::seat::Seat;
 use crate::dev::{By, Dev};
 use anyhow::{Result, anyhow, bail};
 use skald_core::{
@@ -35,13 +36,14 @@ pub struct Table {
     a: Assets,
     pub game: Game,
     parked: Option<Game>,
-    halt: Halt,
+    pub(super) halt: Halt,
     missed: bool,
     steps: u32,
     stage: Stage,
     pub views: Views,
     pub next: Option<Option<PathBuf>>,
-    dev: Option<Dev>,
+    pub(super) dev: Option<Dev>,
+    pub(super) seat: Seat,
     glances: Glances,
 }
 fn live<'a>(a: &'a mut Assets, game: &'a mut Game) -> Live<'a> {
@@ -88,6 +90,7 @@ impl Table {
             views: Views::default(),
             next: None,
             dev,
+            seat: Seat::default(),
             glances: Glances::default(),
         })
     }
@@ -116,7 +119,7 @@ impl Table {
     fn obey(&mut self) {
         let Some(dev) = &mut self.dev else { return };
         self.views.stir(obey(dev, &mut self.shell.ed, Some(&*self.game.world), &mut self.glances));
-        dev.refuse("needs an editor with a graphics card, this one runs with --no-gpu");
+        self.live();
     }
     fn follow(&mut self) -> bool {
         let changed = self.shell.ed.sync(&mut live(&mut self.a, &mut self.game));
@@ -224,7 +227,7 @@ impl Table {
             self.tell(r);
         }
     }
-    fn rebuild(&mut self) {
+    pub(super) fn rebuild(&mut self) {
         self.missed = self.shell.ed.play.on();
         if self.missed {
             return;

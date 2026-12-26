@@ -6,6 +6,7 @@ local INKS = { color = true, fill = true, line = true, tint = true }
 local APART = { name = true, kind = true, key = true, narrow = true, when = true }
 APART.text, APART.each, APART.flow = true, true, true
 local NONE = {}
+local EMPTY = { number = 0, boolean = false, string = "", table = NONE }
 local function nothing() end
 
 local function look(scope, name)
@@ -189,6 +190,17 @@ function S.open(name, parts)
         return make(screen, root, { values = v or NONE }, root.b.name)
     end
     return build, o
+end
+function S.start(name)
+    if U.shown(name) then return end
+    local kinds = data("screens/" .. name).preview or NONE
+    local values = setmetatable({}, {
+        __index = function(_, key)
+            local v = store[key]
+            return if v == nil then EMPTY[type(kinds[key])] else v
+        end,
+    })
+    U.show(name, U.screen(name, { values = values }))
 end
 
 return S

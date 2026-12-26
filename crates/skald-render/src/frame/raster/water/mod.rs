@@ -1,10 +1,11 @@
 mod bed;
 mod pieces;
+mod spray;
 #[cfg(test)]
 mod tests;
 
 use crate::{
-    View, WaterSet,
+    Level, View, WaterSet,
     frame::{Ctx, mips::mips, pipes::F16},
     gpu_types::FrameGpu,
 };
@@ -14,6 +15,7 @@ use bytemuck::{Pod, Zeroable};
 use pieces::{Frame, Piece, SIDE, seen};
 use skald_draw::{Blend, Depth, Draw, Format, Go, Pass, Plan, Step, Target};
 use skald_gpu::{Bound, Cmd, Gpu, Image, ImageDesc, Pipe, Pipelines, Steps, vk};
+use spray::Spray;
 use std::sync::Arc;
 
 const TILE: u32 = 256;
@@ -39,6 +41,7 @@ pub struct Water {
     tile: Option<Image>,
     fresh: bool,
     face: Option<[Image; 2]>,
+    spray: Spray,
 }
 pub struct Shown {
     pools: Vec<Pool>,
@@ -49,11 +52,12 @@ pub struct Shown {
 impl Water {
     pub fn new(pl: &mut Pipelines) -> Result<Self> {
         let (steps, waves) = (Steps::later(pl, pass()?), Steps::later(pl, tile()?));
-        Ok(Self { steps, waves, bed: None, tile: None, fresh: false, face: None })
+        Ok(Self { steps, waves, bed: None, tile: None, fresh: false, face: None, spray: Spray::new(pl) })
     }
     pub fn pipes(&self) -> impl Iterator<Item = Pipe> + use<> {
-        let all = [self.steps.pipes(), self.waves.pipes()].concat();
-        all.into_iter().filter(|_| self.bed.is_some()).collect::<Vec<_>>().into_iter()
+        let mut all = if self.bed.is_some() { [self.steps.pipes(), self.waves.pipes()].concat() } else { vec![] };
+        all.extend(self.bed.iter().filter(|b| !b.falls.is_empty()).map(|_| self.spray.0));
+        all.into_iter()
     }
     pub fn prepare(&mut self, gpu: &Arc<Gpu>, set: &Arc<WaterSet>) -> Result<()> {
         if self.bed.as_ref().is_some_and(|b| Arc::ptr_eq(&b.set, set)) {
@@ -76,7 +80,7 @@ impl Water {
             (d.water_map, d.water_area) = (b.map.tex, b.area());
         }
     }
-    pub fn record(&mut self, gpu: &Gpu, cmd: &Cmd, x: &Ctx, mirror: bool) -> Result<()> {
+    pub fn record(&mut self, gpu: &Gpu, cmd: &Cmd, x: &Ctx, (mirror, fine): (bool, Level)) -> Result<()> {
         let (Some(bed), Some(tile)) = (&self.bed, &self.tile) else { return Ok(()) };
         if std::mem::take(&mut self.fresh) {
             let bound = Bound { buffers: &[x.f.into()], images: &[tile] };
@@ -104,6 +108,7 @@ impl Water {
             images: &[tile, &t.depth[x.cur], face, front, &t.full.taa[x.old], &t.hdr[x.cur], &t.mask],
         };
         self.steps.record(cmd, x.pl, &bound, &jobs(&s, mirror));
+        self.spray.record(cmd, x, &bed.falls, fine);
         Ok(())
     }
 }

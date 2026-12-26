@@ -125,6 +125,7 @@ Whoever stands on the plate opens the gate. A thing can have several parts, one 
 | [`clip`](#clip) | moves as it was animated in Blender or another program |
 | [`mind`](#mind) | thinks for itself: guard, archer, pack, trader, or a file from `minds/` |
 | [`offer`](#offer) | opens a chest, a trader or a workbench for whoever uses it |
+| [`player`](#player) | is steered by whoever plays, and the camera follows it |
 
 ### In scripts
 
@@ -404,6 +405,20 @@ turn = [            # a quaternion: x, y, z, w
 | `reach` | 1.9 | Distance in metres |
 
 One of the first three is needed. It brings a [`use`](#use) along unless the thing has one of its own.
+
+### player
+
+`player = "third"` on a thing with a `character` is all it takes to walk around with it, no script needed. In an empty game *Object, Figure to play* in the editor or [`skald model new hero --like figure`](models.md#a-figure-to-play) makes such a figure.
+
+| Key | Default | |
+|---|---|---|
+| `view` | `"third"` | `third`, `first`, `shoulder`, `top` or `side`, see [skald/player](#skaldplayer) |
+| `speed` | 4.4 | Metres per second |
+| `sprint` | 1.55 | How many times faster while `sprint` is held |
+| `jump` | 6.4 | Upward speed of a jump, 0 for none |
+| `dist` | 0 | Distance of the camera in metres, 0 takes what is usual for the view |
+
+`self.object:get("player").me` in a script is the player of [skald/player](#skaldplayer) with everything it can do. A script that calls `player.new` for the same figure takes over: its options count, the component steps back.
 
 ## skald/player
 
@@ -768,7 +783,7 @@ end
 | `board.press(action, text, { size, a })` | One key and what it does now, at the bottom: "E Play again" |
 | `board.note(text, secs, view)` | Short message at the bottom, also once. On a split screen in every picture, or only in `view` |
 
-All in `draw()` take `at`: `"top left"`, `"top"`, `"top right"`, `"center"`, `"bottom left"`, `"bottom"`, `"bottom right"`. Several in one corner stand below each other. `x`, `y` say the place exactly, one of them alone moves it only in that direction, `view = 2` puts it into the second picture of a split screen (without `view` it belongs to the whole screen), and `key` keeps two of the same kind apart. The font follows [`ui.toml`](texts.md#fonts), colours are in `board.style`: `color, dim, accent, bad, back`.
+All in `draw()` take `at`: `"top left"`, `"top"`, `"top right"`, `"center"`, `"bottom left"`, `"bottom"`, `"bottom right"`. Several in one corner stand below each other. `x`, `y` say the place exactly, one of them alone moves it only in that direction, `view = 2` puts it into the second picture of a split screen (without `view` it belongs to the whole screen), and `key` keeps two of the same kind apart. The font follows [`ui.toml`](texts.md#fonts), colours are in `board.style`: `color, dim, accent, bad, back`, and `empty` for lost hearts and the rest of a bar. Text and icons have a dark edge, so that they can be read on snow as well as at night: `board.style.outline = 0.07`, 0 takes it away.
 
 ```lua
 board.keys({ { "move", "Walk" }, { "look", "Look around" }, { "attack", "Strike" } }, { secs = 14 })
@@ -972,7 +987,7 @@ Alone there is one name, the empty one, and none of this has to be mentioned.
 | `hud.show` | `{ objective, toasts, compass, markers, hint }`, each true. Set one to false to switch it off |
 | `hud.mark(name, { pos, icon, color, name })` | A marker of your own on compass and screen. `pos` is a place or a thing, nil instead of the table removes it |
 | `hud.hint(action, text)` | "E Talk to Mara" at the bottom, as long as it is called every frame |
-| `hud.toast(kind, text)` | A message that goes by itself |
+| `hud.toast(kind, text)` | A message that goes by itself. `kind` is the line above it: `new`, `done` or `failed` for a quest, `item`, `codex`, `recipe`, `place` |
 | `journal.open(page)`, `journal.close()`, `journal.shown()` | Pages `quests, bag, craft, skills, map, codex, feats, history`. Only those appear for which the game has something |
 | `journal.tabs`, `journal.pages` | Add a page: `table.insert(journal.tabs, { "herbs", function() return "Herbs" end })` and `function journal.pages.herbs() return tree end`, with a tree of [`skald/ui`](ui.md#blocks) |
 

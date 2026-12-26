@@ -8,11 +8,13 @@ use skald_asset::{
 };
 use std::f32::consts::TAU;
 
+const EDGE: f32 = 120.0;
+
 pub fn terrain() -> RawMesh {
     let mut m = RawMesh::default();
     let warp = |t: f32| {
         let s = t * 2.0 - 1.0;
-        120.0 * s * (0.28 + 0.72 * s * s)
+        EDGE * s * (0.28 + 0.72 * s * s)
     };
     grid(&mut m, "ground", 340, 340, false, |v, u| {
         let (x, z) = (warp(u), warp(v));
@@ -24,12 +26,15 @@ pub fn terrain() -> RawMesh {
     });
     m
 }
+fn below(out: f32) -> f32 {
+    1.3 * st(EDGE - 2.0, EDGE - 14.0, out) + 0.3 * st(EDGE + 8.0, EDGE + 2.0, out)
+}
 pub fn mountains() -> RawMesh {
     let mut m = RawMesh::default();
     grid(&mut m, "mountain", 720, 150, true, |a, t| {
         let (r, (s, c)) = (104.0 * (t * 2.2).exp(), (a * TAU).sin_cos());
         let (x, z) = (c * r, s * r);
-        let (y, n) = (height(x, z) - 1.6 * st(119.0, 106.0, r), slope(x, z, r * 0.004));
+        let (y, n) = (height(x, z) - below(x.abs().max(z.abs())), slope(x, z, r * 0.004));
         let green = st(0.74, 0.90, n.y + 0.12 * fbm(x * 0.03, z * 0.03, 4, 21))
             * st(150.0, 70.0, y + 25.0 * fbm(x * 0.01, z * 0.01, 3, 22));
         vert(Vec3::new(x, y, z), n, [1.0, 0.0, 0.5, green])

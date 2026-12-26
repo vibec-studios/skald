@@ -7,6 +7,7 @@ pub const STD: &[(&str, &str)] = &[
     ("skald/traverse", include_str!("../../lua/traverse.luau")),
     ("skald/traverse/spray", include_str!("../../lua/traverse/spray.luau")),
     ("skald/topdown", include_str!("../../lua/topdown.luau")),
+    ("skald/who/untaken", include_str!("../../lua/who/untaken.luau")),
     ("skald/beast", include_str!("../../lua/beast.luau")),
     ("skald/mount", include_str!("../../lua/mount.luau")),
     ("skald/mount/gait", include_str!("../../lua/mount/gait.luau")),

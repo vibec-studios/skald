@@ -1,4 +1,5 @@
 mod file;
+mod paste;
 mod place;
 mod read;
 mod write;
