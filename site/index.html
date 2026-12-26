@@ -16,6 +16,7 @@
 <meta property="og:image" content="{{url}}media/site/hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="home.css">
 <script src="home.js" defer></script>
@@ -74,14 +75,17 @@
   </div>
 </section>
 
-<section class="beside" id="play" aria-labelledby="t-play">
-  <div class="words">
+<section class="play" id="play" aria-labelledby="t-play">
+  <div class="head">
     <h2 id="t-play">Play one in your browser</h2>
-    <p>Meadow is one of the small games to start with, in 2D. It runs on a web page, without a download, in a browser with WebGPU such as a current Chrome or Edge on a computer.</p>
-    <p class="go"><a class="main" href="https://skaldengine.github.io/play/meadow/">Play Meadow</a><a class="other" href="docs/browser.html">Put your own on a page</a></p>
-    <p class="note">A trial, for 2D games only. The nightly build makes such pages, version 0.2.2 does not.</p>
+    <p>Two of the small 2D games run on a web page, without a download. They need a browser with WebGPU, such as a current Chrome or Edge.</p>
   </div>
-  <figure>{{picture meadow half "The web page of Meadow: a pixel forest, in front of it a card with the button Play and the keys to walk, strike, roll and pause"}}</figure>
+  <div class="grid">
+    <figure><a href="https://skaldengine.github.io/play/meadow/">{{picture play-meadow half "A hooded hero on a sandy path through a pixel forest, with five hearts in the corner"}}</a><figcaption><a href="https://skaldengine.github.io/play/meadow/">Meadow</a> <span>Bring three crystals to the stone circle. 11 MB</span></figcaption></figure>
+    <figure><a href="https://skaldengine.github.io/play/jumper/">{{picture play-jumper half "A small white spirit runs over a hill in a dark teal forest, between glowing plants and a tree with eyes"}}</a><figcaption><a href="https://skaldengine.github.io/play/jumper/">Jumper</a> <span>Run, swim and dash through a glowing forest and open the gate. 13 MB</span></figcaption></figure>
+  </div>
+  <p class="go"><a class="main" href="https://skaldengine.github.io/play/">All browser games</a><a class="other" href="docs/browser.html">Put your own on a page</a></p>
+  <p class="note">A trial, for 2D games only. A phone shows a stick and buttons on the screen, but no real phone has tried it yet. The nightly build makes such pages, version 0.2.2 does not.</p>
 </section>
 
 <section class="change" id="change" aria-labelledby="t-change">

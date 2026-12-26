@@ -309,7 +309,7 @@ An address says which objects are meant:
 
 | Command | What it does |
 |---|---|
-| `object list [WHAT]` | Path, prefab, components, file and line. Parts of prefabs are only counted, `--full` lists them |
+| `object list [WHAT]` | Path, prefab, components, file and line. Parts of prefabs are only counted, `--full` lists them. Without `WHAT` also a line for every `[[place]]` and the total of the scene |
 | `object get WHAT [KEY]` | What is written, all values with the line they come from, the place below the parent and in the world |
 | `object add` | `--parent`, `--name`, `--prefab`, `KEY=VALUE …`. It stands behind the last child of the same parent |
 | `object shape KIND` | A visible `cube`, `sphere`, `cylinder`, `capsule`, `plane` or `ramp` with a collider: `object shape cube pos=0;0;4 scale=2;1;3`. `--parent`, `--name`. See [Simple shapes](editor.md#simple-shapes) |
@@ -337,6 +337,6 @@ An address says which objects are meant:
 
 `changed` in the answer names every key with its old and new value, file and line. An empty `key` is a new or deleted object, `file` and `order` say that it was moved, `text` that only spaces or comments changed.
 
-With `--in pause` nine of them change the blocks of a menu instead, see [Screens as files](screens.md#commands).
+With `--in pause` ten of them change the blocks of a menu instead, see [Screens as files](screens.md#commands).
 
 `skald object` lists the commands, `skald object move --help` explains one, and agents find the same under the tools `object`, `component`, `prefab` and `edit`. `skald merge-file --install` lets git merge scenes object by object, see [Command line](cli.md#skald-merge-file).

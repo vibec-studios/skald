@@ -1,7 +1,5 @@
 const $ = (s, e = document) => e.querySelector(s);
 
-const menu = $(".side details");
-if (menu && matchMedia("(max-width: 60rem)").matches) menu.open = false;
 const side = $(".side"), here = $(".side a[aria-current]");
 if (here && side.scrollHeight > side.clientHeight) side.scrollTop = here.offsetTop - side.clientHeight / 2;
 

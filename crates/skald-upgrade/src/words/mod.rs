@@ -1,3 +1,4 @@
+mod blow;
 mod code;
 mod files;
 mod hero;
@@ -19,6 +20,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub struct Told {
     fights: bool,
     names: BTreeSet<String>,
+    crowds: bool,
 }
 pub struct Note {
     pub file: String,
@@ -30,6 +32,7 @@ pub struct Spoken {
     pub files: Files,
     pub was: BTreeMap<String, String>,
     pub notes: Vec<Note>,
+    pub fights: bool,
 }
 
 pub fn words(files: &Files) -> Result<Spoken> {
@@ -39,7 +42,11 @@ pub fn words(files: &Files) -> Result<Spoken> {
             pages.insert(file.clone(), Page::new(&open(file, bytes)?.0));
         }
     }
-    let told = Told { fights: pages.iter().any(|(f, page)| fights(f, &page.text)), names: hero::names(&pages) };
+    let luau = |has: fn(&str) -> bool| pages.iter().any(|(f, page)| f.ends_with(".luau") && has(&page.text));
+    let told = Told { fights: luau(fights), names: hero::names(&pages), crowds: luau(code::walks_unclear) };
+    if told.fights {
+        blow::silent(&mut pages, files);
+    }
     for (file, page) in &mut pages {
         if file.ends_with(".toml") {
             tables::words(page, &told)?;
@@ -75,13 +82,10 @@ pub fn words(files: &Files) -> Result<Spoken> {
         }
         was.insert(new, old.clone());
     }
-    Ok(Spoken { files: all, was, notes })
+    Ok(Spoken { files: all, was, notes, fights: told.fights })
 }
 
-fn fights(file: &str, text: &str) -> bool {
-    if !file.ends_with(".luau") {
-        return false;
-    }
+fn fights(text: &str) -> bool {
     let code = Code::read(text);
     let loads = |module: &str| {
         FIGHTS.iter().any(|f| module.strip_prefix(f).is_some_and(|rest| rest.is_empty() || rest.starts_with('/')))

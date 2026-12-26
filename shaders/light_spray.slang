@@ -79,17 +79,17 @@ Wet froth_at(Frame* f, Fall a, uint vi, uint who) {
     o.color = float4(c, .85);
     return o;
 }
-float ridge(float3 p) {
-    float n = 1 - abs(vnoise(p) * 2 - 1);
-    return n * n * n * n * n * n;
-}
+float ridge(float3 p) { return sq(sq(1 - abs(vnoise(p) * 2 - 1))); }
 float froth(Wet v, float t) {
-    float2 p = v.at - float2(0, t * .5);
-    float3 q = float3(p + v.seed * 13, t * .3);
-    q.xy += (float2(vnoise(q * 1.3), vnoise(q * 1.3 + 19)) - .5) * .9;
-    float web = max(ridge(q * float3(1.1, 1.1, 1)), ridge(q * float3(2.7, 2.7, 1.4) + 7) * .8);
-    float near = smoothstep(1, .05, length(v.uv)), grain = vnoise(q * float3(9, 9, 2));
-    return smoothstep(.12, .62, web * (.25 + near) + near * near * (.2 + .45 * grain)) * smoothstep(0, .25, near);
+    float2 p = v.at - float2(0, t * .5) + v.seed * 13;
+    float3 q = float3(p, t * .3);
+    q.xy += (float2(vnoise(q * float3(2, 2, 1)), vnoise(q * float3(2, 2, 1) + 19)) - .5) * .35;
+    float web = ridge(q * float3(2.3, 2.3, 1)) * .6 + ridge(q * float3(5.1, 5.1, 1.5) + 7) * .5;
+    float wide = vnoise(q * float3(.9, .9, .6) + 3), grain = vnoise(q * float3(12, 12, 2));
+    float near = smoothstep(1, .05, length(v.uv));
+    float milk = smoothstep(.3, .95, wide * .55 + vnoise(q * float3(3.4, 3.4, 1) + 5) * .45 + near * .35 - .1);
+    float lace = smoothstep(.07, .7, web * (.35 + .65 * grain) * (.45 + 1.1 * wide) * near);
+    return saturate(lace * .7 + milk * (.3 + .4 * grain) * near) * smoothstep(0, .35, near);
 }
 [shader("vertex")]
 Wet spray_vs(uint vi: SV_VertexID, uint who: SV_InstanceID) {

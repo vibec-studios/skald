@@ -74,8 +74,7 @@ fn nothing_that_writes_gets_past_ask_first() {
     assert!(wrong.contains("skald help scene set"), "{wrong}");
     assert!(claude.tells("scene", json!({"do": "delete", "thing": "crate", "dry": true, "scene": "old"})).is_ok());
     assert!(claude.tells("scene", json!({"do": "get", "thing": "crate", "scene": "old"})).is_ok());
-    let goes = claude.tells("eval", json!({"code": "return 1"})).unwrap_err();
-    assert!(goes.contains("needs an editor with a graphics card"), "{goes}");
+    assert!(claude.tells("eval", json!({"code": "return 1"})).is_ok());
     assert_eq!(source(&open), before);
     open.works("--as Claude edit begin End");
     editor.ends_well();

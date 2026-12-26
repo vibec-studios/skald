@@ -99,6 +99,14 @@ fn without_an_editor_an_agent_says_yes_to_a_large_deletion() {
     assert!(refused("file delete scene:many").contains("--yes"));
     p.works("--as Claude file delete scene:many --yes");
     assert!(!p.0.join("scenes/many.toml").exists());
+    let texts = (0..24).map(|i| format!("[[block]]\nname = \"many/{i}\"\nkind = \"text\"\ntext = \"{i}\"\n\n"));
+    let screen = format!("[[block]]\nname = \"many\"\nkind = \"panel\"\n\n{}", texts.collect::<String>());
+    fs::create_dir_all(p.0.join("screens")).unwrap();
+    fs::write(p.0.join("screens/many.toml"), screen).unwrap();
+    let error = refused("object delete many/* --in many");
+    assert!(error.contains("24 blocks") && error.contains("--yes"), "{error}");
+    p.works("--as Claude object delete many/* --in many --yes");
+    assert!(!p.read("screens/many.toml").contains("many/0"));
 }
 
 #[test]

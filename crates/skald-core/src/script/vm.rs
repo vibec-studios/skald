@@ -8,7 +8,7 @@ use super::{
     net::SharedNet,
     parts,
     require::{self, Read},
-    store,
+    shown, store,
     watch::Watch,
 };
 use crate::{assets::Assets, scene::SceneDesc};
@@ -31,6 +31,7 @@ pub struct Script {
     pub(super) probe: Option<Rc<Probe>>,
     opening: RefCell<Option<Function>>,
     pub(super) asleep: bool,
+    from_start: Vec<String>,
 }
 
 impl Script {
@@ -38,7 +39,7 @@ impl Script {
         Self::build(a, w, net, file).map_err(clean)
     }
     pub fn silent(a: &Assets, w: &Shared) -> Result<Self> {
-        Self::begin(a, w, None, "silent", String::new()).map_err(clean)
+        Self::begin(a, w, None, "silent", String::new(), vec![]).map_err(clean)
     }
     fn build(a: &Assets, w: &Shared, net: Option<&SharedNet>, file: &str) -> R<Self> {
         let src = match a.text(file) {
@@ -46,9 +47,16 @@ impl Script {
             Err(_) if SceneDesc::is_zone(a, &w.borrow().scene_name) => String::new(),
             t => t.map_err(err)?,
         };
-        Self::begin(a, w, net, file, src)
+        Self::begin(a, w, net, file, src, shown::screens(a))
     }
-    fn begin(a: &Assets, w: &Shared, net: Option<&SharedNet>, file: &str, src: String) -> R<Self> {
+    fn begin(
+        a: &Assets,
+        w: &Shared,
+        net: Option<&SharedNet>,
+        file: &str,
+        src: String,
+        from_start: Vec<String>,
+    ) -> R<Self> {
         let lua = Lua::new();
         lua.set_app_data(w.clone());
         if let Some(n) = net {
@@ -86,6 +94,7 @@ impl Script {
             bot: None,
             opening: RefCell::new(Some(guarded(&probe, code::load(&lua, file, &src)?)?)),
             asleep: false,
+            from_start,
             watch,
             files,
             probe,
@@ -110,10 +119,10 @@ impl Script {
         self.tick.replace(f("tick")?);
         self.draw.replace(f("draw")?);
         parts::wire(&self.lua, None, None)?;
-        match g.get::<Option<Function>>("start")? {
-            Some(start) => g.get::<Function>("go")?.call(start),
-            None => Ok(()),
+        if let Some(start) = g.get::<Option<Function>>("start")? {
+            g.get::<Function>("go")?.call::<()>(start)?;
         }
+        shown::show(&self.lua, &self.from_start)
     }
     pub(super) fn is_closed(&self) -> bool {
         self.opening.borrow().is_some()
@@ -149,6 +158,7 @@ impl Script {
             probe: None,
             opening: Default::default(),
             asleep: true,
+            from_start: vec![],
         }
     }
     pub fn tick(&self, w: &Shared) -> Result<()> {

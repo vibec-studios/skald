@@ -41,6 +41,17 @@ function W.of(e)
     end
     return nil
 end
+function W.off(p)
+    local name = if p.e.alive and p.e.name ~= "" then `'{p.e.name}'` else "the player"
+    if not p.e.alive then return `{name} is gone` end
+    if p.dead then return `{name} is dead` end
+    if p.active == false then return `{name} is switched off, its field active is false` end
+    if p.still then return `{name} is held still, for example while somebody talks` end
+    return nil
+end
+function W.answer(p, action, took, why)
+    if action and type(p.input) == "userdata" then p.input:answer(action, took, why) end
+end
 function W.near(pos, alive)
     look()
     local best, far = nil, math.huge
