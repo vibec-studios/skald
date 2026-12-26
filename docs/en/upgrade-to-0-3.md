@@ -58,6 +58,11 @@ The answer of `skald upgrade` has a list `look_at`, with file, line and reason. 
 - a package you copied into `packages/`: it stays as it is, `skald package update` takes a newer one
 - a mistake that was in a file before
 
+Two things look or sound different without a name being wrong, so no list tells you:
+
+- Where two roads of a [landscape](land.md#splines) cross, the one that stands first in the file now goes through, and the later one meets it at its height. Put the main road first.
+- A shut door with a `[[sound.portal]]` now dampens everything behind it by its `loss`, also when its leaf has a collider. If it is too quiet or too loud, change `loss`, see [Doors](sound.md#soundportal-doors-and-windows).
+
 Then play the game once from beginning to end.
 
 Over a network everybody needs the same Skald: a player with 0.2 cannot join a game of 0.3. If your game is published, build and publish it again for everybody.
