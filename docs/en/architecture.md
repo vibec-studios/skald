@@ -489,7 +489,7 @@ Missing so far: the swell of an open sea and water that runs, both stay level; w
 
 **Fire** and the clouds of explosions are followed through their boxes in 18 steps at most, instead of 44 and 40. **Slashes** and other ribbons are the same.
 
-Smoke that is computed and flows around walls (`[flow]` of an effect) is not there: such effects show their particles and volumes, as with `graphics.smoke` at `off`. Missing are also dust in the light, and shaders of a game for particles, ribbons and decals. A few hundred particles that do not fill the picture are estimated at 0.3 ms per frame on an HD 620, a cloud of smoke in front of the whole camera at several. Nobody has measured either.
+Smoke that is computed and flows around walls (`[flow]` of an effect) is not there: such effects show their particles and volumes, as with `graphics.smoke` at `off`. Missing are also dust in the light, and shaders of a game for particles, ribbons and decals. Of the [`[[screen]]` steps](shaders.md) of a game only those with `at = "after"` run there, and no `[[compute]]`. A few hundred particles that do not fill the picture are estimated at 0.3 ms per frame on an HD 620, a cloud of smoke in front of the whole camera at several. Nobody has measured either.
 
 #### Shadows of the sun
 

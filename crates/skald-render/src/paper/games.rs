@@ -20,6 +20,7 @@ use std::sync::Arc;
 
 const SET: &str = "slate";
 const OWN_ITEM: u32 = 8;
+const ALONE: &str = "resolve_own";
 
 fn files(folder: &str) -> Result<Vec<ShaderFile>> {
     let all = skald_files::list(engine().engine(folder));
@@ -91,12 +92,13 @@ fn screens(all: &[OwnShader]) -> Vec<ScreenView> {
         let from = all.iter().find(|s| s.does.draw && s.name == reader.name);
         let Some(s) = from.filter(|_| out.iter().all(|o| o.name != name)) else { continue };
         let picture = Some(PictureDesc { size: PictureSize::Part(0.5), format: FORMATS[k % 4] });
-        out.push(ScreenView { picture, repeat: 2 + k as u32 % 2, ..new(s, name, ScreenAt::Before) });
+        let at = [ScreenAt::Before, ScreenAt::After][k % 2];
+        out.push(ScreenView { picture, repeat: 2 + k as u32 / 2 % 2, ..new(s, name, at) });
     }
-    let ways = [ScreenAt::Before, ScreenAt::After, ScreenAt::Solid];
+    let ways = [ScreenAt::After, ScreenAt::Before, ScreenAt::Solid];
     for (k, s) in all.iter().filter(|s| s.does.screen).enumerate() {
         let reads = s.values.iter().any(|v| v.kind == OwnKind::Picture);
-        out.push(new(s, s.name.clone(), if reads { ScreenAt::Before } else { ways[k % 3] }));
+        out.push(new(s, s.name.clone(), if reads { ScreenAt::After } else { ways[k % 3] }));
     }
     out.extend(all.iter().filter(|s| s.does.light).map(|s| new(s, s.name.clone(), ScreenAt::Light)));
     out
@@ -179,11 +181,26 @@ fn plays(host: Host, folder: &str, shaders: ShaderPaths) -> Result<usize> {
     moves(&mut s, 3).with_context(|| format!("{host:?} plays {folder} in 2D"))?;
     s.right().with_context(|| format!("{host:?} plays {folder}"))?;
     let [made, used] = idle();
-    let never: Vec<_> = made.difference(&used).filter(|p| p.contains("own_") || p.contains("_own")).collect();
+    let mine = |p: &&String| p.contains("own_") || p.contains("_own") && *p != ALONE;
+    let never: Vec<_> = made.difference(&used).filter(mine).collect();
     ensure!(never.is_empty(), "{host:?} plays {folder}: made, but never tried here: {never:#?}");
     let state = state();
     println!("{host:?}, {folder}: {} numbers, {} times a game could choose", state.tried, state.given);
     Ok(state.given)
+}
+fn plays_alone(shaders: ShaderPaths) -> Result<()> {
+    let mut s = Stage::real(Host::Strong, shaders)?;
+    let files = files("tests/lab/shaders")?.into_iter().filter(|f| f.name == "frost").collect();
+    s.r.ready_for(files, false, false)?;
+    s.set(SET)?;
+    let worn: Vec<_> = worn(&s.r.res.own.shelf.clone().shaders).into_iter().take(1).collect();
+    s.r.res.set_materials(&[materials(), worn.clone()].concat())?;
+    s.scenery()?;
+    s.put(&worn.first().context("nothing wears it")?.0, Vec3::Y, Vec3::ONE)?;
+    moves(&mut s, 3)?;
+    s.right()?;
+    ensure!(idle()[1].contains(ALONE), "{ALONE} was never tried");
+    Ok(())
 }
 
 #[test]
@@ -202,6 +219,7 @@ fn shaders_of_a_game_reach_only_for_pictures_that_are_there() -> Result<()> {
             wrong.push(format!("{host:?}: no shader ever took a picture that a game chose"));
         }
     }
+    wrong.extend(plays_alone(shaders).err().map(|e| format!("a shader alone: {e:#}")));
     ensure!(wrong.is_empty(), "{}", wrong.join("\n"));
     Ok(())
 }
