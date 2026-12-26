@@ -1,0 +1,85 @@
+name: Try the lab
+on:
+  push:
+    branches: [try-lab-vary]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: try-lab-vary
+  cancel-in-progress: true
+jobs:
+  then:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - id: have
+        uses: actions/cache@v6
+        with:
+          path: old-skald
+          key: old-skald-28728f9ad
+      - if: steps.have.outputs.cache-hit != 'true'
+        run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential pkg-config libasound2-dev libudev-dev
+          git fetch -q --depth 1 origin 28728f9ada324811df6f37752921e135c400e331
+          git worktree add -q old FETCH_HEAD
+          cd old
+          export CARGO_INCREMENTAL=0
+          cargo build --release -p skald-cli --config 'profile.release.debug=false' --config 'profile.release.codegen-units=16' --config 'profile.release.package."*".codegen-units=16'
+          mkdir -p ../old-skald && cp target/release/skald ../old-skald/
+  lab:
+    needs: then
+    name: ${{ matrix.what }}
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [vary]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - id: tools
+        uses: ./.github/actions/setup
+        with:
+          shaders: ${{ matrix.what == 'pictures' }}
+      - run: pip install --break-system-packages numpy scipy pillow numba
+      - name: Mesa
+        if: matrix.what == 'pictures'
+        run: |
+          sudo add-apt-repository -y ppa:kisak/kisak-mesa
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1
+          echo "VK_DRIVER_FILES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json)" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: none
+          restore-keys: tests-Linux-${{ steps.tools.outputs.rust }}-
+      - name: Programs
+        run: |
+          python3 scripts/ci/stamp.py restore
+          cargo build --locked --profile fast --workspace --bins
+          rm -f tests/lab/budget.toml
+      - name: Models
+        run: python3 scripts/ci/lab_make.py --skald target/fast/skald --limit 1200
+      - uses: actions/cache/restore@v6
+        with:
+          path: old-skald
+          key: old-skald-28728f9ad
+          fail-on-cache-miss: true
+      - name: Old laboratory
+        run: |
+          git fetch -q --depth 1 origin 28728f9ada324811df6f37752921e135c400e331
+          git worktree add -q old FETCH_HEAD
+      - name: Look
+        run: python3 scripts/ci/lab_vary.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.what }}
+          path: out
+          retention-days: 14
