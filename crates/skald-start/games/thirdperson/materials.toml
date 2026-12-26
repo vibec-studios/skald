@@ -38,6 +38,30 @@ sss = 0.6
 [wood]
 grain = true
 a = { set = "wood", size = 0.35 }
+[wood.groom]
+length = 0.12
+density = 200
+width = 0.00007
+under = 0.1
+comb = [0, 0.1, 1]
+lift = 0.2
+bend = 0.8
+fall = 0.45
+root = [0.2, 0.15, 0.1]
+tip = [0.45, 0.35, 0.25]
+spots = [{ at = [0, 1.79, 0.04], size = 0.09, soft = 0.02 }]
+[wood_fur]
+a = { set = "wood", size = 0.35, tint = [0.7, 0.55, 0.42] }
+[wood_fur.groom]
+density = 80
+length = 0.05
+vary = 0.45
+width = 0.00009
+clump = 0.65
+clump_size = 0.016
+frizz = 0.28
+root = [0.50, 0.46, 0.42]
+tip = [1.55, 1.50, 1.40]
 [plank]
 a = { set = "wood", size = 0.35, tint = [0.36, 0.42, 0.46], rough = 0.95 }
 [joint]
