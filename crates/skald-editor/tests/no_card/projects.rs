@@ -98,8 +98,12 @@ fn a_project_can_begin_with_an_example() {
     let d = std::env::temp_dir().join(format!("skald-begins-{}", std::process::id()));
     std::fs::remove_dir_all(&d).ok();
     let mut f = front(&Shelf::apart(&d));
-    turn(&mut f, 200.0);
-    until(&mut f, |p| p.find_text("The Garden"));
+    let came = (0..3000).any(|_| {
+        std::thread::sleep(Duration::from_millis(20));
+        turn(&mut f, 200.0);
+        f.0.find_text("The Garden").is_some()
+    });
+    assert!(came, "no example after a minute");
     (0..20).for_each(|_| f.frame(vec![]));
     turn(&mut f, 200.0);
     (0..20).for_each(|_| f.frame(vec![]));
