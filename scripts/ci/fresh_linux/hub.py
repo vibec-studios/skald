@@ -22,6 +22,7 @@ def hub(t):
     r.check(said.good, "`skald-hub open second` opens the editor", said.last)
     drawn.picture("hub_editor")
     box.root("pkill -KILL -u ada || true")
+    box.root("apt-get install -y -qq libgl1 libegl1 libgl1-mesa-dri")
     drawn.watch(t, "hub_window", "~/.local/bin/skald-hub-app", t.home, 60)
     said = box.ada("cd ~/Downloads/skald-hub-*/ && ./install.sh --remove && ls ~/.local/bin ~/.local/share")
     r.check(said.good, "`./install.sh --remove`", said.last)

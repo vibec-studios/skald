@@ -6,7 +6,7 @@ repository.workspace = true
 edition.workspace = true
 [features]
 default = ["device"]
-device = ["dep:cpal"]
+device = ["dep:cpal", "dep:alsa"]
 [dependencies]
 anyhow.workspace = true
 glam.workspace = true
@@ -20,3 +20,5 @@ symphonia.workspace = true
 unsafe-libopus.workspace = true
 ogg.workspace = true
 rtrb.workspace = true
+[target.'cfg(target_os = "linux")'.dependencies]
+alsa = { version = "0.11", optional = true }

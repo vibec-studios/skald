@@ -6,6 +6,7 @@ from box import quiet
 from tell import OUT
 
 SHOW = {"DISPLAY": ":7"}
+DRAWN = 200
 ENV = {"DISPLAY": ":7", "PATH": "/usr/bin:/bin"}
 
 
@@ -47,7 +48,7 @@ def watch(t, name, line, at, patience):
     print(said[-3000:])
     last = " / ".join(x.strip() for x in said.splitlines()[-3:])[:500]
     told = f"window after {first and round(first)} s, {colours} colours, {', '.join(windows)}. {last}"
-    t.r.check(alive and bool(first), f"{name}: `{line[-60:]}` opens a window and stays", told)
+    t.r.check(alive and colours > DRAWN, f"{name}: `{line[-60:]}` shows a picture in a window and stays", told)
     t.r.find(name, told)
 
 

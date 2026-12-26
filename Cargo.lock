@@ -4738,6 +4738,7 @@ dependencies = [
 name = "skald-sound"
 version = "0.3.0"
 dependencies = [
+ "alsa",
  "anyhow",
  "cpal",
  "glam 0.30.10",
