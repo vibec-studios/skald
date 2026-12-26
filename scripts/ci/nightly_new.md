@@ -11,5 +11,8 @@
 - The window for menus tries a screen with mouse and keys, and its blocks can be dragged, copied and pasted into another screen. A counter for coins needs no script.
 - `skald press` says who took each key, or why nobody did. `skald editor windows` tells an agent in words what the windows show, and `skald editor look` takes a picture of them.
 - A prefab gets a variant from its menu: it follows the first one and keeps only what you change in it.
+- *Empty 2D* is a new kind of project: sky, grass, and a hero, coins and a flag to put in with the mouse. The panel *Build* in the editor makes a web page of a 2D game, and *Try it in the browser* plays it on your computer.
 - `skald upgrade` leaves the markers of clips alone where only your own scripts read them, and puts equal notes together. `skald check` gives a hint where a script waits for a marker that no clip has.
+- In the editor, stock materials keep their size on stretched cubes. A mistake while playing is one line in the picture, and a click leads to its place. *Needs* of a door lists the switches and signals of the scene.
+- *Build the game* asks first, says how long it took last time and offers *Only check*. The robot sign is only beside files that somebody else changed.
 - Repaired: `skald package add` waits up to 30 seconds for a virus scanner. The crowns of trees stay on their trunks in a gust, and shadows of single trees no longer go missing. The figures of all new games can be hit. The window for menus fits on small monitors.

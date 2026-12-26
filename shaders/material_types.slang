@@ -49,6 +49,7 @@ static const uint M_NO_SNOW = 128;
 static const uint M_CLOTH = 256;
 static const uint M_EMBER = 512;
 static const uint M_GRAIN = 1024;
+static const uint M_METRES = 1u << 17;
 static const uint M_MOUNTAIN = 2048;
 static const uint M_CUT = 4096;
 static const uint M_EVERGREEN = 8192;

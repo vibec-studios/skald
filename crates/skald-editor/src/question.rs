@@ -5,7 +5,7 @@ use crate::{
 };
 use egui::{Align, Align2, Button, Context, Frame, Id, Key, Layout, Margin, Order, RichText, Stroke, vec2};
 
-type Answer = (&'static str, fn(&mut Cx));
+pub type Answer = (&'static str, fn(&mut Cx));
 
 pub struct Question {
     pub title: String,

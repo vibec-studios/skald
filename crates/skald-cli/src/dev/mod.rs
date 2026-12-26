@@ -98,6 +98,9 @@ impl Dev {
             project: None,
         })
     }
+    pub fn hold_materials(&mut self, late: Duration) {
+        self.files.late = late;
+    }
     pub fn touched(&mut self) -> bool {
         self.files.touched()
     }

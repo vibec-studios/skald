@@ -1,13 +1,22 @@
 use anyhow::{Context, Result, ensure};
 use serde_json::{Value, json};
 use skald_core::{assets::Assets, files::Workspace, input::Input, script::Game};
+use skald_start::NewGame;
 use std::{path::Path, time::Instant};
 
 const SETTLE: usize = 60;
 
 fn make(home: &Path, kinds: &[String]) -> Result<()> {
     for k in kinds {
-        skald_start::create(&home.join("cache/web/games").join(k), k, skald_start::kind(k)?)?;
+        let to = home.join("cache/web/games").join(k);
+        match skald_start::KINDS.iter().find(|kind| kind.name == k) {
+            Some(kind) => skald_start::create(&to, k, kind)?,
+            None => {
+                let mut new = NewGame::at(home, k)?;
+                new.dir = to;
+                new.copy(&home.join("cache/examples").join(k))?;
+            }
+        }
     }
     Ok(())
 }

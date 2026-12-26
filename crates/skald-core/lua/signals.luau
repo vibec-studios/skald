@@ -38,8 +38,18 @@ function S.parts(name)
     end
     return out
 end
+function S.value(name)
+    if S.list[name] ~= nil then return S.list[name] end
+    if not S.told then
+        S.told = {}
+        for _, one in _objects.signals() do
+            S.told[one] = false
+        end
+    end
+    return S.told[name]
+end
 function S.set(name, on)
-    if S.list[name] == on then return end
+    if S.value(name) == on then return end
     S.list[name] = on
     emit("switched", { name = name, path = name, on = on })
 end
@@ -61,7 +71,7 @@ function S.on_object(e)
     return nil
 end
 function S.is_on(name, near)
-    local set = S.list[name]
+    local set = S.value(name)
     if set ~= nil then return set, true end
     local e = _objects.near(near, name)
     if not e then return false, false end
@@ -75,7 +85,8 @@ function S.ready(c)
         if not known and not c._.checked then
             error(
                 `needs names '{name}', but no object and no signal is called that. `
-                    .. `A script makes a signal with signal("{name}", false) and gives it with signal("{name}", true)`,
+                    .. `The scene names its signals with signals = ["{name}"], `
+                    .. `and a script gives one with signal("{name}", true)`,
                 0
             )
         end

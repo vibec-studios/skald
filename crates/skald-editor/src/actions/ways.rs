@@ -10,7 +10,7 @@ pub enum Way {
 }
 
 pub const SAME: &[(&str, &str)] = &[
-    ("build", "project.build project.server"),
+    ("build", "project.build project.server project.web"),
     ("check", "project.check"),
     ("component add", "make.vehicle"),
     ("cutscene key", "sequence.key sequence.new"),
@@ -97,6 +97,7 @@ const HAND: &[(&str, &str)] = &[
     ),
     ("file.save", "commands write the files at once, and what the human typed is theirs to save"),
     ("project.folder", "this opens a window of the operating system"),
+    ("project.browser", "this opens the browser of the human. The finished page comes from: skald build --web"),
     ("shader.nodes", "nodes are drawn by hand. The text of a shader comes from: skald data new shader NAME"),
 ];
 

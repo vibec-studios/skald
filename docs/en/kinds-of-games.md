@@ -30,10 +30,10 @@ skald play
 | `football` | Three against three and two keepers in a cage under floodlights, a match of three minutes: alone, up to four people at one screen in one picture, or six over the network, together or against each other | [`net.toml`](networking.md) and [`net.person`](networking.md#two-people-at-one-computer), a ball in plain numbers |
 | `cards` | A deck of cards against four foes, one after the other: energy, guard, poison, a new card after every fight | `skald/deck`, `skald/hand`, `skald/phase` |
 | `rhythm` | Four keys, four lanes, two songs written in a text file: every key hit in time is a note of the melody | `skald/beat`, `skald/phase` |
-| `puzzle` | Stones, mirrors and beams of light on squares, with undo and six levels | `skald/grid` |
-| `empty` | Ground, sky, one cube. The beginning of [a 2D game of your own](2d.md#your-first-2d-game) too | |
+| `empty` | Ground, sky, one cube | |
+| `empty2d` | Sky and grass in pixels, seen from the side, and a runner, coins and a flag ready to be put in: the beginning of a 2D game of your own | [`canvas`](2d.md), three short [components](objects.md#your-own-components) |
 
-Whole games to look at and to change, loaded from the internet, are [examples](examples.md): `skald new mygame --example puzzle`.
+More whole games to look at and to change are [examples](examples.md#what-there-is), loaded from the internet: `skald new mygame --example puzzle`.
 
 Without `--kind` it is `thirdperson`. For anything that people play with each other over a network start with `arena`, or with `football`, where all rules stand in the scripts of the game: [two of you in five minutes](networking.md#two-of-you-in-five-minutes).
 
@@ -45,12 +45,12 @@ Whoever would rather build a small game file by file than read a finished one fo
 
 ```sh
 skald new mygame                        # thirdperson
-skald new mygame --kind puzzle
+skald new mygame --kind survival
 ```
 
 ```console
-Creating mygame (puzzle) …
-Done: stones, mirrors and light on squares, levels as text, undo
+Creating mygame (survival) …
+Done: wood, stone and mushrooms by day, walls around a fire, and three nights in which somebody comes for it
 Next steps:
   cd mygame
   skald play     play it
@@ -152,7 +152,7 @@ Something that no card can do yet is one more `if` in `effects` in `scripts/figh
 
 ### empty
 
-Ground, sky and one cube that turns. There is nothing to win. Take it when no other camera and control fits, or for a [2D game of your own](2d.md#your-first-2d-game).
+Ground, sky and one cube that turns. There is nothing to win. Take it when no other camera and control fits. For a 2D game there is [`empty2d`](#empty2d).
 
 | | Keyboard and mouse | Gamepad |
 |---|---|---|
@@ -215,6 +215,44 @@ end
 ```
 
 `skald test` lets it play. [Your first character](first-character.md) goes on from here: colours, weight, a blow and an opponent.
+
+### empty2d
+
+Sky, hills and grass in pixels, seen from the side. Nobody is there yet and there is nothing to win: put the hero in, paint platforms and coins, set the flag at the end. Everything for that is in the game itself, without a [package](packages.md).
+
+| | Keyboard | Gamepad |
+|---|---|---|
+| Run | A D or arrows | Left stick or D-pad |
+| Jump, hold for a higher one | Space, W or arrow up | A |
+| Down through planks | S or arrow down | Stick or D-pad down |
+
+| File | What is in it |
+|---|---|
+| `scenes/start.toml` | The sky, the hills and the map: one sign is one metre |
+| `prefabs/hero.toml`, `coin.toml`, `goal.toml` | Hero, coin and flag to put into the scene |
+| `scripts/components/` | What the three do, about 50, 20 and 40 lines |
+| `scripts/start.luau` | The pause menu, the hint with the keys, no coins at the beginning |
+
+**Change first.** `speed` in metres per second and `jump` in metres of `hero` in `prefabs/hero.toml`. A level is painted with signs, `#` is earth, `=` a plank, `o` a coin:
+
+```toml
+# scenes/start.toml, the hero stands at the left, the flag at the right
+[[object]]
+name = "hero"
+prefab = "hero"
+pos = [3, 2]
+
+[[object]]
+name = "goal"
+prefab = "goal"
+pos = [30, 2]
+```
+
+`coins = 5` for the component `goal` lets the flag count only once five coins are collected. `next = "cave"` leads to the scene `cave` afterwards.
+
+**Test.** The bot runs to the right and jumps over gaps, up steps and onto planks until it stands at the flag. Without a hero or a flag it only looks whether the scene runs.
+
+**Read on.** [2D games](2d.md), [2D scenes in the editor](editor.md#2d-scenes), [a page to play it](browser.md). Dashes, wall jumps and swimming are in the package [`platformer`](2d.md#the-package-platformer).
 
 ### factory
 
@@ -400,41 +438,6 @@ local hero = platformer.new(who, { jumps = 2, dashes = 1, height = 2.7, speed = 
 **Test.** The bot runs through the whole forest, collects lights and opens the gate.
 
 **Read on.** [2D games](2d.md), the package [`platformer`](2d.md#the-package-platformer), [your pictures and maps in a ready game](2d.md#your-pictures-and-maps-in-a-ready-game).
-
-### puzzle
-
-Push every stone into a socket and lead light to every crystal, on squares, with undo. After the last level the first one begins again.
-
-| | Keyboard and mouse | Gamepad |
-|---|---|---|
-| Walk, push | W A S D or arrows | Left stick or D-pad |
-| Take a step back | Z or Backspace | X |
-| Start the level again | R | Y |
-
-| File | What is in it |
-|---|---|
-| `levels.toml` | The levels as text. The signs are explained at the top |
-| `scripts/start.luau` | The rules: `try` for a step, `shine` for the light |
-| `scripts/components/` | How a stone, a socket and a crystal glow: [components](objects.md#your-own-components), which any object can have |
-| `scenes/start.toml` | The garden around it |
-
-**Change first.** A new level is a `[[level]]`. `way` is one solution, with R L U D for right, left, up and down:
-
-```toml
-[[level]]
-name = "Two steps"
-hint = "Push the stone to the right"
-map = '''
-#######
-#@$._.#
-#######
-'''
-way = "RR"
-```
-
-**Test.** The bot plays every level with its `way`. A level whose solution no longer works fails, and so does an undo that brings back something else.
-
-**Read on.** [`skald/grid`](building-blocks.md#skaldgrid), [`skald/phase`](building-blocks.md#skaldphase).
 
 ### racing
 

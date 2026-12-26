@@ -10,7 +10,7 @@ use skald_editor::{
     egui::{Event, MouseWheelSource, MouseWheelUnit, PointerButton, TouchPhase, vec2},
     keys::Chord,
 };
-use std::path::PathBuf;
+use std::{path::PathBuf, time::Duration};
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(untagged)]
@@ -82,6 +82,7 @@ pub enum Step {
         is: Value,
     },
     Await(Spot),
+    Patience(u32),
     Check(Check),
     Tree(Tree),
     File(OnDisk),
@@ -96,7 +97,10 @@ fn twelve() -> u32 {
 impl dyn Hands + '_ {
     pub fn act(&mut self, s: Step) -> Result<()> {
         match s {
-            Step::Wait(n) => self.frames(n),
+            Step::Wait(n) => {
+                self.frames(n)?;
+                self.read_files()
+            }
             Step::Settle(most) => self.settle(most),
             Step::Click(s) => self.click(&s, PointerButton::Primary),
             Step::Menu(s) => self.click(&s, PointerButton::Secondary),
@@ -168,6 +172,10 @@ impl dyn Hands + '_ {
             }
             Step::Eval { code, is } => self.eval(&code, &is),
             Step::Await(s) => self.wait_for(&s),
+            Step::Patience(seconds) => {
+                self.hand().patience = Duration::from_secs(seconds.into());
+                Ok(())
+            }
             Step::Check(c) => self.check(&c),
             Step::Tree(t) => self.tree(&t),
             Step::File(f) => self.on_disk(&f),

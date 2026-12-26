@@ -1,0 +1,8 @@
+# Keys. New actions are added with [[action]], built-in ones change the same way: skald docs settings
+# Built-in actions this game has. Walking, pause and the menus come in addition. Without this line it has all of them
+only = []
+[[action]]
+name = "jump"
+keys = ["Space", "KeyW", "ArrowUp"]
+touch = "Jump"               # the button on the screen of a phone
+pad = ["South"]

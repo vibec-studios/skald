@@ -4,7 +4,7 @@ mod renew;
 mod shapes;
 mod stage;
 
-use crate::engine::{Engine, Eye};
+use crate::engine::{Engine, Eye, Img};
 use anyhow::Result;
 use renew::{ball, dress, wish};
 use skald_core::files::Workspace;
@@ -25,6 +25,8 @@ use std::{
 };
 
 const SETTLE: u32 = 26;
+const TRIES: u32 = 8;
+const PAUSE: Duration = Duration::from_secs(2);
 
 type Built = Result<(Assets, World, Size)>;
 type Boot = Result<crate::engine::Loaded>;
@@ -51,6 +53,7 @@ pub struct Studio {
     now: Option<Now>,
     seen: u64,
     asked: Option<Instant>,
+    failed: Option<(u32, Instant)>,
     broken: Option<(Asset, Option<Arc<Trial>>, u64)>,
     shades: [u64; 2],
     lent: stage::Lent,
@@ -70,7 +73,7 @@ impl Studio {
             self.asked = Some(Instant::now());
         }
         match &mut self.room {
-            Room::Closed if open => {
+            Room::Closed if open && self.failed.is_none_or(|f| f.1.elapsed() > PAUSE) => {
                 self.shades[0] = self.shades[1];
                 let (gpu, root, a) = (gpu.clone(), root.clone(), a.clone());
                 let work = move || {
@@ -89,13 +92,21 @@ impl Studio {
                 let r = j.join().unwrap_or_else(|_| anyhow::bail!("Opening the studio crashed"));
                 self.room = match r.and_then(|l| Engine::still(gpu.clone(), l, [SIZE * 2; 2])) {
                     Ok(mut e) => {
+                        self.failed = None;
                         e.gently();
                         e.r.quality.scale = 1.0;
                         Room::Open(Box::new(e))
                     }
                     Err(e) => {
-                        log::error!("No previews: {e:#}");
-                        Room::Broken
+                        let tries = self.failed.map_or(0, |f| f.0) + 1;
+                        self.failed = Some((tries, Instant::now()));
+                        if tries < TRIES {
+                            log::info!("The previews wait: {e:#}");
+                            Room::Closed
+                        } else {
+                            log::error!("No previews: {e:#}");
+                            Room::Broken
+                        }
                     }
                 };
                 return true;
@@ -239,7 +250,7 @@ impl Studio {
                 ed.preview.shown = Some(n.want.asset.clone());
                 ed.preview.view = Some(View { pos, target, fov: FOV });
                 if n.left == 0 {
-                    let i = e.capture()?;
+                    let i = taken(e, n.want.size)?;
                     let image = ColorImage::from_rgba_unmultiplied([i.w as usize, i.h as usize], &i.px);
                     let (want, image) = (n.want.clone(), Arc::new(image));
                     ed.preview.still = Some(Still { want, revision: self.seen, image });
@@ -250,10 +261,16 @@ impl Studio {
         if n.left == 0
             && let Some(entry) = n.entry.take()
         {
-            let img = e.capture()?.half(2);
+            let img = taken(e, n.want.size)?.half(2);
             ed.library.thumbs.finish(entry, Ok((img.w as usize, img.px)));
             self.now = None;
         }
         Ok(())
     }
+}
+fn taken(e: &Engine, side: u32) -> Result<Img> {
+    if !e.gpu.is_paper() {
+        return e.capture();
+    }
+    Ok(Img { w: side, h: side, px: vec![0; (side * side * 4) as usize] })
 }

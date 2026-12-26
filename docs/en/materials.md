@@ -56,7 +56,7 @@ skald material new shed_wall --like corrugated --wear 0.7
 skald material new shed_wall --like corrugated --wear 0.9 --seed 4   # try again
 ```
 
-`new` writes `textures/shed_wall_*.png` and, the first time, the table `[shed_wall]` in `materials/shed_wall.toml`. Repeated, it only changes the pictures, and a running dev mode shows them at once. Pictures of this name that are your own, or that you have painted over, stay unless you add `--replace`.
+`new` writes `textures/shed_wall_*.png` and, the first time, the table `[shed_wall]` in `materials/shed_wall.toml`. Repeated, it only changes the pictures, and a running dev mode shows them at once. Pictures of this name that are your own, or that you have painted over, stay unless you add `--replace`. The table says `metres = true`: on a wall that is made longer with `scale` the bricks stay as large as they are, there are only more of them.
 
 | Option | Default | Meaning |
 |---|---|---|

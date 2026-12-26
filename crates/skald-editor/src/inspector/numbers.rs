@@ -10,7 +10,7 @@ use crate::{
     named::Named,
     theme::{self, icons},
 };
-use egui::{Button, DragValue, Response, RichText, Ui, vec2};
+use egui::{Button, DragValue, Response, RichText, Sense, Ui, vec2};
 use skald_edit::{Value, json};
 use std::cell::RefCell;
 
@@ -125,7 +125,8 @@ pub(super) fn scale(ui: &mut Ui, f: &Field, vals: &[Value]) -> Option<Change> {
         ui.spacing_mut().item_spacing.x = 3.0;
         let (icon, tip) =
             if three { (icons::LINK_BREAK, "One size for all axes") } else { (icons::LINK, "Three separate sizes") };
-        let lock = ui.add_sized(vec2(20.0, 20.0), Button::new(RichText::new(icon).size(12.0)).frame(false));
+        let lock = Button::new(RichText::new(icon).size(12.0)).frame(false).sense(Sense::CLICK);
+        let lock = ui.add_sized(vec2(20.0, 20.0), lock);
         lock.named(egui::Role::Button, tip);
         if lock.on_hover_text(tip).clicked() {
             let each = |v: &Value| match v.as_array() {

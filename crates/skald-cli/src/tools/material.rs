@@ -121,7 +121,7 @@ fn create(dir: &Path, name: &str, p: &Preset, l: &Look, replace: bool) -> Result
     let s = p.surface(l);
     s.save(&dir.join("textures"), name)?;
     let layer = format!("a = {{ set = \"{name}\", size = {:?}{} }}", s.size, p.layer);
-    let table = format!("# {}\n[{name}]\n{layer}\n{}\n", p.about, p.extra);
+    let table = format!("# {}\n[{name}]\n{layer}\nmetres = true\n{}\n", p.about, p.extra);
     let file = match &old {
         Some(f) => f.clone(),
         None => {

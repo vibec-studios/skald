@@ -1,3 +1,4 @@
+mod cover;
 mod dock;
 pub(crate) mod focus;
 mod layout;
@@ -57,13 +58,15 @@ pub struct Shell {
     tree: Option<egui::accesskit::TreeUpdate>,
     pub reads: bool,
     heard: bool,
+    cover: cover::Cover,
 }
 
 impl Shell {
     pub fn new(ed: Editor, fixed: bool) -> Self {
         let (stored, last, texts, tree) = (Instant::now(), String::new(), Default::default(), None);
         let (wins, wide, leaving, reads, heard) = (vec![], 0.0, None, false, false);
-        let mut s = Self { ed, wins, fixed, stored, last, wide, leaving, texts, tree, reads, heard };
+        let mut s =
+            Self { ed, wins, fixed, stored, last, wide, leaving, texts, tree, reads, heard, cover: Default::default() };
         s.wins = s.load_layout();
         s
     }
@@ -85,6 +88,7 @@ impl Shell {
         let had = ed.begin_window(win);
         let mut cx = Cx { ed, live };
         let ctx = w.ctx.clone();
+        let mut chosen = false;
         let waits = focus::first(&ctx, &mut raw, &mut w.later);
         let mut o = ctx.run_ui(raw, |ui| {
             if waits {
@@ -100,12 +104,13 @@ impl Shell {
                 status::ui(ui, &mut cx);
             }
             let f = Frame::new().fill(theme::GAP).inner_margin(Margin { left: 4, right: 4, top: 0, bottom: 4 });
-            let mut dock = Dock { cx: &mut cx, main, under: None };
+            let mut dock = Dock { cx: &mut cx, main, under: None, chosen: false };
             CentralPanel::no_frame().frame(f).show(ui, |ui| match &w.full {
                 Some(id) if dock::alone(&mut w.tree, id, &mut dock, ui) => {}
                 _ => w.tree.ui(&mut dock, ui),
             });
             w.under = dock.under;
+            chosen = dock.chosen;
             if main {
                 palette::ui(ui.ctx(), &mut cx);
                 crate::tour::ui(ui.ctx(), &mut cx);
@@ -130,6 +135,7 @@ impl Shell {
         });
         self.ed.end_window(had);
         self.handed_over(win);
+        self.uncover(chosen);
         if main {
             self.open_shown();
             self.store(false);
@@ -158,10 +164,7 @@ impl Shell {
             }
         }
         for id in panels {
-            self.wins.iter_mut().for_each(|w| drop(w.full.take_if(|f| *f != id)));
-            if !self.wins.iter_mut().any(|w| dock::focus(&mut w.tree, &id)) {
-                dock::open(&mut self.wins[0].tree, Pane::new(&id));
-            }
+            self.bring(&id);
         }
     }
     fn fill(&mut self) {

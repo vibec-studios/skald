@@ -42,6 +42,9 @@ impl Project {
         p
     }
     fn run(&self, file: &str, more: &[&str]) -> String {
+        self.run_on("--no-gpu", file, more)
+    }
+    fn run_on(&self, card: &str, file: &str, more: &[&str]) -> String {
         let home = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let mut c = Command::new(env!("CARGO_BIN_EXE_skald"));
         c.current_dir(&self.0)
@@ -49,7 +52,7 @@ impl Project {
             .env("APPDATA", self.0.parent().unwrap().join("user"))
             .env("GIT_CONFIG_GLOBAL", if cfg!(windows) { "NUL" } else { "/dev/null" })
             .env("GIT_CONFIG_NOSYSTEM", "1")
-            .args(["edit", "--no-gpu", "--script"])
+            .args(["edit", card, "--script"])
             .arg(steps(file))
             .args(more);
         if std::env::var_os("SKALD_ACCEPT").is_some() {
@@ -239,6 +242,12 @@ fn everything_that_can_be_clicked_has_a_name() {
 #[test]
 fn a_small_game_is_made_by_clicks_from_the_first_window_to_the_last_check() {
     Project::cellar("first_game").run("first_game.json", &["--projects", "--size", "1366x768"]);
+}
+#[test]
+fn the_small_game_loads_and_draws_everything_that_a_graphics_card_would() {
+    let said =
+        Project::cellar("first_paper").run_on("--paper", "first_game.json", &["--projects", "--size", "1366x768"]);
+    assert!(said.contains("first_new.png"), "{said}");
 }
 #[test]
 fn the_guide_to_the_first_game_shows_what_the_clicks_type() {

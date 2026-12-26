@@ -1,4 +1,5 @@
 mod changes;
+pub mod fault;
 pub mod screen;
 mod told;
 mod window;

@@ -74,6 +74,25 @@ fn a_lever_opens_a_door_and_both_are_saved() {
     p.fine();
 }
 #[test]
+fn a_signal_of_the_scene_is_there_and_off_from_the_start() {
+    let scene = format!(
+        "signals = [\"paid\"]\n{FLOOR}[[entity]]\nname = \"gate\"\npos = [0, 1, 0]\n\
+         components.door = {{ move = [0, 3, 0], secs = 0.2, needs = [\"paid\"] }}\n"
+    );
+    let mut p = Play::new("built_signal", &[("scenes/s.toml", &scene)]);
+    let look = "return world:find('gate').pos.y";
+    p.steps(30);
+    assert_eq!(p.eval(look), "1");
+    p.eval("signal('paid', true)");
+    p.steps(30);
+    assert_eq!(p.eval(look), "4");
+    let store = p.save();
+    let mut g = skald_core::script::Game::new(&p.a, "s", store).unwrap();
+    super::run(&mut g, &p.a, 5);
+    assert_eq!(g.eval(look).unwrap(), "4");
+    p.fine();
+}
+#[test]
 fn health_is_hurt_and_dies() {
     let mut p = play("die");
     p.eval("e = world:spawn({ name = 'e', pos = v3(0, 1, 0), health = { hp = 20, gone = 0.1 } })");

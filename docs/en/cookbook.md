@@ -437,7 +437,7 @@ on("score", function(ev)
 end)
 ```
 
-`needs` takes the names of switches and of signals. `paid` is a signal, a switch that only your script turns. The first line says that it exists: without it the door reports that nothing is called `paid`. `stay` keeps the door open. Any other rule works the same way: turn on `paid` when it is met.
+`needs` takes the names of switches and of signals. `paid` is a signal, a switch that only your script turns. The first line says that it exists: without it the door reports that nothing is called `paid`. The scene can say it instead, at its top, above the first `[[…]]`: `signals = ["paid"]`. In the editor the arrow beside *Needs* has a button *New signal* that writes this. `stay` keeps the door open. Any other rule works the same way: turn on `paid` when it is met.
 
 ### How do I make a door that needs a key
 

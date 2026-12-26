@@ -47,11 +47,12 @@ const ACTIONS: &[Action] = &[
 #[derive(Default)]
 pub struct Open {
     pub name: String,
+    pub is_free: bool,
     thing: Option<ThingId>,
 }
 impl crate::Editor {
     pub fn open_material(&mut self, name: &str) {
-        self.material = Open { name: name.into(), thing: None };
+        self.material = Open { name: name.into(), ..Default::default() };
         self.show.push("material".into());
     }
 }
@@ -72,7 +73,7 @@ fn create(cx: &mut Cx, name: &str, copy: bool) {
     let old = cx.ed.material.thing.filter(|_| copy);
     let set = cx.ed.library.names(AssetKind::Texture).find(|n| *n == "rock").map(String::from);
     let set = set.or_else(|| cx.ed.library.names(AssetKind::Texture).next().map(String::from));
-    let new = json!({ "a": { "set": set.unwrap_or("snow_packed".into()) } });
+    let new = json!({ "a": { "set": set.unwrap_or("snow_packed".into()) }, "metres": true });
     let done = cx.ed.edit(&format!("New material {name}"), |p| {
         let v = old.and_then(|o| p.values(o).cloned()).unwrap_or(new);
         let file = old.and_then(|o| p.info(o)).map_or("materials.toml".into(), |i| i.file.to_string());
@@ -146,7 +147,7 @@ fn head(ui: &mut Ui, cx: &mut Cx) {
             ui.name_inputs("Material", |ui| pick::one(ui, cx, AssetKind::Material, &now, true))
         });
         if let Some(n) = new.inner {
-            cx.ed.material = Open { name: n, thing: None };
+            cx.ed.material = Open { name: n, ..Default::default() };
         }
         if widgets::mini(ui, icons::PLUS, "New material").clicked() {
             cx.ed.run("material.new");
@@ -163,7 +164,7 @@ fn head(ui: &mut Ui, cx: &mut Cx) {
             for m in &worn {
                 let on = *m == cx.ed.material.name;
                 if ui.selectable_label(on, RichText::new(m).size(12.0)).clicked() {
-                    cx.ed.material = Open { name: m.clone(), thing: None };
+                    cx.ed.material = Open { name: m.clone(), ..Default::default() };
                 }
             }
         });
@@ -175,6 +176,7 @@ fn used(ui: &mut Ui, cx: &mut Cx, a: &Asset) {
         let w = l.game.world.borrow();
         w.entities.iter().filter(|e| wears(l.a, &e.model, e.paint.as_deref(), &a.name)).count()
     });
+    cx.ed.material.is_free = n == 0;
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 3.0;
         let t = match n {

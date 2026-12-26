@@ -60,7 +60,8 @@ pub fn table(game: &Path, name: &str, asset: &Asset) -> Result<()> {
     ensure!(!file.exists(), "materials/{name}.toml is already there and holds other materials, take another name");
     fs::create_dir_all(game.join("materials"))?;
     let (title, size) = (&asset.title, metres(asset));
-    let text = format!("# {title}, from {NAME}\n[{name}]\na = {{ set = \"{name}\", size = {size:?} }}\n");
+    let text =
+        format!("# {title}, from {NAME}\n[{name}]\na = {{ set = \"{name}\", size = {size:?} }}\nmetres = true\n");
     skald_edit::write(&file, &text)
 }
 

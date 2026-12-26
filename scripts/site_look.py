@@ -96,6 +96,7 @@ def listen(page, home, wrong):
 def scroll(page):
     page.evaluate("""async () => {
       const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+      for (const picture of document.images) picture.decoding = "sync";
       for (const picture of document.images) {
         picture.scrollIntoView({ behavior: "instant" });
         await pause(40);

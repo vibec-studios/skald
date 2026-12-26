@@ -1,0 +1,70 @@
+# Sky, hills and grass, seen from the side. All about 2D scenes: skald docs 2d
+[canvas]
+style = "pixel"             # every point of a picture is a square of the same size
+height = 11.25              # metres from the lower to the upper edge of the screen
+texels = 16                 # points of a picture per metre: a tile is 1 m wide
+at = [10, 5.6]
+bounds = [0, 0, 40, 30]     # the camera shows nothing beyond: left, bottom, right, top
+lit = false                 # as bright as painted. With lamps instead: skald docs 2d light
+back = [[0.16, 0.42, 0.72], [0.42, 0.70, 0.88], [0.78, 0.92, 0.94]]   # the sky, from top to bottom
+[canvas.follow]             # the hero says that the camera follows it, see scripts/components/hero.luau
+offset = [0, 1.6]
+dead = [1.0, 2.0]
+
+# From back to front. parallax: 0 stands still, 1 moves with the game
+[[layer]]
+name = "sky"
+parallax = 0.08
+[[layer]]
+name = "far"
+parallax = [0.2, 0.1]
+[[layer]]
+name = "hills"
+parallax = [0.45, 0.2]
+[[layer]]
+name = "main"
+
+# One sign is one metre: # earth, = planks to jump through from below, o a coin. In the editor: the tool Tiles
+[[map]]
+name = "ground"
+tiles = "field"
+things = { o = "coin" }     # a sign that stands for prefabs/coin.toml
+rows = '''
+........................................
+........................................
+........................................
+........................................
+........................................
+........................................
+........................................
+........................................
+........................................
+........................................
+########################################
+########################################
+'''
+
+[[object]]
+name = "far"
+sprite = { image = "far", layer = "far", size = [320, 6], repeat = true }
+pos = [120, -4.9]
+
+[[object]]
+name = "hills"
+sprite = { image = "hills", layer = "hills", size = [320, 5], repeat = true }
+pos = [120, -5.1]
+
+[[object]]
+name = "cloud_1"
+sprite = { image = "cloud_1", layer = "sky" }
+pos = [-5.5, 3.4]
+
+[[object]]
+name = "cloud_2"
+sprite = { image = "cloud_2", layer = "sky" }
+pos = [1.5, 4.5]
+
+[[object]]
+name = "cloud_3"
+sprite = { image = "cloud_3", layer = "sky" }
+pos = [8, 2.6]

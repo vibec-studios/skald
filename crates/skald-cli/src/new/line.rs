@@ -31,6 +31,13 @@ pub fn run(home: &Path, at: &Path, o: &Opts) -> Result<()> {
     }
     match &o.example {
         Some(what) => begin(home, at, o.name.as_deref(), &Wanted { what, untested: o.untested }),
+        None if skald_start::moved(&o.kind) => {
+            println!(
+                "'{0}' is an example now and comes from the internet, the same as: skald new --example {0}",
+                o.kind
+            );
+            begin(home, at, o.name.as_deref(), &Wanted { what: &o.kind, untested: o.untested })
+        }
         None => create(home, at, o.name.as_deref().unwrap_or_default(), &o.kind),
     }
 }

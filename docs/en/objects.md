@@ -1,6 +1,6 @@
 # Objects
 
-> The source of the engine and its nightly builds run everything on this page, no released version does yet. `skald new` makes a game of objects, and so do the kinds `empty`, `topdown2d` and `puzzle`. The other kinds still write [the older form](scene-format.md), which keeps running: `skald upgrade --objects` turns such a game into objects when you ask for it.
+> The source of the engine and its nightly builds run everything on this page, no released version does yet. `skald new` makes a game of objects, and so do the kinds `empty`, `empty2d` and `topdown2d` and the example `puzzle`. The other kinds still write [the older form](scene-format.md), which keeps running: `skald upgrade --objects` turns such a game into objects when you ask for it.
 
 Everything in a scene is an object. An object has a name, a place, objects below it, and components that say what it is: a model, a lamp, a body for the physics, a camera, or a script of yours.
 
@@ -225,7 +225,7 @@ car:remove()                  -- with everything below
 - `world:components("driver")` is the list of all drivers, in the order in which their objects came.
 - `cam:use(eye)` looks through the `camera` of the object `eye` from now on, `cam:use(nil)` gives the camera back to the script.
 - `car:send("hurt", 10)` calls `hurt` of every component of the car that has it, `car:send_down("hurt", 10)` also below.
-- `needs = may("list")` in a component of the engine, such as a door, takes names of switches and of signals. `signal("power", true)` sets a signal, `signal("power", false)` takes it back.
+- `needs = may("list")` in a component of the engine, such as a door, takes names of switches and of signals. `signal("power", true)` sets a signal, `signal("power", false)` takes it back. `signals = ["power"]` at the top of the scene says that it exists from the start, otherwise the door reports a name that nobody has until a script gives it.
 - `self:listen("won", f)` in a component hears `emit("won")` and ends by itself with the component.
 
 A figure, a car, a soft body and a thing with `body` move by themselves. As children they are switched off, copied and removed with their parent, but they do not follow it. Only `teleport` takes them along: they stand at the new place as they stood at the old one.

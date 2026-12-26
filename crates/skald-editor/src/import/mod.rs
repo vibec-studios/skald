@@ -63,6 +63,11 @@ pub struct Import {
     fresh: Option<Asset>,
     last: Option<std::path::PathBuf>,
 }
+impl Import {
+    pub fn is_busy(&self) -> bool {
+        self.now.is_some() || !self.queue.is_empty()
+    }
+}
 pub fn known(p: &Path) -> bool {
     let end = p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
     skald_read::MODELS.iter().chain(&skald_read::SCENES).chain(&skald_read::MOTIONS).any(|e| *e == end)

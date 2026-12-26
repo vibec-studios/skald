@@ -205,6 +205,7 @@ impl Editor {
                     let t = format!("{} was changed here and on disk. Decide in the history panel", c.file);
                     self.toasts.add(Tone::Bad, t);
                 }
+                self.log.heed_saved(&s.files);
                 if !s.files.is_empty() {
                     self.toasts.add(Tone::Good, format!("Saved {}", s.files.join(", ")));
                     log::info!("Saved {}", s.files.join(", "));

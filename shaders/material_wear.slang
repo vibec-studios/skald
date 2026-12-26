@@ -38,13 +38,14 @@ void folds(inout Work w, VOut v) {
 }
 
 void wear(inout Work w, VOut v) {
-    float foot = foot_of(w.lx, w.ly);
-    float w1 = fbm_seen(v.local * 1.9 + 11, 4, foot * 1.9), w2 = fbm_seen(v.local * 8.5 + 3, 3, foot * 8.5);
+    float3 k = stretch(w), p = v.local * k;
+    float foot = foot_of(w.lx * k, w.ly * k);
+    float w1 = fbm_seen(p * 1.9 + 11, 4, foot * 1.9), w2 = fbm_seen(p * 8.5 + 3, 3, foot * 8.5);
     float dirt = saturate((1 - v.color.r) * 1.7 + (w1 - .54) * 1.7) * w.m.wear;
     float bend = saturate(v.bend / w.i.scale * .016 - .25) * smoothstep(.40, .62, w1 + (w2 - .5) * .6);
     float edge = saturate(max((v.color.b - .66) * 2.6 + (w2 - .5) * .5, bend)) * w.m.wear;
     float run = smoothstep(.5, .2, abs(w.n.y)) * w.m.wear;
-    if (run > 0) run *= smoothstep(.50, .72, fbm_seen(v.local * float3(7, .55, 7), 3, foot * 7) + (w1 - .5) * .3);
+    if (run > 0) run *= smoothstep(.50, .72, fbm_seen(p * float3(7, .55, 7), 3, foot * 7) + (w1 - .5) * .3);
     w.s.base *= lerp(float3(1), float3(.42, .37, .32), dirt * .85);
     w.s.base *= lerp(1, .58, run * .8);
     w.s.base = lerp(w.s.base, w.s.base * 1.45 + .012, edge * .7);
