@@ -309,7 +309,7 @@ An address says which objects are meant:
 
 | Command | What it does |
 |---|---|
-| `object list [WHAT]` | Path, prefab, components, file and line. Parts of prefabs are only counted, `--full` lists them |
+| `object list [WHAT]` | Path, prefab, components, file and line. Parts of prefabs are only counted, `--full` lists them. Without `WHAT` also a line for every `[[place]]` and the total of the scene |
 | `object get WHAT [KEY]` | What is written, all values with the line they come from, the place below the parent and in the world |
 | `object add` | `--parent`, `--name`, `--prefab`, `KEY=VALUE …`. It stands behind the last child of the same parent |
 | `object shape KIND` | A visible `cube`, `sphere`, `cylinder`, `capsule`, `plane` or `ramp` with a collider: `object shape cube pos=0;0;4 scale=2;1;3`. `--parent`, `--name`. See [Simple shapes](editor.md#simple-shapes) |

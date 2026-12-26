@@ -553,7 +553,7 @@ size = 5
 fuel = 2.5
 ```
 
-That is all it needs beside the emitters of the effect. Only fires near a camera flow, and only as many as the option `graphics.smoke` allows: 1, 2, 3 or 4 from `low` to `ultra`, none with `off`. All others stay particles. The two change softly: as the calculated smoke appears, the emitters with the look `smoke` and `flame` and the `[[volume]]` of the same effect step back, and the other way round. So an effect needs both, and should look alike in both. Fires of the same effect that stand close together share a box.
+That is all it needs beside the emitters of the effect. Only fires near a camera flow, and only as many as the option `graphics.smoke` allows: 1, 2, 3 or 4 from `low` to `ultra`, none with `off`. All others stay particles, and so do all of them on a [card without ray tracing](graphics-cards.md), where nothing flows. The two change softly: as the calculated smoke appears, the emitters with the look `smoke` and `flame` and the `[[volume]]` of the same effect step back, and the other way round. So an effect needs both, and should look alike in both. `skald check` names an effect of your game that has only the `[flow]`. Fires of the same effect that stand close together share a box.
 
 `explosion`, `grenade`, `fire_pool`, `smoke_column`, `smoke_grenade` and `burning` of the library have a `[flow]`, so things that [catch fire](materials.md#fire) flow too. `campfire`, `torch` and `brazier` have none, because their flame is the `fire` of the entity. Smoke alone goes well with it: `heat = 0.1`, `fuel = 0`.
 

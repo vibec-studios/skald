@@ -195,6 +195,7 @@ pub fn read(file: &str, text: &str) -> Result<Screen, Faults> {
     if let Some(s) = screen {
         if faults.is_empty() {
             faults = preview::check(&s);
+            faults.extend(s.unheard());
         }
         if faults.is_empty() {
             return Ok(s);

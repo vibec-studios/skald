@@ -26,6 +26,7 @@ struct Label {
     spacing: Option<f32>,
     line: Option<f32>,
     shadow: Option<f32>,
+    outline: Option<f32>,
     bold: Option<f32>,
     align: f32,
     valign: f32,
@@ -45,6 +46,7 @@ impl Label {
         put(&mut s.spacing, self.spacing);
         put(&mut s.line, self.line);
         put(&mut s.shadow, self.shadow);
+        put(&mut s.outline, self.outline.map(|o| o.clamp(0.0, 0.12)));
         put(&mut s.bold, self.bold);
         s.color = self.color.unwrap_or(s.color);
         s.font = self.font.clone().unwrap_or(s.font);
@@ -189,9 +191,11 @@ fn shapes<M: UserDataMethods<UiU>>(m: &mut M) {
         })
     });
     m.add_method("picture", |lua, _, n: String| attempt(lua, |w| picture(w, &n).map(|s| (s.size[0], s.size[1]))));
-    m.add_method("icon", |lua, _, (n, x, y, size, c, sh): (BorrowedStr, f32, f32, f32, Option<Ink>, Option<f32>)| {
+    type Icon = (BorrowedStr, f32, f32, f32, Option<Ink>, Option<f32>, Option<f32>);
+    m.add_method("icon", |lua, _, (n, x, y, size, c, shadow, outline): Icon| {
         attempt(lua, |w| {
-            if w.ui.icon(&n, x, y, size, c.map_or(WHITE, |c| c.0), sh.unwrap_or(0.0)) {
+            let under = [shadow.unwrap_or(0.0), outline.unwrap_or(0.0).clamp(0.0, 0.12)];
+            if w.ui.icon(&n, x, y, size, c.map_or(WHITE, |c| c.0), under) {
                 return Ok(());
             }
             let have: Vec<_> = w.ui.kit.desc.icon.keys().map(String::as_str).collect();

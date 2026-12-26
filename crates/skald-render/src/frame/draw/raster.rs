@@ -31,7 +31,7 @@ impl Raster {
         self.fall(cmd, x, w.quality.weather);
         w.fx.record(cmd, x, &p.water, (&w.res.meshes, w.quality.smoke, w.live))?;
         p.volumes.record(cmd, x, &w.res.volumes)?;
-        self.veils(cmd, x, (&p.volumes, &*w.fx));
+        self.veils(cmd, x, (&p.volumes, &*w.fx), (&p.lamps, w.quality.fog));
         p.haze.record(cmd, x, w.fx, &p.glass, false)?;
         Ok(())
     }

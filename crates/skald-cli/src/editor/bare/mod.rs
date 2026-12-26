@@ -1,3 +1,4 @@
+mod seat;
 mod table;
 
 use super::{

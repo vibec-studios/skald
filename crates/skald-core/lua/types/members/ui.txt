@@ -1,7 +1,7 @@
 Ui.width: number -- Width of the screen in points. The height is always 1080
 Ui.language: string -- Language of the texts
 Ui.rtl: boolean -- Do the texts run from right to left?
-Ui.text(x: number, y: number, text: string, options: { size: number?, color: Color?, align: number?, spacing: number?, shadow: any?, weight: number? }?): number -- Writes a text. y is the line the letters stand on. Returns the width
+Ui.text(x: number, y: number, text: string, options: { size: number?, color: Color?, align: number?, spacing: number?, shadow: any?, weight: number?, outline: number? }?): number -- Writes a text. y is the line the letters stand on. Returns the width
 Ui.label(x: number, y: number, text: string, options: { [string]: any }?): (number, number) -- Writes a text with styles, icons and keys. y is the upper edge. Returns width and height
 Ui.measure(text: string, size: number, spacing: number?): number -- How wide a text would be
 Ui.size(text: string, options: { [string]: any }?): (number, number, number, number) -- Size of a label: width, height, lines, letters
@@ -18,7 +18,7 @@ Ui.line(x: number, y: number, x2: number, y2: number, thickness: number, color: 
 Ui.lines(points: { vector }, thickness: number, color: Color, options: { [string]: any }?): () -- Many lines in one call: { x, y, scale, closed, pairs, first, last, soft }
 Ui.image(name: string, x: number, y: number, w: number, h: number, options: { [string]: any }?): () -- A picture from ui/: { color, radius, slice, uv }
 Ui.picture(name: string): (number, number) -- Width and height of a picture from ui/
-Ui.icon(name: string, x: number, y: number, size: number, color: Color?, shadow: number?): () -- An icon of ui.toml
+Ui.icon(name: string, x: number, y: number, size: number, color: Color?, shadow: number?, outline: number?): () -- An icon of ui.toml
 Ui.shader(name: string, x: number, y: number, w: number, h: number, values: any?, options: any?): () -- A rectangle drawn by a shader of the game
 Ui.backdrop(strength: number): () -- Blurs the game behind the interface, 0 to 1
 Ui.push(options: { x: number?, y: number?, scale: number?, turn: number?, pivot: any?, alpha: number? }?): () -- Moves, turns and fades everything until ui:pop

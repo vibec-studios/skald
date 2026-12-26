@@ -47,6 +47,25 @@ local function spell(i, s)
     end
     return nil
 end
+local function no_reload(a, w)
+    if w.magazine <= 0 then return `{w.name} needs no loading` end
+    if a.reload > 0 then return `{w.name} is being loaded already` end
+    if a.mags[a.at] >= w.magazine then return "the magazine is full" end
+    return if a.stock[a.at] == 0 then `there are no rounds left for {w.name}` else nil
+end
+local function no_fire(a, w)
+    if a.equip > 0 then return `{w.name} is still being drawn` end
+    if a.reload > 0 and not w.reload.each then return `{w.name} is being loaded` end
+    return if w.magazine > 0 and a.mags[a.at] < w.cost then "the magazine is empty" else nil
+end
+function K.tell(i, s, c)
+    local w = arms.now(s.arms)
+    for k, no in { reload = no_reload, fire = no_fire } do
+        if not c[k] then continue end
+        local why = if w then no(s.arms, w) else "there is no weapon in the hand"
+        i:answer(K.name(k), not why, why or `{w.name} {if k == "fire" then "fires" else "is being loaded"}`)
+    end
+end
 function K.read(i, s, yaw, pitch)
     return {
         x = i.x, y = i.y, yaw = yaw, pitch = pitch, fire = down(i, "fire"), aim = down(i, "aim"),

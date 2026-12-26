@@ -126,7 +126,7 @@ skald look                                     # what does the player see now?
 skald rewind 3                                 # and again
 ```
 
-`press` and `step` run without waiting for the clock. The game behaves the same every time: same inputs, same result.
+`press` says in `keys` who took each key, or why nobody did: too far away, not looked at, switched off, in the air. `press` and `step` run without waiting for the clock. The game behaves the same every time: same inputs, same result.
 
 Directions in `--move` are relative to the camera. To put a character in a certain place, move it directly:
 

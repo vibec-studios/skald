@@ -46,7 +46,7 @@ function Hero:tell(name, value)
 end
 function topdown.input(from)
     local i = from or input
-    return { x = i.x, y = i.y, roll = i:pressed("dodge") }
+    return { x = i.x, y = i.y, roll = i:pressed("dodge"), by = i }
 end
 
 function Hero:hold(secs, clip)
@@ -61,6 +61,17 @@ local function snap(v, ways)
     return v2(math.cos(a), math.sin(a)) * vector.magnitude(v)
 end
 
+local function rolls(hero, want)
+    local set, t = hero.set, hero.t
+    if not want.roll or type(want.by) ~= "userdata" then return end
+    local why = if set.roll_speed <= 0
+        then "this figure cannot roll, its roll_speed is 0"
+        elseif t.roll > 0 then "it is rolling already"
+        elseif t.wait > 0 then `rolling rests for {math.ceil(t.wait * 10) / 10} s more`
+        elseif t.busy > 0 then "it is busy with something else"
+        else nil
+    want.by:answer("dodge", not why, why or "the figure rolls")
+end
 function Hero:step(dt, want)
     local who, set, t = self.who, self.set, self.t
     if not who.alive then return end
@@ -68,6 +79,7 @@ function Hero:step(dt, want)
     for k in t do
         t[k] = math.max(t[k] - dt, 0)
     end
+    rolls(self, want)
     local way = v2(want.x or 0, want.y or 0)
     local long = vector.magnitude(way)
     way = if long < 0.2 then v2(0, 0) else snap(way / math.max(long, 1), set.ways)

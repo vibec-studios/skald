@@ -187,7 +187,9 @@ on_draw(function()
     local t = U.motion.now - refused.at
     if t > 2.5 then return end
     local a = smooth(math.min(t / 0.15, (2.5 - t) / 0.4, 1))
-    ui:label(ui.width / 2, 830, refused.text, { style = "small", align = 0.5, alpha = a, shadow = 1 })
+    ui:label(ui.width / 2, 830, refused.text, {
+        style = "small", align = 0.5, alpha = a, shadow = 1, outline = 0.07,
+    })
 end, 30)
 function P.nothing(text, h)
     local n = { w = "grow", h = h or 600, justify = "center", align = "center" }

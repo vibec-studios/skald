@@ -528,6 +528,7 @@ Exists in every script, does something in [2D scenes](2d.md): the view, layers, 
 | `input:seize()` | For menus: nobody else sees input for the rest of this frame. `input:consume()` without a name does the same |
 | `input:pressed(action)` | Pressed in this frame |
 | `input:down(action)` | Held |
+| `input:answer(action, took, why)` | For `skald press`: `true` if your script took the key, `false` if it refused, and a sentence that says why, or a function that returns it. Costs nothing while nobody plays with commands |
 | `input:consume(action)` | Use up a key press: `pressed` is false for the rest of this frame. |
 | `time.now`, `time.dt`, `time.real_dt` | Seconds. `time.now` begins at 0 in every scene and after loading: put into `store` how long something still lasts, not until when |
 | `time.scale` | Slow motion, 0–4 |
@@ -560,7 +561,7 @@ The screen is always 1080 units high and `ui.width` wide, whatever the resolutio
 
 | Method | |
 |---|---|
-| `ui:text(x, y, text, { size, color, align, spacing, shadow, weight })` | `y` is the baseline, `align` 0, 0.5 or 1. Returns the width. Default size 22. `weight = 0.1` thickens the strokes, which helps text below size 16. |
+| `ui:text(x, y, text, { size, color, align, spacing, shadow, outline, weight })` | `y` is the baseline, `align` 0, 0.5 or 1. Returns the width. Default size 22. `weight = 0.1` thickens the strokes, which helps text below size 16. `outline = 0.07` draws a dark edge, as a share of the size and at most 0.12, so that text can be read on any ground. |
 | `ui:measure(text, size, spacing)` | Width |
 | `ui:wrap(text, size, max)` | List of lines |
 | `ui:rect(x, y, w, h, color, radius, soft)` | |

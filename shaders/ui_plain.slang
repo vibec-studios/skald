@@ -82,8 +82,11 @@ float4 fs_font(V v): SV_Target {
     float d = T2[pc.tex].SampleLevel(S_LINEAR, v.place.zw, 0).r, w = letter_width(v);
     float k = smoothstep(.5 - w, .5 + w, d + v.more.x) * v.color.a;
     float s = smoothstep(0, .62, d);
-    s *= s * v.shape.w * (1 - k) * v.color.a;
-    return clipped(v, float4(v.color.rgb * k, k + s));
+    s *= s * v.shape.w * v.color.a;
+    float edge = v.more.y;
+    float e = smoothstep(.5 - edge - w, .5 - edge + w, d + v.more.x) * v.color2.a * v.color.a * (edge > 0 ? 1 : 0);
+    float4 c = over(float4(v.color.rgb * k, k), float4(v.color2.rgb * e, e));
+    return clipped(v, over(c, float4(0, 0, 0, s)));
 }
 
 [shader("fragment")]

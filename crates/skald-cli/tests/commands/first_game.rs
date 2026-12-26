@@ -68,13 +68,13 @@ fn a_small_game_is_built_over_mcp_beside_the_open_editor() {
     let wrong = claude.calls("check", json!({})).unwrap_err();
     assert!(wrong.contains("no blow can hit 'hero'") && wrong.contains(HURT), "{wrong}");
     fs::write(plaza.0.join("characters/wanderer.toml"), format!("{HURT}\n{}", whole.join("\n"))).unwrap();
-    fs::remove_file(plaza.0.join("bots/look.luau")).unwrap();
     super::copy(&here().join("tests/commands/plaza/scripts"), &plaza.0.join("scripts"));
     super::copy(&here().join("tests/commands/plaza/bots"), &plaza.0.join("bots"));
     fs::copy(here().join("tests/commands/plaza/input.toml"), plaza.0.join("input.toml")).unwrap();
     assert_eq!(claude.calls("check", json!({})), Ok("Everything is fine".into()));
     let played = claude.calls("test", json!({})).unwrap();
     assert!(played.contains("three coins") && played.contains("the guard caught the hero"), "{played}");
+    assert!(played.contains("the scene runs"), "{played}");
     plaza.works("--as Claude edit begin End");
     editor.ends_well();
 }

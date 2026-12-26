@@ -18,7 +18,7 @@ skald edit
 skald screen new stall
 ```
 
-Nobody has to begin with an empty one. The list at the top left of the window also offers a first menu, a pause, a health bar with coins and a dialogue: `skald screen new title --like menu`.
+Nobody has to begin with an empty one. The list at the top left of the window also offers a first menu, a pause, a counter, a health bar with coins and a dialogue: `skald screen new title --like menu`.
 
 ## 2. Words and buttons
 
@@ -37,7 +37,7 @@ Is something in the wrong place? Drag it. `Ctrl+Z` takes every step back.
 
 ## 3. Values to look at
 
-A button that nobody can pay for is grey: choose the button `buy`, click the braces behind `disabled` and write `{poor}`. Then click *Screen* at the top of the list. *Sample values* on the right shows `coins` and `poor`. Write 5 behind `coins`. The game never reads these values, they are there for the picture and for tests.
+A button that nobody can pay for is grey: choose the button `buy`, click the braces behind `disabled` and write `{poor}`. Then click *Screen* at the top of the list. *Sample values* on the right shows `coins` and `poor`. Write 5 behind `coins`. The game never shows these values, they are there for the picture and for tests.
 
 ```sh
 skald object set stall/buy "disabled={poor}" --in stall
@@ -98,6 +98,7 @@ skald test
 
 | You want | Read |
 |---|---|
+| a display that needs no script | [A display without a script](screens.md#a-display-without-a-script) |
 | a list of things, a picture, values for small screens | [Screens as files](screens.md) |
 | colors, letters and boxes of your own for all screens | [Interface](ui.md#text), `ui.toml` |
 | the screen in several languages | [Texts and languages](texts.md) |
