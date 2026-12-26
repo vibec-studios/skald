@@ -7,6 +7,7 @@ B.style = {
     accent = { 0.98, 0.76, 0.34, 1 },
     bad = { 0.95, 0.30, 0.24, 1 },
     back = { 0.02, 0.025, 0.035, 0.55 },
+    empty = { 0.36, 0.38, 0.42, 0.6 },
     radius = 7,
     margin = 46,
     gap = 12,
@@ -38,8 +39,9 @@ local function place(o, w, h, at)
 end
 B.place = place
 local function text(x, y, t, size, align, color, a)
-    local o = { size = size, align = align, color = fade(color, a or 1), shadow = 0.8, outline = B.style.outline }
-    ui:text(x, y + size * 0.36, t, o)
+    local edge = B.style.outline * math.min((34 / size) ^ 0.6, 1)
+    color = fade(color, a or 1)
+    ui:text(x, y + size * 0.36, t, { size = size, align = align, color = color, shadow = 0.8, outline = edge })
 end
 
 function B.bar(k, o)
@@ -57,6 +59,7 @@ function B.bar(k, o)
     local key = "board.bar" .. (o.key or `{math.floor(x)} {math.floor(y)}`)
     local slow = math.max(M.spring(key, k, 5), k)
     ui:rect(x - 3, y - 3, w + 6, h + 6, s.back, (h + 6) / 2)
+    ui:rect(x, y, w, h, s.empty, h / 2)
     if slow > k + 0.002 then ui:rect(x, y, math.max(w * slow, h), h, { 1, 1, 1, 0.5 }, h / 2) end
     local c = o.color or (if o.low and k < o.low then s.bad else s.accent)
     if k > 0 then
@@ -93,7 +96,7 @@ function B.hearts(n, most, o)
         local k = clamp(n - i + 1, 0, 1)
         local full = M.spring(`board.heart{o.key or ""}{o.view or ""}.{i}`, k, 12)
         local px = x + (i - 1) * (size + 6)
-        ui:icon("heart", px, y, size, { 0, 0, 0, 0.45 }, 0.6, B.style.outline)
+        ui:icon("heart", px, y, size, B.style.empty, 0.6, B.style.outline)
         local s = size * (0.55 + 0.45 * full)
         if full < 0.02 then continue end
         ui:icon("heart", px + (size - s) / 2, y + (size - s) / 2, s, fade(o.color or B.style.bad, full))

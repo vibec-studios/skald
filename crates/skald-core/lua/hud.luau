@@ -143,7 +143,12 @@ local HEAD = {
     recipe = function() return tr("ui.recipe_new", nil, "New recipe") end,
     place = function() return tr("ui.place_new", nil, "Discovered") end,
 }
-function H.toast(kind, text) table.insert(Q.toasts, { kind = kind, text = text, t = 0 }) end
+function H.toast(kind, text)
+    if not HEAD[kind] then
+        error(`hud.toast has no kind '{kind}', only new, done, failed, item, codex, recipe and place`, 2)
+    end
+    table.insert(Q.toasts, { kind = kind, text = text, t = 0 })
+end
 local function toasts(a)
     while Q.toasts[1] and Q.toasts[1].kind == "step" do
         table.remove(Q.toasts, 1)
