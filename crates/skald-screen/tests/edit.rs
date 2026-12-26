@@ -167,3 +167,33 @@ fn the_history_of_a_project_takes_the_new_text() {
     assert_eq!(p.text(FILE).unwrap(), TEXT);
     std::fs::remove_dir_all(&root).ok();
 }
+#[test]
+fn an_entry_of_a_sample_list_changes_alone() {
+    let list = |things: &str| {
+        format!(
+            "[[block]]\nname = \"a\"\nkind = \"list\"\neach = \"things\"\n\n[[block]]\nname = \"a/one\"\nkind = \"text\"\n\
+             text = \"{{title}}\"\n\n{things}"
+        )
+    };
+    let preview = |key: &str, value: Option<Value>| Change::Preview { key: key.into(), value };
+    let row = |title: &str| Some(Value::Table([("title".to_string(), title.into())].into_iter().collect()));
+    let long = "[[preview.things]]\ntitle = \"Rope\" # long\n\n# Shines\n[[preview.things]]\ntitle = \"Lamp\"\n";
+    let short = "[preview]\nthings = [{ title = \"Rope\" }, { title = \"Lamp\" }]\n";
+    for text in [list(long), list(short)] {
+        let after = |all: &[Change]| change(FILE, &text, all).unwrap_or_else(|e| panic!("{e}"));
+        let titles = |text: &str| -> Vec<String> {
+            let rows = read(FILE, text).unwrap().preview.unwrap()["things"].as_array().unwrap().clone();
+            rows.iter().map(|r| r["title"].as_str().unwrap().to_string()).collect()
+        };
+        let set = after(&[preview("things.0.title", Some("Cord".into()))]);
+        assert_eq!(set, text.replace("\"Rope\"", "\"Cord\""));
+        let more = after(&[preview("things.2", row("Bread")), preview("things.0", row("Key"))]);
+        assert_eq!(titles(&more), ["Key", "Lamp", "Bread"], "{more}");
+        assert_eq!(titles(&after(&[preview("things.0", None)])), ["Lamp"]);
+        for (key, says) in [("things.7.title", "has 2 entries"), ("things.title", "name one of its entries: things.0")]
+        {
+            let error = change(FILE, &text, &[preview(key, Some(1.into()))]).unwrap_err().to_string();
+            assert!(error.contains(says), "{error}");
+        }
+    }
+}

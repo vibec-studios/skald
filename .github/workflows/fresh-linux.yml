@@ -5,7 +5,7 @@ on:
     inputs:
       hub:
         description: Release of the Hub
-        default: v0.1.1
+        default: v0.1.2
       new:
         description: Release of Skald, or the number of a run of Packages
         default: nightly
@@ -18,7 +18,7 @@ concurrency:
   group: fresh-linux-${{ github.ref }}
   cancel-in-progress: true
 env:
-  HUB: ${{ inputs.hub || 'v0.1.1' }}
+  HUB: ${{ inputs.hub || 'v0.1.2' }}
   NEW: ${{ inputs.new || 'nightly' }}
 jobs:
   story:
