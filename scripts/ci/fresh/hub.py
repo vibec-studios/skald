@@ -62,7 +62,7 @@ def entries():
 def wizard(r, process, name):
     done, last, end = [], "", time.monotonic() + 180
     while time.monotonic() < end and process.poll() is None:
-        for w in screen.windows(lambda w: w.kind in ("TWizardForm", "TSelectLanguageForm", "#32770")):
+        for w in screen.windows(lambda w: "Setup" in w.text):
             words = w.words()
             button = w.button(*PAGES)
             if button and words != last:

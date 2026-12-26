@@ -1,6 +1,7 @@
 import json
 import os
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
@@ -63,16 +64,24 @@ class Report:
         (OUT / "report.md").write_text("\n".join(lines) + "\n", "utf8")
 
 
+def text(file):
+    file.seek(0)
+    return file.read().decode("utf8", "replace")
+
+
 def run(*call, at=None, limit=900, more=None):
     start = time.monotonic()
     print("$ " + " ".join(str(c) for c in call))
     env = os.environ | (more or {})
-    how = {"stdin": subprocess.DEVNULL, "capture_output": True, "timeout": limit, "creationflags": QUIET}
-    try:
-        done = subprocess.run([str(c) for c in call], cwd=at, env=env, **how)
-        said = Said(done.returncode, done.stdout.decode("utf8", "replace"), done.stderr.decode("utf8", "replace"))
-    except subprocess.TimeoutExpired:
-        said = Said(-1, "", f"did not end in {limit} s")
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        how = {"stdin": subprocess.DEVNULL, "stdout": out, "stderr": err, "creationflags": QUIET}
+        try:
+            code = subprocess.run([str(c) for c in call], cwd=at, env=env, timeout=limit, **how).returncode
+        except subprocess.TimeoutExpired:
+            code = -1
+        said = Said(code, *(text(f) for f in (out, err)))
+        if code == -1:
+            said.err += f"\ndid not end in {limit} s"
     print((said.out[-3000:] + said.err[-3000:]).rstrip())
     print(f"-> {said.code}, {time.monotonic() - start:.0f} s")
     return said
