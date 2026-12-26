@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       hub:
-        description: Release of the Hub
+        description: Release of the Hub, or run:NUMBER for a build of its repository
         default: v0.1.1
       old:
         description: Release of Skald the user already has
@@ -20,7 +20,7 @@ concurrency:
   group: fresh-windows-${{ github.ref }}
   cancel-in-progress: true
 env:
-  HUB: ${{ inputs.hub || 'v0.1.1' }}
+  HUB: ${{ inputs.hub || 'run:51959538465' }}
   OLD: ${{ inputs.old || 'v0.2.2' }}
   NEW: ${{ inputs.new || 'nightly' }}
 jobs:

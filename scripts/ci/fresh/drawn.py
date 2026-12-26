@@ -1,9 +1,10 @@
 import json
 import os
+import shutil
 import subprocess
 
 import screen
-from making import message, opens
+from making import finished, opens
 from tell import HERE, OUT, run
 
 LIFT = "Bring the game up to date"
@@ -31,10 +32,15 @@ def lift_in_a_window(t):
     with open(OUT / "window.txt", "wb") as log:
         call = [t.data / "versions" / new / "skald.exe", "edit", "--mute"]
         editor = subprocess.Popen(call, cwd=game, stdout=log, stderr=log, creationflags=0x08000000)
-    pressed = press(LIFT)
+    pressed = press(LIFT, seconds=60)
     screen.picture("window_old_game")
+    if not pressed.good:
+        r.check(False, "The window says at once that the game is old", "only on the tab Scene")
+        press("  Scene", seconds=10)
+        pressed = press(LIFT, seconds=30)
+        screen.picture("window_old_game_scene")
     if r.check(pressed.good, f"The window of the editor has the button {LIFT}, and it is pressed", pressed.last):
-        done = press("The game is up to date", "-Look")
+        done = press("The game is up to date*", "-Look")
         screen.picture("window_lifted")
         r.check(done.good, "The window says that the game is up to date", done.last)
     editor.kill()
@@ -43,22 +49,32 @@ def lift_in_a_window(t):
         t.plays(new, game, "jumper, lifted in the window")
 
 
+def window_of_the_hub(t):
+    names = ("opengl32.dll", "libgallium_wgl.dll")
+    for name in names:
+        shutil.copy(HERE / "mesa" / name, t.app)
+    process = subprocess.Popen([t.app / "skald-hub-app.exe"])
+    shown = press("New project", "-Look", seconds=40)
+    screen.picture("hub_drawn")
+    t.r.check(shown.good, "The window of the Hub shows the projects", shown.last)
+    process.kill()
+    process.wait()
+    for name in names:
+        (t.app / name).unlink()
+
+
 def windows(t):
     r, more = t.r, card()
+    window_of_the_hub(t)
     os.environ.update(more)
     try:
         said = t.hub("doctor")
         r.find("What the Hub says with it", str(said.json().get("says")))
         opens(t, "meadow", "editor_new_2d")
         opens(t, "walk", "editor_new_3d")
+        opens(t, "quest", "editor_old_3d")
         if "jumper" in t.kept:
             lift_in_a_window(t)
-        if not hasattr(t, "program"):
-            return
-        shown, words, alive = message(t, "finished_game_drawn", ([str(t.program), "--window", "--mute"], t.finished))
-        if any(w.kind == "#32770" for w in shown):
-            r.needs_card("The finished game shows a message", words)
-        else:
-            r.check(bool(shown) and alive, "The finished game runs outside the project", words or "no window")
+        finished(t)
     finally:
         [os.environ.pop(k) for k in more]

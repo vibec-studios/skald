@@ -11,12 +11,12 @@ def leave(t):
     games = {p.name: files(p, without=()) for p in t.games.iterdir() if p.is_dir()}
     said = t.hub("remove", new)
     r.check(said.good and not (t.data / "versions" / new).exists(), f"`skald-hub remove {new}`", said.last)
-    waits = [p["title"] for p in t.hub("projects").json() if not p["ready"]]
+    waits = [p["title"] for p in t.projects() if not p["ready"]]
     r.check(len(waits) == 2, f"The games of {new} stay on the list and wait for a version", str(waits))
     process = subprocess.Popen([t.app / "unins000.exe"])
     asked, last, end = [], "", time.monotonic() + 120
     while time.monotonic() < end:
-        boxes = screen.windows(lambda w: w.kind in ("#32770", "TUninstallProgressForm"))
+        boxes = screen.windows(lambda w: "Skald Hub" in w.text)
         for w in boxes:
             button = w.button("Yes", "OK")
             if button and w.words() != last:

@@ -27,6 +27,9 @@ class Trip:
     def hub(self, *args, limit=1500, more=None):
         return run(self.command, *args, limit=limit, more=more)
 
+    def projects(self):
+        return self.hub("projects").json().get("projects", [])
+
     def skald(self, version, *args, at=None, limit=900, more=None):
         return run(self.data / "versions" / version / "skald.exe", *args, at=at, limit=limit, more=more)
 

@@ -40,7 +40,7 @@ def old_games(t):
     said = t.hub("install", old)
     if not r.check(said.good, f"`skald-hub install {old}`", said.last):
         return
-    kinds = t.hub("kinds").json()
+    kinds = t.hub("kinds").json().get("kinds", [])
     r.check(len(kinds) > 10, f"The Hub knows the templates of {old}", str(kinds)[:200])
     for name, kind in (("quest", "thirdperson"), ("jumper", "platformer2d")):
         said = t.hub("new", name, "--kind", kind)
@@ -54,11 +54,10 @@ def old_games(t):
 
 
 def opens(t, game, name):
-    was = {w.at for w in screen.windows()}
     said = t.hub("open", game, limit=240)
     time.sleep(5)
     screen.picture(name)
-    new = [w for w in screen.windows() if w.at not in was]
+    new = screen.windows(lambda w: f"{game} – Skald" in w.text or w.text.startswith("Skald "))
     boxes = [w for w in new if w.kind == "#32770"]
     words = " / ".join(w.words()[:700] for w in boxes) or said.last
     if boxes or not said.good:
@@ -84,6 +83,13 @@ def new_game(t):
     steps.write_text(json.dumps(CLICKS), "utf8")
     said = t.skald(new, "edit", "--no-gpu", "--script", steps, at=game)
     r.check(said.good, "Editor: a figure copied, saved, taken back, played and stopped", said.last)
+    said = t.skald(new, "build", at=game)
+    if not said.good:
+        r.needs_card("`skald build` stops without a driver, the next part builds with a drawn card", said.last)
+
+
+def finished(t):
+    r, new, game = t.r, t.plan["new"], t.games / "meadow"
     said = t.skald(new, "build", at=game, limit=1500)
     if not r.check(said.good, "`skald build` makes a finished game", said.last):
         return
@@ -95,8 +101,6 @@ def new_game(t):
     t.program = max(t.finished.glob("*.exe"), key=lambda p: p.stat().st_size)
     said = run(t.program, "--report", at=t.finished)
     r.find("`--report` of the finished game", said.last)
-    shown, words, alive = message(t, "finished_game", ([str(t.program), "--mute"], t.finished))
-    if any(w.kind == "#32770" for w in shown):
-        r.needs_card("The finished game shows a message instead of a picture", words)
-    else:
-        r.check(bool(shown) and alive, "The finished game runs outside the project", words or "no window")
+    shown, words, alive = message(t, "finished_game", ([str(t.program), "--window", "--mute"], t.finished))
+    told = any(w.kind == "#32770" for w in shown)
+    r.check(bool(shown) and alive and not told, "The finished game runs outside the project", words or "no window")

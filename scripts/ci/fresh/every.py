@@ -26,7 +26,7 @@ def trip(t, place, kind):
 
 
 def there_and_back(t):
-    kinds = [k["name"] for k in t.hub("kinds", "--version", t.plan["old"]).json()]
+    kinds = [k["name"] for k in t.hub("kinds", "--version", t.plan["old"]).json()["kinds"]]
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as at, ThreadPoolExecutor(4) as pool:
         done = list(pool.map(lambda kind: trip(t, Path(at), kind), kinds))
     for kind, wrong in done:

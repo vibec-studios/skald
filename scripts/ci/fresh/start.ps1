@@ -15,9 +15,18 @@ if ((Get-FileHash $archive).Hash -ne $sum) { throw 'the drawn card is not the fi
     'x64\libgallium_wgl.dll' -y | Out-Null
 Get-ChildItem "$place\mesa" | Format-Table Name, Length
 
-$setup = gh release view $env:HUB --repo skaldengine/hub --json assets | ConvertFrom-Json
-$setup = $setup.assets | Where-Object name -Like '*-windows-x86_64-setup.exe'
-$plan = @{ setup = $setup.url; sum = $setup.digest; old = $env:OLD.TrimStart('v'); new = $env:NEW.TrimStart('v') }
+if ($env:HUB -like 'run:*') {
+    gh run download $env:HUB.Substring(4) --repo skaldengine/hub --name skald-hub-windows --dir "$place\hub"
+    $setup = Get-ChildItem "$place\hub" -Recurse -Filter '*-setup.exe' | Select-Object -First 1
+    $sum = "sha256:$((Get-FileHash $setup).Hash.ToLower())"
+    $setup = ([uri]$setup.FullName).AbsoluteUri
+} else {
+    $all = (gh release view $env:HUB --repo skaldengine/hub --json assets | ConvertFrom-Json).assets
+    $setup = $all | Where-Object name -Like '*-windows-x86_64-setup.exe'
+    $sum = $setup.digest
+    $setup = $setup.url
+}
+$plan = @{ setup = $setup; sum = $sum; old = $env:OLD.TrimStart('v'); new = $env:NEW.TrimStart('v') }
 $plan | ConvertTo-Json | Set-Content "$place\plan.json" -Encoding utf8
 
 $secret = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 24 | ForEach-Object { [char]$_ }) + '#7a'

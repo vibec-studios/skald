@@ -21,7 +21,7 @@ def beside(t):
     t.plays(old, t.games / "quest", f"quest, with {new} beside it")
     same = all(files(t.games / name) == before for name, before in t.kept.items())
     r.check(same, f"Installing {new} changes no game")
-    who = {p["title"]: p["version"] for p in t.hub("projects").json()}
+    who = {p["title"]: p["version"] for p in t.projects()}
     r.check(set(who.values()) == {old}, f"The old games still belong to {old}", str(who))
 
 
@@ -48,7 +48,7 @@ def through_the_hub(t):
     for name, before in t.kept.items():
         game = t.games / name
         said = t.hub("use", name, new)
-        told = said.json()
+        told = said.json().get("changed", {})
         r.check(said.good and told.get("converted") is True, f"`skald-hub use {name} {new}` converts it", said.last)
         backup = Path(told.get("backup") or "nothing")
         if r.check(backup.is_file(), "It made a copy first", str(told)):

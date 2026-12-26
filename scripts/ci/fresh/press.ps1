@@ -12,7 +12,7 @@ while ((Get-Date) -lt $end) {
         if ($w.Current.Name -notlike "*$Window*") { continue }
         $all = @($w.FindAll($below, $any))
         $names = $all | ForEach-Object { $_.Current.Name } | Where-Object { $_ } | Select-Object -Unique
-        $hit = $all | Where-Object { $_.Current.Name -like "*$Name*" } | Select-Object -First 1
+        $hit = $all | Where-Object { $_.Current.Name -like "*$Name" } | Select-Object -First 1
         if (-not $hit) { continue }
         if ($Look) { "seen: $($hit.Current.Name)"; exit 0 }
         $way = $null
