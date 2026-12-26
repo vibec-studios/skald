@@ -4,15 +4,21 @@ A small court with brick walls, a figure to walk around with, three coins and a 
 
 > The source of the engine and its nightly builds can do this. In version 0.2.2 some of the menus are missing.
 
+![The finished game: a figure in a red cape in a court of brick walls, three golden coins turn in front of the closed door, at the top right stands 0 of 3](../media/site/first-end.webp)
+
 It is a 3D game, so your graphics card has to manage 3D, see [requirements](getting-started.md#requirements). If it does not, the editor says so when it opens the game.
 
 ## 1. Make a project
 
 [Get Skald](getting-started.md#get-skald) and double click `skald.exe`. If Windows warns, choose *More info*, then *Run anyway*. A window with your projects opens. Under *New project* choose *Empty*, write `court` as its name and press *Create project*.
 
+![The window New project: the kind Empty is chosen and the name is court](../media/site/first-new.webp)
+
 The first start takes longer than later ones, because everything is prepared for your graphics card. If you see a start page with pictures of scenes, click the picture `start`.
 
 ## 2. Look around
+
+![The editor with the empty game: the list of objects on the left, the scene with a cube in the middle, the inspector on the right](../media/site/first-editor.webp)
 
 | | |
 |---|---|
@@ -47,17 +53,23 @@ The other walls are copies, each of the one before. Ctrl+D copies what is select
 
 The last one closes the gap between the two walls in the north. It will be the door. Press Ctrl+S.
 
+![The court from above: a floor with walls on four sides, the numbers of the door in the inspector](../media/site/first-walls.webp)
+
 ## 4. Bricks
 
 Choose *Object* › *New file* › *New material from stock …*. Write `brick` into the search field, click *brick* and press *Make it*. After a moment the panel *Material* shows it.
 
 In the *Hierarchy* click `west`, then hold Ctrl and click `east`, `south`, `north_left` and `north_right`. Press the bucket of paint below the ball in the panel *Material*, its hint says *Put it on the selection*. The door stays plain, so that it can be seen.
 
+![Brick on five walls, beside them the panel Material with its preview](../media/site/first-bricks.webp)
+
 ## 5. Somebody to play
 
 Choose *Object* › *Figure to play*. A figure in a red cape stands in the court. Go back to the tab *Inspector* and set its *Position* to 0, 0, 3.
 
 Press F5. Walk with W A S D, look around with the mouse, run with Shift, jump with Space. The walls stop you, because every simple shape has a component *Collider*. Shift+F1 gives you the mouse back, Shift+F5 stops the game. Then everything stands where it stood before.
+
+![The game runs in the editor: the figure walks through the court, the camera follows it](../media/site/first-figure.webp)
 
 ## 6. A coin
 
@@ -106,11 +118,15 @@ Press Ctrl+S. In words:
 | `store.coins` | The number that is collected. `store` keeps what the game has to remember, also in saved games |
 | `signal("paid", true)` | Calls out that everything is paid. In a moment the door will listen to it |
 
+![The coin with its component in the inspector, beside it the script](../media/site/first-coin.webp)
+
 ## 7. Two more of them
 
 A *prefab* is a thing that you can use again and again. When you change it, all of them change. Right click `coin` in the *Hierarchy*, choose *Make a prefab …* and press Enter to keep the name.
 
 Press Ctrl+D and set the *Position* of the copy to 3, 0.8, 0. Press Ctrl+D again and take 0, 0.8, -3 for the third one. Save with Ctrl+S.
+
+![Three golden coins in the court, the figure stands in front of them](../media/site/first-coins.webp)
 
 ## 8. The door
 
@@ -122,9 +138,13 @@ For many things you need no script. Select `door`, press *+ Component*, write `d
 | *Needs* | `paid`, the word that the last coin calls out |
 | *Stay* | On: it stays open |
 
+![The component door in the inspector: move, needs and stay](../media/site/first-door.webp)
+
 ## 9. Show how many
 
 Open *Window* › *Screens*. Click the list *Screen* at the top, choose *Health …* and call it `hud`. It has a heart, a bar for the health and a number of coins. This game has no health: click `health` in the list of blocks and press Delete, then `heart` and Delete. Click `coins` and write `{coins} of 3` as its *text*. What stands in braces is filled in by the game. Press Ctrl+S.
+
+![The panel Screens: the block coins is selected and has the text {coins} of 3, the display in the middle shows it at the top right](../media/site/first-screen.webp)
 
 The scene has to show it. *File* › *Open the script of the scene* opens `scripts/start.luau`. Put this above the line `local function again()`, and save:
 
@@ -142,15 +162,21 @@ end
 
 Open *Window* › *Environment* and pull *Sun height* down to about 22. The shadows of the walls become long. Then choose *Object* › *Light* › *Point light* and set its *Position* to 0, 2.2, 0: a warm lamp above the middle.
 
+![The court in the light of a low sun, a lamp in the middle, beside it the panel Environment](../media/site/first-light.webp)
+
 ## 11. Play it
 
 F5. Collect the three coins. After the third one the door sinks into the ground and you can walk out. Shift+F5 stops, and the coins are back.
+
+![Two coins are collected, the display says 2 of 3, the last coin turns in front of the door](../media/site/first-play.webp)
 
 ## 12. When something is wrong
 
 Everybody makes mistakes in scripts. Make one on purpose, so that you know what it looks like. In the panel *Scripts* click `components/coin` and change `self.object.local_yaw` to `self.objekt.local_yaw`. Save and press F5.
 
 The coins stand still. At the bottom stands *2 errors*, a click on it opens the *Console*. The message names the file and the line, `scripts/components/coin.luau:12`, and what is wrong there. Click it: the cursor stands in that line, and the message above the text.
+
+![The script at the line with the mistake, above it the message, beside it the console with the same error](../media/site/first-error.webp)
 
 Write `object` again and press Ctrl+S. You need not stop the game for that, it takes over the new script at once.
 
@@ -159,6 +185,8 @@ If you would like to know what a script does step by step, [stop it at a line](d
 ## 13. Give it to somebody
 
 Open *Window* › *Build*. *Only check* looks at every file and says *Everything is fine*, or lists what is wrong. *Build the game* then puts the finished game into the folder `dist` of your project, which can take a few minutes the first time. *Open its folder* shows it. This folder is all that others need. They need a graphics card for 3D as you do. [Shipping a game](shipping.md) has the rest, such as an icon.
+
+![The panel Build says that everything is fine](../media/site/first-build.webp)
 
 ## Where to go from here
 
