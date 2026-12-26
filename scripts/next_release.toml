@@ -14,6 +14,10 @@ file = ".github/workflows/old-games.yml"
 has = "OLD: v0.2.2"
 
 [[stays]]
+file = ".github/workflows/fresh-windows.yml"
+has = "default: v0.2.2"
+
+[[stays]]
 file = "scripts/ci/nightly.md"
 has = "Skald 0.2.2 and older cannot join"
 
