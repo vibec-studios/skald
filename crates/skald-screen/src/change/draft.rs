@@ -1,33 +1,21 @@
-use crate::{Fault, Faults, Kind, read};
+use super::Change;
 use toml::{
     Value,
     de::{DeTable, DeValue},
 };
 use toml_edit::{DocumentMut, InlineTable, Item, TableLike};
 
-#[derive(Clone, Debug, PartialEq)]
-pub enum Change {
-    Screen { key: String, value: Option<Value> },
-    Set { block: String, key: String, value: Option<Value> },
-    Add { block: String, kind: Kind, after: Option<String> },
-    Remove { block: String },
-    Rename { block: String, to: String },
-    Copy { block: String, to: String },
-    Preview { key: String, value: Option<Value> },
-    Order { block: String, after: Option<String> },
-}
-
 #[derive(Clone)]
-struct Piece {
-    block: Option<String>,
-    text: String,
+pub(super) struct Piece {
+    pub block: Option<String>,
+    pub text: String,
 }
-struct Draft {
-    pieces: Vec<Piece>,
+pub(super) struct Draft {
+    pub pieces: Vec<Piece>,
 }
-type Done = Result<(), String>;
+pub(super) type Done = Result<(), String>;
 
-fn split(text: &str) -> Option<Draft> {
+pub(super) fn split(text: &str) -> Option<Draft> {
     let all = DeTable::parse(text).ok()?;
     let mut marks: Vec<(usize, Option<String>)> = vec![];
     for (k, v) in all.get_ref().iter() {
@@ -169,7 +157,7 @@ impl Draft {
             (None, None) => Ok(self.pieces.iter().position(|p| p.block.is_some()).unwrap_or(self.pieces.len())),
         }
     }
-    fn act(&mut self, c: &Change) -> Done {
+    pub fn act(&mut self, c: &Change) -> Done {
         match c {
             Change::Screen { key, value } => {
                 let at = self.head("screen");
@@ -188,10 +176,7 @@ impl Draft {
             }
             Change::Add { block, kind, after } => {
                 self.free(block)?;
-                let at = match (after, up(block)) {
-                    (None, Some(up)) => self.end(self.find(up)?),
-                    (after, _) => self.place(block, after.as_deref())?,
-                };
+                let at = self.spot(block, after.as_deref())?;
                 let mut text = format!("[[block]]\nname = {}\nkind = \"{kind}\"\n", Value::String(block.clone()));
                 for need in kind.needs() {
                     let start = if *need == "value" { "0" } else { "\"new\"" };
@@ -203,6 +188,7 @@ impl Draft {
             Change::Remove { block } => self.take(block).map(drop),
             Change::Rename { block, to } => self.rename(block, to),
             Change::Copy { block, to } => self.copy(block, to),
+            Change::Paste { text, block, to, after } => self.paste(text, block, to, after.as_deref()),
             Change::Order { block, after } => {
                 let moved = self.take(block)?;
                 let at = self.place(block, after.as_deref())?;
@@ -211,7 +197,7 @@ impl Draft {
             }
         }
     }
-    fn own(&self, name: &str) -> Vec<usize> {
+    pub fn own(&self, name: &str) -> Vec<usize> {
         let of = |p: &Piece| p.block.as_deref()?.strip_prefix(name).map(|r| r.is_empty() || r.starts_with('/'));
         (0..self.pieces.len()).filter(|i| of(&self.pieces[*i]) == Some(true)).collect()
     }
@@ -236,43 +222,37 @@ impl Draft {
         self.call(self.own(from), from, to)?;
         if up(from) != up(to) {
             let moved = self.take(to)?;
-            let at = match up(to) {
-                Some(up) => self.end(self.find(up)?),
-                None => self.place(to, None)?,
-            };
-            self.insert(at, moved);
+            self.insert(self.spot(to, None)?, moved);
         }
         Ok(())
     }
     fn copy(&mut self, from: &str, to: &str) -> Done {
         self.free(to)?;
         let first = self.find(from)?;
-        let new: Vec<Piece> = self.own(from).into_iter().map(|i| self.pieces[i].clone()).collect();
-        let at = match up(to) {
-            same if same == up(from) => self.end(first),
-            Some(up) => self.end(self.find(up)?),
-            None => self.place(to, None)?,
-        };
+        let at = if up(to) == up(from) { self.end(first) } else { self.spot(to, None)? };
+        self.bring(at, self.part(from), from, to)
+    }
+    fn paste(&mut self, text: &str, from: &str, to: &str, after: Option<&str>) -> Done {
+        self.free(to)?;
+        let new = split(text).map(|d| d.part(from)).filter(|new| !new.is_empty());
+        let new = new.ok_or_else(|| format!("the pasted text has no block '{from}'"))?;
+        self.bring(self.spot(to, after)?, new, from, to)
+    }
+    fn bring(&mut self, at: usize, new: Vec<Piece>, from: &str, to: &str) -> Done {
         let n = new.len();
         self.insert(at, new);
         self.call(at..at + n, from, to)
     }
+    fn part(&self, name: &str) -> Vec<Piece> {
+        self.own(name).into_iter().map(|i| self.pieces[i].clone()).collect()
+    }
+    fn spot(&self, name: &str, after: Option<&str>) -> Result<usize, String> {
+        match (after, up(name)) {
+            (None, Some(up)) => Ok(self.end(self.find(up)?)),
+            _ => self.place(name, after),
+        }
+    }
 }
-fn up(name: &str) -> Option<&str> {
+pub(super) fn up(name: &str) -> Option<&str> {
     name.rsplit_once('/').map(|n| n.0)
-}
-pub fn change(file: &str, text: &str, all: &[Change]) -> Result<String, Faults> {
-    let windows = text.contains("\r\n");
-    let plain = text.replace("\r\n", "\n");
-    let before = read(file, &plain).map_or_else(|f| f.0.len(), |_| 0);
-    let fault = |text: String| Faults(vec![Fault { file: file.into(), line: 1, text }]);
-    let Some(mut draft) = split(&plain) else { return read(file, &plain).map(|_| plain) };
-    for c in all {
-        draft.act(c).map_err(fault)?;
-    }
-    let out: String = draft.pieces.iter().map(|p| p.text.as_str()).collect();
-    match read(file, &out) {
-        Err(f) if f.0.len() > before => Err(f),
-        _ => Ok(if windows { out.replace('\n', "\r\n") } else { out }),
-    }
 }

@@ -529,6 +529,14 @@ panel "Settings"
   button "Usual keys of Pause agents" hidden
   row "New screen …" hidden
   button "Usual keys of New screen …" hidden
+  row "Cut block" = "Menus: Ctrl+X" hidden
+  button "Usual keys of Cut block" hidden
+  row "Copy block" = "Menus: Ctrl+C" hidden
+  button "Usual keys of Copy block" hidden
+  row "Paste block" = "Menus: Ctrl+V" hidden
+  button "Usual keys of Paste block" hidden
+  row "Rename block …" = "Menus: F2" hidden
+  button "Usual keys of Rename block …" hidden
   row "Build the server" hidden
   button "Usual keys of Build the server" hidden
   row "Explain the selection" = "F1" hidden

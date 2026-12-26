@@ -94,3 +94,15 @@ fn a_row_of_a_list_gives_its_entry_to_the_function() {
     let (row, window) = (f.rect("chest/things/all/thing:coat").unwrap(), f.rect("chest/things").unwrap());
     assert!(row[1] >= window[1] && row[1] + row[3] <= window[1] + window[3] + 1.0, "{row:?} in {window:?}");
 }
+#[test]
+fn a_display_hears_no_key_until_somebody_tries_it() {
+    let text = "[[block]]\nname = \"a\"\nkind = \"button\"\ntext = \"Go\"\non = \"go\"\n";
+    let (s, none) = (skald_screen::read("screens/a.toml", text).unwrap(), toml::Table::new());
+    for (hears, calls) in [(false, 0), (true, 1)] {
+        let stage = Stage::new(Plain::look(), Size::new(1920, 1080)).unwrap();
+        let opened = if hears { stage.hear(&s, &none) } else { stage.show(&s, &none) };
+        opened.unwrap();
+        stage.press("menu_ok").unwrap();
+        assert_eq!(stage.calls().len(), calls);
+    }
+}

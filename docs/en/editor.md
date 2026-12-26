@@ -594,17 +594,15 @@ A double click on a file in `screens/` opens the window *Screens*, *Create → N
 4. Drag a block to another place. In a row, a column or a grid a line shows where it will stand. In a stack it stands where you let go, and the outermost block moves the whole screen. Drag the right edge, the lower edge or the corner to give it a size. Escape lets go without a change.
 5. On the right write its words, choose its style and color, and name the function that a button runs. The braces before a choice let the script decide instead: write a name such as `{poor}`. The arrow behind a key takes the default again.
 
-`Delete` deletes the chosen block with everything in it, `Ctrl+D` doubles it, `Alt+Up` and `Alt+Down` move it among its neighbours, a double click in the list renames it. Each step can be taken back with `Ctrl+Z`. In a list the block that is repeated stands in the picture several times, a change counts for all of them.
+`Delete` deletes the chosen block with everything in it, `Ctrl+D` doubles it, `Alt+Up` and `Alt+Down` move it among its neighbours, `F2` or a double click in the list renames it. `Ctrl+C`, `Ctrl+X` and `Ctrl+V` copy, cut and paste it, also into another screen: into the chosen block if it has room, otherwise behind it. If the other screen has sample values, the pasted names get some too. The copied block is text as it stands in the file, so it can be pasted into a script editor or a chat as well. Each step can be taken back with `Ctrl+Z`. In a list the block that is repeated stands in the picture several times, a change counts for all of them.
 
 Below the picture stands what is wrong: a text without enough room, a block outside of the screen, a style, a picture or an icon that the game does not have. A click on the line chooses the block. What a script draws, `custom` and `slot`, is a frame with the name of its function.
 
 *Screen* also holds the *Sample values*: what the script would give, such as the number of coins. They are kept in `[preview]` of the file. A name you write in braces for the first time gets one by itself.
 
-The hand at the top tries the screen: the mouse and the arrow keys choose, a click or Enter runs. Which function that would be, and what it gets, stands in the corner of the picture. The button with the two letters chooses a language of the game, or one of two for trying: every text twice as long, or everything from right to left. Below them is the size of the letters that a player can set. The button with the brackets copies the lines that open the screen from a script.
+The hand at the top tries the screen: the mouse and the arrow keys choose, a click or Enter runs. Which function that would be, and what it gets, stands in the corner of the picture. This works for a display too. In the game only a screen with `modal = true` takes the mouse and the keys, and if one has buttons without it, a line at the lower edge of the picture says so. The button with the two letters chooses a language of the game, or one of two for trying: every text twice as long, or everything from right to left. Below them is the size of the letters that a player can set. The button with the brackets copies the lines that open the screen from a script.
 
 The list of screens ends with ready ones to begin with: an empty panel, a first menu, a pause, a health bar with coins, a dialogue. [Your first screen](first-screen.md) goes through all of it once.
-
-The keys for cutting, copying and pasting still mean the objects of the scene.
 
 ## All other files
 
