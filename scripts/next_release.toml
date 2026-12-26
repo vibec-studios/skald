@@ -1,3 +1,78 @@
 version = "0.3.0"
 what = "release 0.3.0"
-old = '(?<![\d.])0\.2\.2\b|next version'
+old = '(?<![\d.])0\.2\.2\b|next version|newest nightly|not released yet|not yet released|no released version'
+
+[words]
+SIZE = ""
+
+[[stays]]
+file = "docs/en/your-own-server.md"
+has = "Use Skald 0.2.2 or newer"
+
+[[stays]]
+file = ".github/workflows/old-games.yml"
+has = "OLD: v0.2.2"
+
+[[stays]]
+file = "scripts/ci/nightly.md"
+has = "0.2.1 or 0.2.2"
+
+[[text]]
+file = "README.md"
+now = "This needs the [newest nightly](https://github.com/skaldengine/skald/releases/tag/nightly): Skald 0.2.2 does not know objects yet.\n\n"
+then = ""
+
+[[text]]
+file = "README.md"
+now = "[Skald 0.2.2 for Windows](https://github.com/skaldengine/skald/releases/download/v0.2.2/skald-0.2.2-windows-x86_64.zip) (ZIP, 131 MB)"
+then = "[Skald VERSION for Windows](https://github.com/skaldengine/skald/releases/download/vVERSION/skald-VERSION-windows-x86_64.zip) (ZIP, SIZE MB)"
+
+[[text]]
+file = "docs/en/getting-started.md"
+now = "[skald-0.2.2-windows-x86_64.zip](https://github.com/skaldengine/skald/releases/download/v0.2.2/skald-0.2.2-windows-x86_64.zip)"
+then = "[skald-VERSION-windows-x86_64.zip](https://github.com/skaldengine/skald/releases/download/vVERSION/skald-VERSION-windows-x86_64.zip)"
+
+[[text]]
+file = "docs/en/getting-started.md"
+now = "`skald-0.2.2-windows-x86_64`"
+then = "`skald-VERSION-windows-x86_64`"
+
+[[text]]
+file = "docs/en/getting-started.md"
+now = "On Linux, and for work on the engine itself, [build Skald from its sources](#build-from-source)."
+then = "On Linux unpack [skald-VERSION-linux-x86_64.tar.gz](https://github.com/skaldengine/skald/releases/download/vVERSION/skald-VERSION-linux-x86_64.tar.gz) instead. For work on the engine itself, [build Skald from its sources](#build-from-source)."
+
+[[text]]
+file = "docs/en/limitations.md"
+now = "Skald 0.2.2 is an early version."
+then = "Skald VERSION is an early version."
+
+[[text]]
+file = "docs/en/objects.md"
+now = "The source of the engine and its nightly builds run everything on this page, no released version does yet."
+then = "Skald runs everything on this page since 0.3."
+
+[[text]]
+file = "docs/en/upgrade-to-0-3.md"
+now = "> Skald 0.3 is not released yet. The nightly builds contain everything on this page.\n\n"
+then = ""
+
+[[text]]
+file = "scripts/site.py"
+now = "v0.2.2/skald-0.2.2-windows"
+then = "vVERSION/skald-VERSION-windows"
+
+[[text]]
+file = "site/index.html"
+now = "Version 0.2.2, an early alpha."
+then = "Version VERSION, an early alpha."
+
+[[text]]
+file = "site/index.html"
+now = "Version 0.2.2, ZIP, 131 MB."
+then = "Version VERSION, ZIP, SIZE MB."
+
+[[text]]
+file = "site/llms.txt"
+now = "Version 0.2.2 has a graphical editor"
+then = "Version VERSION has a graphical editor"
