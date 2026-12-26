@@ -1,0 +1,40 @@
+name: Try no runtime
+on:
+  push:
+    branches: [try-no-runtime]
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+jobs:
+  packed:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: python scripts/pack_engine.py "$RUNNER_TEMP/engine" --draft
+      - run: gh release download v0.2.2 -p '*windows*.zip' -D "$RUNNER_TEMP/old" && cd "$RUNNER_TEMP/old" && 7z x *.zip >/dev/null
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - shell: pwsh
+        run: ./trial/bare.ps1
+      - run: python trial/bare.py "$RUNNER_TEMP"/engine/skald-* "$(ls "$RUNNER_TEMP"/old/*/skald.exe)"
+      - if: ${{ !cancelled() }}
+        run: python scripts/try_engine.py "$RUNNER_TEMP"/engine/skald-* --no-gpu
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: engine-draft, path: "${{ runner.temp }}/engine", retention-days: 3 }
+  sources:
+    runs-on: windows-2025
+    timeout-minutes: 120
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: cargo build --locked --profile fast -p skald-cli
+        env: { RUSTFLAGS: "-Ctarget-feature=+crt-static" }
+      - shell: pwsh
+        run: ./trial/bare.ps1
+      - run: python trial/bare.py .
