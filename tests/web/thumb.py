@@ -1,6 +1,4 @@
-import time
-
-from PIL import Image, ImageChops
+import base64, time
 
 import look
 import watch
@@ -23,13 +21,6 @@ AGENT = "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, lik
 UPRIGHT, SIDEWAYS = (390, 780), (780, 360)
 
 
-def fourfold(file):
-    picture = Image.open(file).convert("RGB")
-    wide, high = picture.width // 2, picture.height // 2
-    first, last = picture.crop((0, 0, wide, high)), picture.crop((wide, high, wide * 2, high * 2))
-    return not ImageChops.difference(first, last).getbbox() and len(first.getcolors(1 << 24) or [0, 0]) > 1
-
-
 class Phone(Page):
     def __init__(self, url, files):
         self.points = {}
@@ -43,17 +34,10 @@ class Phone(Page):
         return super().cdp(cmd, **params)
 
     def page(self, name):
-        for _ in range(3):
-            super().page(name)
-            if not fourfold(watch.OUT / f"{name}.png"):
-                return
-            super().cdp("Emulation.clearDeviceMetricsOverride")
-            self.turn(self.size)
-            print(f"  {name}: the browser drew the page four times, the picture is taken again", flush=True)
-            time.sleep(1)
+        picture = super().cdp("Page.captureScreenshot", format="png")["data"]
+        (watch.OUT / f"{name}.png").write_bytes(base64.b64decode(picture))
 
     def turn(self, size):
-        self.size = size
         way = {"type": "portraitPrimary", "angle": 0} if size == UPRIGHT else {"type": "landscapePrimary", "angle": 90}
         super().cdp("Emulation.setDeviceMetricsOverride", width=size[0], height=size[1], deviceScaleFactor=2,
                     mobile=True, screenWidth=size[0], screenHeight=size[1], screenOrientation=way)

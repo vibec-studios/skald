@@ -25,3 +25,7 @@ Tried and dropped:
 ## Unpacking
 
 - `new Uint8Array(memory.buffer, room(n), n)` breaks when `room` makes the memory grow: the buffer is read before, and is gone after. Ask for the room first. It worked with small pieces and failed only when a fast line delivered a large one, `tests/web/unpack.test.mjs` sends one.
+
+## Pictures of a page as a phone
+
+- ChromeDriver gives a screenshot 10 seconds and then asks for the next one, while the first still runs. With a phone imitated, the screen stays wrong after that: the page is drawn four times, or fingers miss every button until the phone is turned. `tests/web/thumb.py` therefore asks Chrome itself, once. `0 button down` in the test of the phone means that a finger did not arrive, not that the game ignored it.
