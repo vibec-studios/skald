@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        way: [s, z]
+        way: [s]
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -43,11 +43,7 @@ jobs:
           cat cache/web/weight.md >> "$GITHUB_STEP_SUMMARY"
           cd cache/web/page
           size() { node -e 'const z=require("zlib"),f=require("fs");const w=f.readFileSync(process.argv[1]),c=z.constants;console.log(process.argv[2],w.length,"gzip",z.gzipSync(w,{level:9}).length,"brotli",z.brotliCompressSync(w,{params:{[c.BROTLI_PARAM_LGWIN]:24,[c.BROTLI_PARAM_SIZE_HINT]:w.length}}).length)' "$1" "$2"; }
-          size web_draw_bg.wasm plain &
-          for o in Oz Os O2; do
-            (time "$RUNNER_TEMP"/binaryen-version_134.a/bin/wasm-opt -$o -all --disable-custom-descriptors web_draw_bg.wasm -o $o.wasm; size $o.wasm $o) &
-          done
-          wait
+          size web_draw_bg.wasm plain
       - run: gzip -c tests/web/draw/target/wasm32-unknown-unknown/release/web_draw.wasm > cache/web/named.wasm.gz
       - uses: actions/upload-artifact@v7
         with:
