@@ -16,7 +16,7 @@ def leave(t):
     process = subprocess.Popen([t.app / "unins000.exe"])
     asked, last, end = [], "", time.monotonic() + 120
     while time.monotonic() < end:
-        boxes = screen.windows(lambda w: "Skald Hub" in w.text)
+        boxes = screen.windows(lambda w: "Skald Hub" in w.text or "ninstall" in w.text)
         for w in boxes:
             button = w.button("Yes", "OK")
             if button and w.words() != last:
@@ -24,7 +24,7 @@ def leave(t):
                 asked.append(last)
                 screen.picture(f"removing_{len(asked)}")
                 button.click()
-        if len(asked) >= 2 and not screen.windows(lambda w: "ninstall" in w.text) and not t.command.exists():
+        if len(asked) >= 3 and not boxes and not t.command.exists():
             break
         time.sleep(0.5)
     r.find("What the uninstaller asks", " // ".join(asked))

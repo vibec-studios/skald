@@ -20,7 +20,7 @@ concurrency:
   group: fresh-windows-${{ github.ref }}
   cancel-in-progress: true
 env:
-  HUB: ${{ inputs.hub || 'run:51959538465' }}
+  HUB: ${{ inputs.hub || 'run:51963310784' }}
   OLD: ${{ inputs.old || 'v0.2.2' }}
   NEW: ${{ inputs.new || 'nightly' }}
 jobs:

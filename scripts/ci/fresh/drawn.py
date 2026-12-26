@@ -53,10 +53,14 @@ def window_of_the_hub(t):
     names = ("opengl32.dll", "libgallium_wgl.dll")
     for name in names:
         shutil.copy(HERE / "mesa" / name, t.app)
-    process = subprocess.Popen([t.app / "skald-hub-app.exe"])
+    with open(OUT / "hub_window.txt", "wb") as log:
+        more = os.environ | {"GALLIUM_DRIVER": "llvmpipe"}
+        process = subprocess.Popen([t.app / "skald-hub-app.exe"], stdout=log, stderr=log, env=more)
     shown = press("New project", "-Look", seconds=40)
     screen.picture("hub_drawn")
-    t.r.check(shown.good, "The window of the Hub shows the projects", shown.last)
+    seen = [w.words()[:300] for w in screen.windows() if w.who == process.pid]
+    more = f"{shown.last}. Its windows: {seen}. Its end: {process.poll()}"
+    t.r.check(shown.good, "The window of the Hub shows the projects", more)
     process.kill()
     process.wait()
     for name in names:

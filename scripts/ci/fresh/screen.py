@@ -18,14 +18,17 @@ user.SendMessageTimeoutW.argtypes = [
 
 
 class Window:
-    def __init__(self, at):
+    def __init__(self, at, top=False):
         self.at = at
         kind, who = ctypes.create_unicode_buffer(256), wintypes.DWORD()
         user.GetClassNameW(wintypes.HWND(at), kind, 256)
         user.GetWindowThreadProcessId(wintypes.HWND(at), ctypes.byref(who))
         self.kind, self.who = kind.value, who.value
         said = ctypes.create_unicode_buffer(8192)
-        user.SendMessageTimeoutW(at, TEXT, 8192, said, 2, 500, None)
+        if top:
+            user.GetWindowTextW(wintypes.HWND(at), said, 8192)
+        else:
+            user.SendMessageTimeoutW(at, TEXT, 8192, said, 2, 500, None)
         self.text = said.value
 
     def seen(self):
@@ -52,7 +55,7 @@ class Window:
         user.PostMessageW(self.at, CLOSE, 0, 0)
 
 
-def found(enumerate):
+def found(enumerate, top=False):
     all = []
 
     def one(at, _):
@@ -60,11 +63,11 @@ def found(enumerate):
         return True
 
     enumerate(SEEN(one))
-    return [Window(at) for at in all]
+    return [Window(at, top) for at in all]
 
 
 def windows(fits=lambda w: True):
-    return [w for w in found(lambda f: user.EnumWindows(f, 0)) if w.seen() and w.text and fits(w)]
+    return [w for w in found(lambda f: user.EnumWindows(f, 0), True) if w.seen() and w.text and fits(w)]
 
 
 def wait(look, seconds):
