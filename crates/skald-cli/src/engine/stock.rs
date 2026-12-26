@@ -124,7 +124,7 @@ impl Stock {
         if jobs.is_empty() {
             return self.lacking.forbid(&self.need, r.res.edition());
         }
-        log::warn!("The next scene was not ready, {} models and textures are missing", jobs.len());
+        log::info!("The next scene was not ready, {} models and textures are missing", jobs.len());
         self.calm(false);
         while !jobs.is_empty() {
             self.supply.wish(jobs, r.res.names());
