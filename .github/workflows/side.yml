@@ -1,0 +1,54 @@
+name: Side
+on:
+  push:
+    branches: [try-side-by-side]
+permissions:
+  contents: read
+concurrency:
+  group: side
+  cancel-in-progress: true
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+jobs:
+  test:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [drive, editor]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: tools
+        uses: ./.github/actions/setup
+        with:
+          shaders: "false"
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: tests-Linux-${{ steps.tools.outputs.rust }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: |
+            tests-Linux-${{ steps.tools.outputs.rust }}-${{ hashFiles('Cargo.lock') }}-
+            tests-Linux-${{ steps.tools.outputs.rust }}-
+      - run: python3 scripts/ci/stamp.py restore
+      - if: matrix.part == 'drive'
+        run: |
+          cargo test --locked --profile fast -p skald-drive --no-fail-fast -- --nocapture 2>&1 | tee new.txt | tail -400 || true
+          git checkout ${BASE} -- crates/skald-drive/src/pilot.rs crates/skald-drive/src/pilot
+          echo "######## BEFORE"
+          cargo test --locked --profile fast -p skald-drive --test side -- --nocapture 2>&1 | tail -80 || true
+          grep -n "test result\|FAILED\|panicked" new.txt || true
+        env:
+          BASE: d60e62802
+      - if: matrix.part == 'editor'
+        run: |
+          cargo test --locked --profile fast -p skald-sound --lib opus -- --nocapture 2>&1 | tail -40 || true
+          cargo test --locked --profile fast -p skald-editor --test no_card asked 2>&1 | tail -80 || true
+          cargo test --locked --profile fast -p skald-render --lib pages 2>&1 | tail -40 || true
