@@ -87,5 +87,6 @@ If the power went out in the middle of an upgrade, the same command puts everyth
 | `… is a package now` or `needs the package 'cars'` | `skald upgrade --packages` |
 | `unknown ease 'weich'` | `skald upgrade` was not run, or a script puts the name together. [All new names](changed-names.md) |
 | `The upgraded game does not load, so the old files are back` | Nothing was changed. The message says which file has the mistake. Correct it and run the command again |
+| `The folder models/ of the game is a link …` | Skald 0.3 reads only what really lies in the folder of the game. Copy the files into it |
 | Blows make no sound | `sounds/` needs a `swing.wav`, before it was `hieb.wav` |
 | Blows no longer hurt | Look for `name = "an"` in `anims/` and write `"on"` |

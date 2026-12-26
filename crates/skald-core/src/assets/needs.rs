@@ -237,3 +237,34 @@ impl Assets {
         Ok((models, used))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{fs, path::Path};
+
+    #[cfg(unix)]
+    fn link(to: &Path, at: &Path) {
+        std::os::unix::fs::symlink(to, at).unwrap();
+    }
+    #[cfg(windows)]
+    fn link(to: &Path, at: &Path) {
+        let made = std::process::Command::new("cmd").args(["/C", "mklink", "/J"]).arg(at).arg(to).output().unwrap();
+        assert!(made.status.success(), "{}", String::from_utf8_lossy(&made.stderr));
+    }
+    #[test]
+    fn a_folder_that_is_a_link_is_named_when_files_are_missing() {
+        let d = std::env::temp_dir().join(format!("skald-needs-{}", std::process::id()));
+        fs::remove_dir_all(&d).ok();
+        fs::create_dir_all(d.join("game/textures")).unwrap();
+        fs::create_dir_all(d.join("elsewhere")).unwrap();
+        let mut a = Assets::bare();
+        a.folder.game = d.join("game");
+        let miss = ["model 'chair'".to_string()];
+        assert!(!a.missing(&miss).contains("a link"), "{}", a.missing(&miss));
+        link(&d.join("elsewhere"), &d.join("game/models"));
+        let told = a.missing(&miss);
+        assert!(told.contains("folder models/ of the game is a link") && !told.contains("folder textures/"), "{told}");
+        fs::remove_dir_all(d).ok();
+    }
+}
