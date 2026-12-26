@@ -29,6 +29,10 @@ float3 skin_at(InstanceView i, Root q) {
     return normalize(unpack_n(i.skinned[q.v.x].normal) * q.w.x + unpack_n(i.skinned[q.v.y].normal) * q.w.y
         + unpack_n(i.skinned[q.v.z].normal) * q.w.z);
 }
+float let_through(LockView r, float deep, float facing) {
+    float above = min(r.thick, 4) * (1 - deep) * .5 / max(facing, .25);
+    return exp(-above - r.thick * saturate(.3 - facing) * 1.5);
+}
 
 [shader("compute")] [numthreads(8, 8, 1)]
 void shade_hair(uint3 id: SV_DispatchThreadID) {
@@ -60,12 +64,13 @@ void shade_hair(uint3 id: SV_DispatchThreadID) {
 
     float wet = soaked(i, world.y), deep = lerp(along, along * kept.x / r.length, .5);
     float3 base = colour(f, r, i, q) * lerp(r.root, r.tip, smoothstep(0, 1, along));
-    base *= lerp(.78, 1.22, kept.y) * lerp(1, .7, kept.z) * lerp(1, .5, wet);
+    base *= lerp(1, lerp(.78, 1.22, kept.y) * lerp(1, .7, kept.z), r.vary) * lerp(1, .5, wet);
     float ao = lerp(.3, 1, smoothstep(0, .65, deep)) * kept.w;
     float rough = lerp(clamp(material(f, r.material).mean_rough, .25, .75), .22, wet);
 
     float3 skin = skin_at(i, q), v = normalize(f.cam - world), out_ = skin;
     if (r.ball > 0) out_ = normalize(lerp(normalize(hang + skin * r.ball), skin, exp(-length(hang) / .06)) + 1e-6);
+    COAT = let_through(r, deep, dot(out_, f.sun_dir));
     float3 face = normalize(out_ - dir * dot(out_, dir) * .8 + 1e-6);
     float nv = dot(face, v);
     if (nv < .05) face = normalize(face + v * (.05 - nv));

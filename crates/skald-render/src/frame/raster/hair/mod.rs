@@ -2,7 +2,7 @@ pub(super) mod rows;
 mod store;
 
 use crate::{
-    Instance, Level, Resources,
+    GroomDesc, Instance, Level, Resources,
     frame::{
         Ctx,
         eye::Eye,
@@ -83,7 +83,7 @@ impl Strips {
         (eye, q): (&Eye, Level),
     ) -> Result<u64> {
         let pool = res.pool.as_ref().map_or(0, |b| b.addr);
-        let (mut all, mut shares) = (vec![], vec![]);
+        let (mut all, mut shares, mut grown) = (vec![], vec![], vec![]);
         for n in &std::mem::take(&mut self.near) {
             let i = &things[n.thing];
             let m = &res.meshes[i.mesh as usize];
@@ -95,7 +95,7 @@ impl Strips {
                     idx: m.gpu.rt_idx,
                     now: pool + skin.at,
                     sums: cmd.data(&new.sums),
-                    g: n.groom.gpu(1.0),
+                    g: GroomDesc { clump: rows::clump(&n.groom, c.grown), ..n.groom.clone() }.gpu(1.0),
                     ball: c.ball,
                     tris: new.sums.len() as u32,
                     grown: new.grown,
@@ -121,11 +121,14 @@ impl Strips {
                 scale: n.scale,
                 focal: eye.focal,
                 ball: c.ball[3] * n.scale,
+                thick: rows::thick(&n.groom),
+                vary: 0.0,
             });
+            grown.push(c.grown);
         }
         rows::fit(&mut shares, rows::most(q));
-        for (r, (s, _)) in all.iter_mut().zip(&shares) {
-            (r.count, r.width) = (s.count, s.width);
+        for ((r, (s, _)), g) in all.iter_mut().zip(&shares).zip(&grown) {
+            (r.count, r.width, r.vary) = (s.count, s.width, rows::vary(s.count, *g));
         }
         let (heaps, copies) = rows::lay(&mut all);
         self.copies = copies;

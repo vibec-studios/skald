@@ -6,7 +6,7 @@ pub const HEAP: u32 = 64;
 pub const KEPT: u32 = 8192;
 
 pub fn most(q: Level) -> u32 {
-    q.of([0, 3_000, 8_000, 16_000, 24_000])
+    q.of([0, 5_000, 10_000, 16_000, 24_000])
 }
 pub fn least_px(q: Level) -> f32 {
     q.of([0.0, 1.5, 1.2, 1.0, 1.0])
@@ -31,6 +31,8 @@ pub struct LockRow {
     pub scale: f32,
     pub focal: f32,
     pub ball: f32,
+    pub thick: f32,
+    pub vary: f32,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -57,6 +59,16 @@ pub fn fit(all: &mut [(Share, f32)], most: u32) {
     for (s, px) in all {
         *s = Share { count: (s.count as f32 * part) as u32, width: broad(s.width, *px, 1.0 / part) };
     }
+}
+pub fn thick(g: &GroomDesc) -> f32 {
+    0.75 * g.density * 1e4 * g.length * g.width
+}
+pub fn vary(count: u32, grown: f32) -> f32 {
+    (count as f32 / grown.max(1.0)).sqrt().clamp(0.35, 1.0)
+}
+pub fn clump(g: &GroomDesc, grown: f32) -> f32 {
+    let strips = g.density * 1e4 * g.clump_size * g.clump_size * (KEPT as f32 / grown).min(1.0);
+    g.clump * (strips / 24.0).clamp(0.25, 1.0)
 }
 pub fn sway(g: &GroomDesc, scale: f32) -> f32 {
     let long = (0.05 / (g.length * scale)).sqrt().clamp(0.3, 1.6);
@@ -107,6 +119,12 @@ mod tests {
         let (heaps, all) = lay(&mut rows);
         assert_eq!((heaps, all), (vec![0, 0, 2], 192));
         assert_eq!(rows.map(|r| r.first), [0, 128, 128]);
+    }
+    #[test]
+    fn a_few_wide_strips_do_not_gather_in_tufts() {
+        let g = GroomDesc { density: 80.0, clump: 0.6, clump_size: 0.016, ..Default::default() };
+        assert_eq!(clump(&g, 4000.0), 0.6);
+        assert!((clump(&g, 800_000.0) - 0.15).abs() < 1e-6);
     }
     #[test]
     fn soft_hair_swings_further_than_bristles() {

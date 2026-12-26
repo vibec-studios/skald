@@ -21,6 +21,7 @@ float3 bounced(float open, float3 c) {
 
 static const float3 GROUND = float3(.15, .17, .09);
 static bool PLANT = false;
+static float COAT = 1;
 
 float3 from_ground(Scene f, float3 p, float3 n) {
     float sun = max(f.sun_dir.y, 0) * (1 - indoor_at(f, p)) / PI;
@@ -44,7 +45,7 @@ float3 lit(Scene f, GOut o, float3 p, int2 px, float2 close, float4 mirror) {
     LAMP_TURN = turn_at(f, float2(px));
     float3 e = o.emissive.rgb, g = oct_dec(o.normal.zw * 2 - 1);
     bool shown = dot(s.n, f.sun_dir) > 0 || s.special > .01 || s.sss > 0;
-    s.sun = shown ? sun_shadow(f, p, g, float2(px)) * cloud_shade(f, p) * close.y : 0;
+    s.sun = shown ? sun_shadow(f, p, g, float2(px)) * cloud_shade(f, p) * close.y * COAT : 0;
     bool skin = is_kind(s.special, K_SKIN), only_lamps = skin || is_kind(s.special, K_HAIR);
     if (only_lamps) {
         s.spec = lamps_on_face(f, p, skin ? g : s.n, skin ? WRAP_SKIN : WRAP_HAIR, skin ? g : s.n);

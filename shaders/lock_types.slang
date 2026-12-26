@@ -17,6 +17,8 @@ struct LockRow {
     float scale;
     float focal;
     float ball;
+    float thick;
+    float vary;
 };
 struct Locks {
     Ref<LockRow> rows;

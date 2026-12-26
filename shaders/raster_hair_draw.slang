@@ -37,7 +37,7 @@ HairEdge hair_vs(uint corner: SV_VertexID, uint nr: SV_InstanceID) {
     float2 d = (b.xy / max(b.w, f.near) - a.xy / max(a.w, f.near)) * f.res;
     float l = length(d);
     d = l > 1e-5 ? d / l : float2(0, 1);
-    float wide = max(r.width * (1 - r.taper * t * t) * r.focal / max(p.w, f.near), r.least);
+    float wide = max(r.width * (1 - r.taper * t * t) * r.focal / max(p.w, f.near), r.least * lerp(1, .5, t * t));
     p.xy += float2(-d.y, d.x) * side * wide * f.res_inv * p.w;
     o.pos = p;
     return o;
