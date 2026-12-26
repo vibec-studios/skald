@@ -12,6 +12,7 @@ void shade_land(uint3 id: SV_DispatchThreadID) {
     seen.x = thing_of(seen);
     InstanceView i = instance(f, seen.x);
     if ((i.flags & I_LAND) == 0) return;
+    DEEP = pc.deep;
     VOut v;
     GOut o = land_shade(f, i, id.xy, n, seen, v);
     put_lit(f, id.xy, o, v.world);

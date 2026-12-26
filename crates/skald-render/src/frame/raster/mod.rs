@@ -203,7 +203,8 @@ impl Raster {
     }
     pub(super) fn shade(&self, cmd: &mut Cmd, x: &Ctx, q: &Quality, portraits: u64) -> Result<()> {
         let close = self.near.made().context("the small shadows are drawn before the light")?;
-        let (images, mirror) = ((&self.lists.visible, portraits, close), q.reflections >= Rays::Half);
-        cmd.scope("materials", |cmd| self.shade.record(cmd, x, images, self.kinds, mirror))
+        let images = (&self.lists.visible, portraits, close);
+        let looks = (q.reflections >= Rays::Half, q.depth);
+        cmd.scope("materials", |cmd| self.shade.record(cmd, x, images, self.kinds, looks))
     }
 }

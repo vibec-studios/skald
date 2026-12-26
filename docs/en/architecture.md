@@ -352,7 +352,7 @@ The pool grows up to a seventh of the graphics memory. When it is full, the page
 
 A material layer with `relief` stands out of its mesh by the height in its texture. For clusters near the camera, a compute shader splits every triangle until its parts are about seven pixels long, and the mesh shader lifts their corners. How often an edge is split depends only on its own two ends, so neighbours always agree and no cracks appear. Corners where textures or materials meet stay on the mesh for the same reason. The lift fades out where it would be less than two pixels high.
 
-[Without mesh shaders](#drawing-without-mesh-shaders) nothing stands out. There `sunk` in `res/flags.rs` turns the relief of a layer into `depth`, the larger of both values counts. So stones and furrows still shift against each other when you pass, up to 14 m away, but outlines stay flat.
+[Without mesh shaders](#drawing-without-mesh-shaders) nothing stands out. There `sunk` in `res/flags.rs` turns the relief of a layer into `depth`, the larger of both values counts. So stones and furrows still shift against each other when you pass, up to 14 m away, but outlines stay flat. A layer with relief alone, without `depth`, `uv` or `terrain`, stays flat: its depth would need the larger pass of the materials over the whole picture. `quality.depth` says how many looks a pixel takes, and at `low` it takes none.
 
 ### Glass is not drawn
 

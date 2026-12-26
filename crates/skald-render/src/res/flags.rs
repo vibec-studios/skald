@@ -115,8 +115,11 @@ pub(super) fn sunk(m: MaterialGpu) -> MaterialGpu {
     if m.relief == 0.0 {
         return m;
     }
-    let deep = |l: LayerGpu| LayerGpu { pom: l.pom.max(l.relief), ..l };
-    MaterialGpu { a: deep(m.a), b: deep(m.b), relief: 0.0, ..m }
+    let deep = |l: LayerGpu, uv: u32| {
+        let cheap = l.pom > 0.0 || m.flags & (uv | TERRAIN) != 0;
+        LayerGpu { pom: if cheap { l.pom.max(l.relief) } else { 0.0 }, ..l }
+    };
+    MaterialGpu { a: deep(m.a, UV_A), b: deep(m.b, UV_B), relief: 0.0, ..m }
 }
 
 pub(super) fn hex(d: &MaterialDesc, l: &LayerDesc) -> f32 {
@@ -152,8 +155,10 @@ mod tests {
     fn what_would_stand_out_sinks_in_where_nothing_can_stand_out() {
         let of = |pom, relief| LayerGpu { pom, relief, ..LayerGpu::zeroed() };
         let m = MaterialGpu { a: of(0.0, 0.08), b: of(0.1, 0.05), relief: 0.08, ..MaterialGpu::zeroed() };
-        let s = sunk(m);
+        let flags = |flags| sunk(MaterialGpu { flags, ..m });
+        let s = flags(TERRAIN);
         assert_eq!((s.a.pom, s.b.pom, s.relief), (0.08, 0.1, 0.0));
+        assert_eq!((flags(UV_A).a.pom, flags(0).a.pom), (0.08, 0.0), "no second pass for it alone");
         let flat = sunk(MaterialGpu { a: of(0.02, 0.05), ..MaterialGpu::zeroed() });
         assert_eq!(flat.a.pom, 0.02);
     }
