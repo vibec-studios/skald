@@ -29,7 +29,7 @@ Click `cube` in the *Hierarchy* and press Delete. The game shall not begin with 
 
 Choose *Object* › *3D object* › *Plane*. It is selected at once. Press F2, write `floor`, press Enter: that is its name now. In the *Inspector* click the first number beside *Position* and type `0`, Tab, `0.01`, Tab, `0`, Enter. These are metres to the right, up and towards you. Click the number beside *Scale*, type `2.1` and press Enter.
 
-Now the first wall. Choose *Object* › *3D object* › *Cube*, press F2 and call it `west`. A wall is not as wide as it is long: click the small button *Three separate sizes* beside *Scale*. Then type these numbers:
+Now the first wall. Choose *Object* › *3D object* › *Cube*, press F2 and call it `west`. A wall is not as wide as it is long: click the small chain in front of the numbers of *Scale*, its hint says *Three separate sizes*. Then type these numbers:
 
 | | Position | Scale |
 |---|---|---|
@@ -51,7 +51,7 @@ The last one closes the gap between the two walls in the north. It will be the d
 
 Choose *Object* › *New file* › *New material from stock …*. Write `brick` into the search field, click *brick* and press *Make it*. After a moment the panel *Material* shows it.
 
-In the *Hierarchy* click `west`, then hold Ctrl and click `east`, `south`, `north_left` and `north_right`. Press *Put it on the selection* in the panel *Material*. The door stays plain, so that it can be seen.
+In the *Hierarchy* click `west`, then hold Ctrl and click `east`, `south`, `north_left` and `north_right`. Press the bucket of paint below the ball in the panel *Material*, its hint says *Put it on the selection*. The door stays plain, so that it can be seen.
 
 ## 5. Somebody to play
 
@@ -61,15 +61,15 @@ Press F5. Walk with W A S D, look around with the mouse, run with Shift, jump wi
 
 ## 6. A coin
 
-Choose *Object* › *3D object* › *Cylinder* and call it `coin`. Press *Three separate sizes* and type:
+Choose *Object* › *3D object* › *Cylinder* and call it `coin`. Click the chain at *Scale* and type:
 
 | Position | Rotation | Scale |
 |---|---|---|
 | -3, 0.8, 0 | 90, 0, 0 | 0.5, 0.08, 0.5 |
 
-It shall not stop anybody: press the cross *Remove Collider* at the section *Collider* of the *Inspector*.
+It shall not stop anybody: press the bin at the right of the section *Collider* in the *Inspector*.
 
-What a thing does is said by its components, and you can write your own. Press *Add component* at the bottom of the *Inspector*, then *New script*, write `coin` and press Enter. The panel *Scripts* opens with an almost empty script. Click into it, press Ctrl+A and put this in its place:
+What a thing does is said by its components, and you can write your own. Press *+ Component* at the bottom of the *Inspector*, then *New script*, write `coin` and press Enter. The panel *Scripts* opens with an almost empty script. Click into it, press Ctrl+A and put this in its place:
 
 ```lua
 -- scripts/components/coin.luau
@@ -112,7 +112,7 @@ Press Ctrl+D and set the *Position* of the copy to 3, 0.8, 0. Press Ctrl+D again
 
 ## 8. The door
 
-For many things you need no script. Select `door`, press *Add component*, write `door` and press Enter. Three values are enough:
+For many things you need no script. Select `door`, press *+ Component*, write `door` and press Enter. Three values are enough:
 
 | | |
 |---|---|

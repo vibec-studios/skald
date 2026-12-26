@@ -1,10 +1,10 @@
 [
   {"wait": 20},
-  {"click": {"element": "mygame"}},
-  {"key": "Ctrl+A"},
-  {"type": "court"},
   {"click": {"element": "Empty"}},
   {"wait": 5},
+  {"click": {"element": "Name", "kind": "field"}},
+  {"key": "Ctrl+A"},
+  {"type": "court"},
   {"wait": 30},
   {"shot": "cache/editor/test/first_new.png"},
   {"click": {"element": "Create project"}},

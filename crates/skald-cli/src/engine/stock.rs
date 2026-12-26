@@ -1,5 +1,9 @@
+#[cfg(test)]
+mod tests;
+
 use super::{
     detail::{Detail, Gaze, LEAST, level},
+    lacking::Lacking,
     ripen::Ripen,
     supply::{Job, Piece, Supply},
 };
@@ -38,6 +42,7 @@ pub struct Stock {
     pub(super) clean: Option<[usize; 2]>,
     pub share: f32,
     more: Vec<(String, MaterialDesc)>,
+    lacking: Lacking,
     pub short: bool,
 }
 
@@ -57,6 +62,7 @@ impl Stock {
             clean: None,
             share: 0.84,
             more: vec![],
+            lacking: Lacking::default(),
             short: true,
         })
     }
@@ -103,6 +109,7 @@ impl Stock {
                 jobs.extend(if limit < Duration::MAX { self.ripen.quick(finer, FIRST, px) } else { finer });
             }
             if jobs.is_empty() && self.supply.idle() {
+                self.lacking.forbid(&self.need, r.res.edition())?;
                 self.short = false;
                 return Ok(true);
             }
@@ -115,7 +122,7 @@ impl Stock {
         let list = |s: &Self, r: &Renderer| [s.sets(r, &s.need), s.meshes(r, &s.need)].concat();
         let mut jobs = list(self, r);
         if jobs.is_empty() {
-            return Ok(());
+            return self.lacking.forbid(&self.need, r.res.edition());
         }
         log::warn!("The next scene was not ready, {} models and textures are missing", jobs.len());
         self.calm(false);
@@ -125,7 +132,7 @@ impl Stock {
             jobs = list(self, r);
         }
         self.calm(true);
-        Ok(())
+        self.lacking.forbid(&self.need, r.res.edition())
     }
     pub fn share(&self, r: &Renderer) -> f32 {
         let all = self.need.sets.len() + self.need.models.len();
@@ -145,7 +152,7 @@ impl Stock {
         while !self.supply.idle() {
             self.receive(r, Duration::from_millis(200), 64)?;
         }
-        Ok(())
+        self.lacking.forbid(&self.need, r.res.edition())
     }
     pub fn load_sets(
         &mut self,
@@ -170,6 +177,7 @@ impl Stock {
         {
             part!("arrivals");
             self.receive(r, Duration::ZERO, 3)?;
+            self.lacking.tell(&self.need, r.res.edition());
         }
         let done = {
             part!("look");
@@ -200,6 +208,7 @@ impl Stock {
             match p? {
                 Piece::Set(n, s) => r.res.put_set(&n, s)?,
                 Piece::Mesh(n, m) => drop(r.res.put_mesh(&n, *m)),
+                Piece::Lacks(n, edition, why) => self.lacking.note(n, edition, why),
             }
             LOAD.step();
             wait = Duration::ZERO;
@@ -235,7 +244,8 @@ impl Stock {
     }
 
     fn meshes(&self, r: &Renderer, n: &Needs) -> Vec<Job> {
-        n.models.iter().filter(|m| !r.res.mesh_ids.contains_key(*m)).cloned().map(Job::Mesh).collect()
+        let missing = |m: &&String| !r.res.mesh_ids.contains_key(*m) && !self.lacking.waits(m, r.res.edition());
+        n.models.iter().filter(missing).cloned().map(Job::Mesh).collect()
     }
     fn sets(&self, r: &Renderer, n: &Needs) -> Vec<Job> {
         let new = n.sets.iter().filter(|s| !r.res.sets.contains_key(*s));
