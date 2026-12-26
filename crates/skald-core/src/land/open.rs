@@ -93,6 +93,7 @@ impl Assets {
         LandDesc::parse(&texts.collect::<Result<Vec<_>>>()?)
     }
     pub fn land(&self, name: &str) -> Result<Arc<Country>> {
+        ensure!(!crate::FLAT, "the land '{name}' is 3D, and this program plays 2D scenes only");
         let d = self.land_desc(name)?;
         let key = self.land_key(&d);
         let _busy = {

@@ -178,6 +178,9 @@ fn soil(w: &World) -> Soil {
 }
 impl World {
     pub(crate) fn plan_sim(&mut self, a: &Assets) -> Result<()> {
+        if crate::FLAT {
+            return Ok(());
+        }
         if let Some(mut old) = self.sim.take() {
             old.solid.clear(self);
         }

@@ -54,6 +54,9 @@ pub struct Nav {
 
 impl World {
     pub(crate) async fn plan_nav(&mut self, a: &Assets) -> Result<()> {
+        if crate::FLAT {
+            return Ok(());
+        }
         let Some(d) = self.scene.nav.clone() else { return Ok(()) };
         self.phys.listen();
         let start = skald_work::Instant::now();

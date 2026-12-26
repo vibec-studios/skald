@@ -8,6 +8,7 @@ edition.workspace = true
 default = ["cook", "udp"]
 cook = ["skald-asset/cook"]
 udp = ["skald-net/udp"]
+flat = []
 debug = ["dep:corosensei"]
 [dependencies]
 skald-scene.workspace = true

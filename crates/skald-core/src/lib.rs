@@ -28,6 +28,8 @@ pub mod traverse;
 pub mod weather;
 pub mod world;
 
+pub(crate) const FLAT: bool = cfg!(feature = "flat");
+
 pub use skald_files as files;
 pub use skald_scene as scene;
 pub use skald_ui::{input, settings, story, text, texts, ui, words};
