@@ -79,13 +79,13 @@ jobs:
           pip install --break-system-packages numpy scipy pillow numba
           python3 scripts/ci/lab_make.py water_coast water_lock water_boat --skald target/fast/skald --limit 900
           for f in target/lab/water*.log; do echo "== $f"; tail -5 $f; done
-          mkdir game
-          python3 scripts/ci/water_game.py "$PWD/target/fast/skald" game/recipes-water
-          du -sh game/recipes-water game/recipes-water/*
+          mkdir "$RUNNER_TEMP/game"
+          python3 scripts/ci/water_game.py "$PWD/target/fast/skald" "$RUNNER_TEMP/game/recipes-water"
+          du -sh "$RUNNER_TEMP"/game/recipes-water "$RUNNER_TEMP"/game/recipes-water/*
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: game
-          path: game
+          path: ${{ runner.temp }}/game
           include-hidden-files: false
           retention-days: 7
