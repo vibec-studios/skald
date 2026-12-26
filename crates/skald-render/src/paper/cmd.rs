@@ -1,4 +1,7 @@
-use super::state::{Line, State, raw, state};
+use super::{
+    state::{Line, State, raw, state},
+    strict,
+};
 use skald_gpu::vk;
 use std::ffi::c_void;
 
@@ -13,14 +16,15 @@ pub(super) fn note(c: vk::CommandBuffer, f: impl FnOnce(&State) -> Line) {
     let line = f(&s);
     s.commands.entry(raw(c)).or_default().lines.push(line);
 }
-fn work(c: vk::CommandBuffer, what: String, more: String) {
+fn work(c: vk::CommandBuffer, draws: bool, what: String, more: String) {
+    strict::works(c, draws);
     note(c, |s| {
         let now = &s.commands[&raw(c)];
         Line::new(format!("{what} {}", now.pipe), format!("{more} with{}", now.push))
     });
 }
 
-fn layout(l: vk::ImageLayout) -> String {
+pub(super) fn layout(l: vk::ImageLayout) -> String {
     use vk::ImageLayout as L;
     match l {
         L::UNDEFINED => "empty".into(),
@@ -34,6 +38,7 @@ fn layout(l: vk::ImageLayout) -> String {
 }
 pub(super) unsafe extern "system" fn barrier(c: vk::CommandBuffer, info: *const vk::DependencyInfo<'_>) {
     let d = unsafe { &*info };
+    strict::moves(c, d);
     for b in unsafe { slice(d.p_memory_barriers, d.memory_barrier_count) } {
         let from = format!("{:?} {:?}", b.src_stage_mask, b.src_access_mask);
         let to = format!("{:?} {:?}", b.dst_stage_mask, b.dst_access_mask);
@@ -58,7 +63,8 @@ pub(super) unsafe extern "system" fn pipeline(c: vk::CommandBuffer, _: vk::Pipel
         return;
     }
     let name = s.pipes.get(&raw(p)).cloned().unwrap_or("nothing".into());
-    s.commands.entry(raw(c)).or_default().pipe = name;
+    let now = s.commands.entry(raw(c)).or_default();
+    (now.pipe, now.bound) = (name, raw(p));
 }
 pub(super) unsafe extern "system" fn sets(
     _: vk::CommandBuffer,
@@ -90,14 +96,15 @@ pub(super) unsafe extern "system" fn push(
     state().commands.entry(raw(c)).or_default().push = words.collect();
 }
 pub(super) unsafe extern "system" fn dispatch(c: vk::CommandBuffer, x: u32, y: u32, z: u32) {
-    work(c, format!("run {x}x{y}x{z}"), String::new());
+    work(c, false, format!("run {x}x{y}x{z}"), String::new());
 }
 pub(super) unsafe extern "system" fn dispatch_indirect(c: vk::CommandBuffer, b: vk::Buffer, at: u64) {
     let from = state().place(b, at);
-    work(c, "run counted".into(), format!(" by {from}"));
+    work(c, false, "run counted".into(), format!(" by {from}"));
 }
 pub(super) unsafe extern "system" fn begin_rendering(c: vk::CommandBuffer, info: *const vk::RenderingInfo<'_>) {
     let i = unsafe { &*info };
+    strict::opens(c, i);
     let colors = unsafe { slice(i.p_color_attachments, i.color_attachment_count) };
     let depth = unsafe { slice(i.p_depth_attachment, 1) };
     let clears: Vec<_> = colors.iter().map(|a| unsafe { a.clear_value.color.uint32 }).collect();
@@ -112,6 +119,7 @@ pub(super) unsafe extern "system" fn begin_rendering(c: vk::CommandBuffer, info:
     });
 }
 pub(super) unsafe extern "system" fn end_rendering(c: vk::CommandBuffer) {
+    strict::closes(c);
     note(c, |_| Line::new("drawn", ""));
 }
 pub(super) unsafe extern "system" fn viewport(c: vk::CommandBuffer, _: u32, count: u32, all: *const vk::Viewport) {
@@ -126,15 +134,15 @@ pub(super) unsafe extern "system" fn scissor(c: vk::CommandBuffer, _: u32, count
     }
 }
 pub(super) unsafe extern "system" fn draw(c: vk::CommandBuffer, corners: u32, count: u32, _: u32, _: u32) {
-    work(c, format!("draw {corners}x{count}"), String::new());
+    work(c, true, format!("draw {corners}x{count}"), String::new());
 }
 pub(super) unsafe extern "system" fn draw_indirect(c: vk::CommandBuffer, b: vk::Buffer, at: u64, _: u32, _: u32) {
     let from = state().place(b, at);
-    work(c, "draw counted".into(), format!(" by {from}"));
+    work(c, true, "draw counted".into(), format!(" by {from}"));
 }
 pub(super) unsafe extern "system" fn mesh_indirect(c: vk::CommandBuffer, b: vk::Buffer, at: u64, _: u32, _: u32) {
     let from = state().place(b, at);
-    work(c, "draw meshes counted".into(), format!(" by {from}"));
+    work(c, true, "draw meshes counted".into(), format!(" by {from}"));
 }
 pub(super) unsafe extern "system" fn copy_buffer(
     c: vk::CommandBuffer,
@@ -154,37 +162,41 @@ pub(super) unsafe extern "system" fn copy_to_image(
     c: vk::CommandBuffer,
     from: vk::Buffer,
     to: vk::Image,
-    _: vk::ImageLayout,
+    now: vk::ImageLayout,
     count: u32,
     all: *const vk::BufferImageCopy,
 ) {
     for r in unsafe { slice(all, count) } {
+        strict::copies(c, to, now, &[r.image_subresource.mip_level]);
         note(c, |s| Line::new(format!("fill {}", s.image(to)), format!(" from {}", s.place(from, r.buffer_offset))));
     }
 }
 pub(super) unsafe extern "system" fn copy_from_image(
     c: vk::CommandBuffer,
     from: vk::Image,
-    _: vk::ImageLayout,
+    now: vk::ImageLayout,
     to: vk::Buffer,
     count: u32,
     all: *const vk::BufferImageCopy,
 ) {
     for r in unsafe { slice(all, count) } {
+        strict::copies(c, from, now, &[r.image_subresource.mip_level]);
         note(c, |s| Line::new(format!("read out {}", s.image(from)), format!(" to {}", s.place(to, r.buffer_offset))));
     }
 }
 pub(super) unsafe extern "system" fn blit(
     c: vk::CommandBuffer,
     from: vk::Image,
-    _: vk::ImageLayout,
+    read: vk::ImageLayout,
     to: vk::Image,
-    _: vk::ImageLayout,
+    written: vk::ImageLayout,
     count: u32,
     all: *const vk::ImageBlit,
     _: vk::Filter,
 ) {
     for r in unsafe { slice(all, count) } {
+        strict::copies(c, from, read, &[r.src_subresource.mip_level]);
+        strict::copies(c, to, written, &[r.dst_subresource.mip_level]);
         let at = |o: [vk::Offset3D; 2]| o.map(|o| [o.x, o.y]);
         let more = format!(" {:?} -> {:?}", at(r.src_offsets), at(r.dst_offsets));
         note(c, |s| Line::new(format!("scale {} into {}", s.image(from), s.image(to)), more));
@@ -193,11 +205,12 @@ pub(super) unsafe extern "system" fn blit(
 pub(super) unsafe extern "system" fn clear(
     c: vk::CommandBuffer,
     i: vk::Image,
-    _: vk::ImageLayout,
+    now: vk::ImageLayout,
     color: *const vk::ClearColorValue,
     _: u32,
     _: *const vk::ImageSubresourceRange,
 ) {
+    strict::copies(c, i, now, &[]);
     let more = format!(" with {:x?}", unsafe { (*color).uint32 });
     note(c, |s| Line::new(format!("clear {}", s.image(i)), more));
 }

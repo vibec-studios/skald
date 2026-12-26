@@ -12,7 +12,7 @@ const WITH: Arg = Arg::may("with", Kind::Pairs, "Keys and their values");
 pub static ALL: &[Action] = &[
     Action {
         name: "object.list",
-        help: "List objects with their prefab, components, file and line",
+        help: "List objects with their prefab, components, file and line, the rows of every [[place]] and the total",
         args: &[
             Arg::may("what", Kind::Address, ADDRESS),
             Arg::flag("depth", Kind::Number, "How many levels deep"),

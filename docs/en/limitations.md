@@ -97,14 +97,14 @@ Read this page before you plan a game, not after half a year. It says what does 
 
 - Only one dev mode per project at a time.
 - An open editor counts as that dev mode. The commands of the terminal then talk to it, see [working beside others](editor.md#working-beside-others).
-- There is no debugger for scripts: no breakpoints and no stepping. `skald eval` asks the running game, `skald rewind` goes back in time, and a [recording](testing.md) plays again exactly.
-- The [editor](editor.md) has no panel for laying out user interfaces, and its panel for scripts does not complete words. Its [nodes](editor.md#nodes) are for surfaces only.
+- The [debugger](debugging.md) for scripts makes them several times slower while it is on, and it has no step backwards: `skald rewind` goes back in time instead. In VS Code it was only tested through the protocol both speak.
+- The panel for scripts in the [editor](editor.md) does not complete words, [VS Code](completion.md) does. The [nodes](editor.md#nodes) are for surfaces only.
 - `skald film` needs `ffmpeg` on the `PATH`.
 - `skald playtest` and [bots](testing.md) find where somebody gets stuck, falls out of the world or cannot win. Whether a game is fun they do not know.
 - Neither `skald.exe` nor a finished game is signed. Windows may warn at the first start.
 - Finished games know no shop: achievements from [`skald/feats`](building-blocks.md#skaldmap-skaldhints-skaldfeats-skaldcodex-skaldquick) stay in the profile on the computer of the player, and there is no overlay, cloud save or list of friends of a platform.
 - Pack files are not encrypted. Whoever has Skald can see the names of what is inside, see [Shipping](shipping.md#what-comes-along-and-what-does-not).
-- [Packages](packages.md) are folders that you copy. There is no list on the internet to choose from.
+- The list of [packages](packages.md) holds only those of Skald so far. Others come from Git or from a folder, and no command puts your own into the list yet.
 
 ## Assets
 

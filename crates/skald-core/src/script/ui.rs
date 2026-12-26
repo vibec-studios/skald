@@ -20,6 +20,7 @@ struct TextOpts {
     spacing: f32,
     shadow: Option<f32>,
     weight: f32,
+    outline: f32,
 }
 impl TextOpts {
     fn text(&self) -> Text {
@@ -31,6 +32,7 @@ impl TextOpts {
             spacing: self.spacing,
             shadow: self.shadow.unwrap_or(d.shadow),
             weight: self.weight,
+            outline: self.outline.clamp(0.0, 0.12),
         }
     }
 }

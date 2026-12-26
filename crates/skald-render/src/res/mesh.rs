@@ -58,6 +58,12 @@ pub struct Names {
     shine: Vec<([f32; 3], f32)>,
 }
 impl Names {
+    pub fn edition(&self) -> u32 {
+        self.edition
+    }
+    pub fn lacks(&self, mesh: &str, materials: &[String]) -> Option<String> {
+        materials.iter().find_map(|n| self.id(mesh, n).err()).map(|e| e.to_string())
+    }
     fn id(&self, mesh: &str, n: &String) -> Result<u32> {
         self.ids
             .get(n)
@@ -167,6 +173,9 @@ impl Resources {
         g.glow = glow;
         self.dirty = true;
         Ok(self.put_mesh(name, g))
+    }
+    pub fn edition(&self) -> u32 {
+        self.edition
     }
     pub fn names(&self) -> Names {
         Names {

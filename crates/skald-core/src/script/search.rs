@@ -51,7 +51,7 @@ pub(super) fn noted<T>(lua: &Lua, call: &'static str, f: impl FnOnce() -> R<T>) 
     });
     Ok(out)
 }
-fn caller(lua: &Lua) -> &'static str {
+pub(super) fn caller(lua: &Lua) -> &'static str {
     let mut nearest = "a script";
     for level in 0..DEEP {
         let place = lua.inspect_stack(level, |d| {

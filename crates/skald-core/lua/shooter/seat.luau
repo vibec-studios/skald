@@ -80,6 +80,7 @@ return function()
         s.command_x = input.x
         local c = keys.read(input, s, yaw, pitch)
         c.pull = pull
+        keys.tell(input, s, c)
         return c
     end
 

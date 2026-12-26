@@ -2,6 +2,7 @@ local P = require("skald/parts")
 local who = require("skald/who")
 local glyphs = require("skald/glyphs")
 local panes = require("skald/panes")
+local untaken = require("skald/who/untaken")
 local Use = {
     keys = {
         text = "Use", reach = 1.9, hold = 0, offset = v3(), sends = "", once = false, run = P.may("function"),
@@ -35,8 +36,21 @@ local function best(p)
     end
     return top
 end
+local function why(p)
+    local list = {}
+    for _, u in P.all("use") do
+        table.insert(list, {
+            e = u.e, at = if canvas.active then u.e.pos else u:at(), reach = u.o.reach, done = u.done,
+            free = not u.o.free or u.o.free(p.e),
+        })
+    end
+    return untaken(p, list)
+end
 local function step(dt)
     local here = who.all()
+    if #here == 0 then
+        input:answer("use", false, "there is no player: call a figure hero, or make one with skald/player")
+    end
     for p in chosen do
         if not table.find(here, p) then chosen[p] = nil end
     end
@@ -53,15 +67,22 @@ local function step(dt)
             c.part, c.held, c.k = u, 0, 0
         end
         c.k = damp(c.k, if u then 1 else 0, 12, dt)
-        if not u then continue end
+        if not u then
+            who.answer(p, "use", false, function() return why(p) end)
+            continue
+        end
         if u.o.hold > 0 then
             c.held = if p.input:down("use") then c.held + dt else 0
-            if c.held < u.o.hold then continue end
+            if c.held < u.o.hold then
+                who.answer(p, "use", false, `'{u.e.name}' wants the key held for {u.o.hold} s`)
+                continue
+            end
             c.held = 0
         elseif not p.input:pressed("use") then
             continue
         end
         p.input:consume("use")
+        who.answer(p, "use", true, `'{u.e.name}' took it`)
         u:go(p.e)
     end
 end

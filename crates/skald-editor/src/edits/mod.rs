@@ -1,6 +1,7 @@
 mod clip;
 pub mod objects;
 mod own;
+pub mod variant;
 
 use crate::{
     action::Action,
@@ -83,7 +84,9 @@ pub const EDIT: &[Action] = &[
     .gap(),
     edit("edit.prefab", "Make a prefab …", "", icons::PACKAGE, |cx| {
         let hint = "File in prefabs/, usable in every scene";
-        cx.ed.prompt = Some(Prompt::new("Make a prefab of the selection", hint, "", prefab));
+        let own = objects::own_name(cx.ed).map(|n| skald_start::slug(&n)).unwrap_or_default();
+        let free = if cx.ed.docs.p.has(&format!("prefabs/{own}.toml")) { "" } else { own.as_str() };
+        cx.ed.prompt = Some(Prompt::new("Make a prefab of the selection", hint, free, prefab));
     })
     .when(some),
     edit("edit.unpack", "Unpack the prefab", "", icons::ARROWS_OUT, |cx| {
@@ -107,6 +110,7 @@ pub const EDIT: &[Action] = &[
         true => objects::is_copy(cx.ed),
         false => cx.ed.select.things().iter().any(|t| is(&cx.ed.docs.p, *t, ThingKind::Prefab)),
     }),
+    variant::MAKE,
     edit("edit.ground", "Set down on the surface below", "End", icons::ARROW_LINE_DOWN, settle)
         .when(|cx| some(cx) && !cx.ed.play.on())
         .gap(),
@@ -182,6 +186,7 @@ impl Editor {
         }
     }
     pub fn save(&mut self) {
+        self.sync.written = true;
         match self.docs.p.save() {
             Ok(s) => {
                 if !s.blocked.is_empty() {

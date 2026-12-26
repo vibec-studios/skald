@@ -45,6 +45,7 @@ The same person on another computer gets the old place, and the program on the f
 
 The world and its people belong together: who took something out of a chest must not have it twice after a crash, and it must not be gone. Each file carries the number of the save. People are written first, the world last. A file with a higher number than the world was not finished, and the version before it counts. `net/lasting/disk.rs`
 
+- How long a save takes says the disk, not the engine. Each file is flushed to the disk, so on a busy one three small files took 0.8 s on Windows and not one save failed. A test that sleeps for a while and then crashes the server finds the save before the one it means: ask `next_save()` and wait for `is_safe()`. `tests/net/stays.rs`
 - A damaged `store` is an error. If it counted as empty, everything would be gone after the first write.
 - When a script gives a wrong value, the last good one stays. One mistake must not leave the whole world unsaved. `script/net/lasting.rs`
 - Each running program locks the file with its places on servers. An unlocked one belongs to nobody any more, so a program finds its way back after a crash. `net/memory.rs`

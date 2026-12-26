@@ -18,8 +18,8 @@ pub fn words(page: &mut Page, told: &Told) -> Result<()> {
     let text = page.text.clone();
     let script = Script::read(&text);
     let (mut edits, mut notes) = (Edits::default(), vec![]);
-    let mut crowd = script.required(CROWD);
-    crowd.push("crowd");
+    let crowd = crowds(&script);
+    let (mut calls, mut unclear) = (vec![], false);
     for i in 0..script.code.len() {
         let at = script.code.all[i].at.clone();
         if script.code.all[i].sort == Sort::Text {
@@ -31,13 +31,42 @@ pub fn words(page: &mut Page, told: &Told) -> Result<()> {
         } else if i > 1 && script.code.word(i - 1) == "." && crowd.contains(&script.code.word(i - 2)) {
             if script.code.word(i) == LENS.0 {
                 edits.put(at, LENS.1);
-            } else if script.code.word(i) == "walk" && !walk(&script, i, &mut edits) {
-                notes.push((at.start, OPEN.into()));
+            } else if script.code.word(i) == "walk" {
+                calls.push(i..if i + 1 < script.code.len() { script.code.after(i + 1) } else { i + 1 });
+                if !walk(&script, i, &mut edits) {
+                    unclear = true;
+                    notes.push((at.start, OPEN.into()));
+                }
             }
+        }
+    }
+    for i in (0..script.code.len()).filter(|i| told.crowds && !calls.iter().any(|c| c.contains(i))) {
+        if let Some((old, new)) = loose(&script, i, unclear) {
+            let why = format!("if this goes to crowd.walk, '{old}' is called '{new}' now");
+            notes.push((script.code.all[i].at.start, why));
         }
     }
     notes.into_iter().for_each(|(at, why)| page.note(at, why));
     page.apply(edits)
+}
+fn crowds<'t>(script: &Script<'t>) -> Vec<&'t str> {
+    let mut crowd = script.required(CROWD);
+    crowd.push("crowd");
+    crowd
+}
+pub fn walks_unclear(text: &str) -> bool {
+    let script = Script::read(text);
+    let (code, crowd) = (&script.code, crowds(&script));
+    let calls = |i: &usize| code.word(*i) == "walk" && code.word(i - 1) == "." && crowd.contains(&code.word(i - 2));
+    (2..code.len()).filter(calls).any(|i| !walk(&script, i, &mut Edits::default()))
+}
+fn loose<'t>(script: &Script<'t>, i: usize, fields: bool) -> Option<(&'t str, &'static str)> {
+    let code = &script.code;
+    let old = code.name(i)?;
+    let new = new(WALK, old)?;
+    let field = fields && i > 0 && code.word(i - 1) == ".";
+    let listed = || (0..i).rev().find(|k| code.all[*k].pair > i).is_some_and(|k| code.word(k) == "{");
+    (field || code.word(i + 1) == "=" && listed()).then_some((old, new))
 }
 fn walk(script: &Script, i: usize, edits: &mut Edits) -> bool {
     let code = &script.code;
@@ -70,6 +99,9 @@ fn turned(script: &Script, i: usize, told: &Told) -> Turned {
     };
     let inner = at.start + 1..at.end - 1;
     let place = script.place(i);
+    if matches!(place, Place::Called(_, "action" | "choose", 1)) && said != HAND.0 {
+        return Turned::Same;
+    }
     if let Some(new) = named(place, said, script, i, told) {
         return Turned::New(inner, new);
     }
@@ -101,7 +133,9 @@ fn named(place: Place, said: &str, script: &Script, i: usize, told: &Told) -> Op
         Given("kind" | "effect" | "fx") | Listed("effect" | "fx") | Called("fx", _, 0) => new(EFFECTS, said),
         _ => None,
     };
-    let fighter = told.fights && (script.beside(i, "state") || matches!(place, Called(_, "action", 0)));
+    let clip = matches!(place, Called(object, "play", 0) if object != "audio");
+    let fighter =
+        told.fights && (script.beside(i, "state") && !clip || matches!(place, Called(_, "action" | "choose", 0)));
     if let Some(word) = word.or_else(|| new(STATES, said).filter(|_| fighter)) {
         return Some(word.into());
     }

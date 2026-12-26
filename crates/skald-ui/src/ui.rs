@@ -83,10 +83,11 @@ pub struct Text {
     pub spacing: f32,
     pub shadow: f32,
     pub weight: f32,
+    pub outline: f32,
 }
 impl Default for Text {
     fn default() -> Self {
-        Self { size: 22.0, color: [1.0; 4], align: 0.0, spacing: 0.0, shadow: 0.6, weight: 0.0 }
+        Self { size: 22.0, color: [1.0; 4], align: 0.0, spacing: 0.0, shadow: 0.6, weight: 0.0, outline: 0.0 }
     }
 }
 
@@ -186,6 +187,9 @@ impl Ui {
             let slope = 1.0 / (REACH * z * self.k);
             let i = self.item(r, s.color, 1);
             (i.uv, i.soft, i.param, i.radius) = (uv, s.shadow, s.weight, slope);
+            if s.outline > 0.0 {
+                (i.edge, i.color2) = (s.outline * s.size / (REACH * z), [0.0, 0.0, 0.0, 1.0]);
+            }
             at += adv + s.spacing;
         }
         w

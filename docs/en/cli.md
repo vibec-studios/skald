@@ -437,7 +437,7 @@ Effects in stock and those of the packages of the game: explosions, fire, water,
 
 ### `skald model list|new`
 
-Models made from rules: barrel, fence, bridge, hut, tree and 65 more, with colliders and materials. `skald model new box --like crate --wear 0.7 --size 1.2,0.8,0.8` writes the model, a prefab and what it is made of into the game, `list` names what there is. See [Models in stock](models.md).
+Models made from rules: barrel, fence, bridge, hut, tree and 65 more, with colliders and materials, and a [figure to play](models.md#a-figure-to-play) with `--like figure`. `skald model new box --like crate --wear 0.7 --size 1.2,0.8,0.8` writes the model, a prefab and what it is made of into the game, `list` names what there is. See [Models in stock](models.md).
 
 | `model new NAME` | Default | |
 |---|---|---|
@@ -690,9 +690,12 @@ skald scene split                                 # divide long files
 |---|---|
 | `list` | `scene` and `files` with `file`, `lines`, `rows`, `things`. With a filter `count` and `things`, each with `at` (`file:line`) and `pos` |
 | `get` | The things with their values, or `key`, `value`, `written` (false: it is the default) |
-| `set` | `changed`, `things`, and `saved` or, with `--dry`, `would_change` |
-| `move`, `delete` | `moved`, `deleted` |
+| `set`, `add`, `copy`, `move`, `delete` and the rest that writes | `changed` with key, old and new value, file and line, as for objects, `undo` with the name of the step |
+| `set` | also `things`, how many it found |
+| `move`, `delete` | also `moved`, `deleted` |
 | `prefab` | `file`, `things`, `instance` |
+
+Every command that writes is one step: `skald edit undo` takes it back while the editor or the dev mode runs, and the history of the editor says who did it. With `--dry` the answer looks the same and nothing is written.
 
 `add` knows the kinds `entity`, `place`, `prefab`, `scatter`, `light`, `water`, `mist` and `zone`.
 
@@ -898,6 +901,8 @@ If the editor or `skald dev` runs for this game, the command goes there: it coun
 
 `skald edit begin "Make the market warmer"` and `skald edit end` bundle what an agent does in between, so that the human can accept or reject it as one task in [*Review*](editor.md#working-beside-others). Both need the editor or `skald dev`.
 
+`object list` without an address also has `places`, one line for every `[[place]]` with file, line and number of `rows`, `scatters` with the most each `[[scatter]]` puts down, and `total`: `objects`, `placed` and their sum `things`.
+
 The answer has `changed` with object, key, old and new value, file and line, at most 20 of them and then `changed_in_all`, and `warnings` if there are any. An agent also reads in `review` what becomes of its change: `open` counts and will be looked at, `none` counts and nobody looks through it, `waiting` has not happened yet, and the command ends with exit code 3. `skald edit proposal p7` says what became of a change that waited. Without an editor an agent needs `--yes` to delete a file or more than 20 objects. While the editor is open, an agent finds in `news` what others did since its last command, at most five lines, and `rev` numbers them: `skald edit list --since 398` lists the rest. If somebody changed the same value since then, the command changes nothing and says `changed_meanwhile`. Read it again, or repeat it with `--over`.
 
 `skald editor state` says what the human sees: the scene, what is selected, whether the game plays, how changes of agents are treated. `selected` is an address, too:
@@ -940,9 +945,14 @@ skald editor stop
 skald editor changes               # what was changed while the game ran
 skald editor keep 1,3              # or all of it without numbers, or: skald editor discard
 skald editor run view.top          # a button that only shows something
+skald editor windows               # every row, button and field that is shown, in words
+skald editor windows --inside Inspector
+skald editor look                  # the whole window as a picture, cache/dev/editor.png
 ```
 
 An agent does not take the game away from a human who plays.
+
+`windows` costs less than a picture and names everything the way a click would find it. `look` and `windows` wait until the last change is on the screen. If the window is minimised, they say so. An editor without a graphics card (`--no-gpu`) has the words but no picture.
 
 ### `skald merge-file`
 
@@ -1114,6 +1124,8 @@ skald press menu_down --frames 2 --after 10   # in a menu
 ```
 
 `press`, `step`, `pause`, `resume`, `bot`, `rewind`, `restart` and `replay` answer with `scene`, `time`, `frames` and `paused`. `--pointer` counts in a picture that is 1080 lines high, whatever the size of the window.
+
+`press` also has `keys`: what became of every key, and the reason if nobody took it, with the nearest thing that could have. `"use": "'lamp' took it"`, or `"use": "nobody took it: the nearest thing to use is 'bell', 3.4 m from 'hero', and it is used from at most 1.8 m"`. The reasons come from the [building blocks](building-blocks.md). A script that asks for a key itself shows up as `heard by scripts/start.luau:9`, and says more with [`input:answer`](scripting.md#cam-input-time).
 
 Actions: `attack`, `heavy`, `dodge`, `jump`, `lock`, `use`, `heal`, `sprint`, `pause`, `skip`, `block`, `left`, `right`, `up`, `down`, `walk`, those for [menus](scripting.md#cam-input-time) and those from the game's [`input.toml`](settings.md#keys-inputtoml).
 

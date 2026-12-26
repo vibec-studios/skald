@@ -49,7 +49,14 @@ impl Ui {
         }
     }
     fn built_in(&mut self, c: char, x: f32, y: f32, s: &Style, a: f32) {
-        let t = Text { size: s.size, color: fade(s.color, a), spacing: 0.0, shadow: s.shadow, ..Default::default() };
+        let t = Text {
+            size: s.size,
+            color: fade(s.color, a),
+            spacing: 0.0,
+            shadow: s.shadow,
+            outline: s.outline,
+            ..Default::default()
+        };
         let mut b = [0; 4];
         self.old_text(x, y, c.encode_utf8(&mut b), t);
     }
@@ -57,7 +64,14 @@ impl Ui {
         match &l.objects[g.id as usize] {
             Object::Icon(n) => {
                 let z = s.size * 1.55;
-                self.icon(n, at[0] + s.size * 0.1, at[1] - s.size * 0.5 - z * 0.5, z, fade(s.color, a), s.shadow);
+                self.icon(
+                    n,
+                    at[0] + s.size * 0.1,
+                    at[1] - s.size * 0.5 - z * 0.5,
+                    z,
+                    fade(s.color, a),
+                    [s.shadow, s.outline],
+                );
             }
             Object::Key(label) => {
                 let (w, h) = (g.adv - s.size * 0.3, s.size * 1.7);
@@ -68,7 +82,7 @@ impl Ui {
             }
         }
     }
-    pub fn icon(&mut self, name: &str, x: f32, y: f32, size: f32, color: Color, shadow: f32) -> bool {
+    pub fn icon(&mut self, name: &str, x: f32, y: f32, size: f32, color: Color, [shadow, outline]: [f32; 2]) -> bool {
         let kit = self.kit.clone();
         let Some(id) = kit.icon(name) else { return false };
         let mut atlas = kit.atlas.lock().unwrap();
@@ -78,6 +92,9 @@ impl Ui {
             let r = c.rect.map(|v| v * size);
             let i = self.item([x + r[0], y + size + r[1], r[2], r[3]], color, 4);
             (i.uv, i.sheet, i.soft, i.radius) = (c.uv, sheet, shadow, ICON_SLOPE / (size * k));
+            if outline > 0.0 {
+                (i.edge, i.color2) = (outline * ICON_SLOPE, [0.0, 0.0, 0.0, 1.0]);
+            }
         }
         true
     }
@@ -134,7 +151,14 @@ impl Ui {
 }
 impl Kit {
     pub fn simple(&self, t: &str, s: Text) -> Arc<Layout> {
-        let style = Style { size: s.size, color: s.color, spacing: s.spacing, shadow: s.shadow, ..Style::default() };
+        let style = Style {
+            size: s.size,
+            color: s.color,
+            spacing: s.spacing,
+            shadow: s.shadow,
+            outline: s.outline,
+            ..Style::default()
+        };
         let flow = Flow { align: s.align, ..Flow::default() };
         if t.contains('<') { self.layout(&t.replace('<', "<<"), &style, flow) } else { self.layout(t, &style, flow) }
     }
