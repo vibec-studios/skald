@@ -1,9 +1,12 @@
-use super::strict::{Look, Surface};
+use super::{
+    reach::{Shader, Store},
+    strict::{Look, Surface},
+};
 use skald_gpu::{Gpu, vk};
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{BTreeMap, HashMap, HashSet},
     sync::{
-        LazyLock, Mutex, MutexGuard, PoisonError, Weak,
+        Arc, LazyLock, Mutex, MutexGuard, PoisonError, Weak,
         atomic::{AtomicU64, Ordering},
     },
 };
@@ -53,6 +56,7 @@ pub(super) struct Commands {
     pub bound: u64,
     pub open: Option<Surface>,
     pub push: String,
+    pub pushed: Vec<u8>,
     pub lines: Vec<Line>,
 }
 #[derive(Default)]
@@ -81,6 +85,13 @@ pub(super) struct State {
     pub surfaces: HashMap<u64, Surface>,
     pub used: HashSet<u64>,
     pub faults: Vec<String>,
+    pub shown: HashMap<(u32, u32), (u64, vk::ImageLayout)>,
+    pub dead: HashSet<u64>,
+    pub read: HashMap<u64, Arc<Shader>>,
+    pub shaders: HashMap<u64, Vec<Arc<Shader>>>,
+    pub tried: usize,
+    pub store: Store,
+    pub spots: BTreeMap<u64, u64>,
 }
 impl State {
     pub fn number(&mut self, kind: &str) -> u32 {
@@ -92,6 +103,8 @@ impl State {
         self.images.remove(&id);
         self.views.remove(&id);
         self.modules.remove(&id);
+        self.read.remove(&id);
+        self.shaders.remove(&id);
         self.pipes.remove(&id);
         self.surfaces.remove(&id);
         self.buffers.remove(&id);

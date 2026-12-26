@@ -81,7 +81,7 @@ pub(super) unsafe extern "system" fn push(
     c: vk::CommandBuffer,
     _: vk::PipelineLayout,
     _: vk::ShaderStageFlags,
-    _: u32,
+    at: u32,
     size: u32,
     values: *const c_void,
 ) {
@@ -93,7 +93,13 @@ pub(super) unsafe extern "system" fn push(
         let word = w.iter().rev().fold(0u32, |a, b| a << 8 | *b as u32);
         format!(" {word:x}")
     });
-    state().commands.entry(raw(c)).or_default().push = words.collect();
+    let text = words.collect();
+    let mut s = state();
+    let now = s.commands.entry(raw(c)).or_default();
+    let (from, to) = (at as usize, (at + size) as usize);
+    now.pushed.resize(now.pushed.len().max(to), 0);
+    now.pushed[from..to].copy_from_slice(bytes);
+    now.push = text;
 }
 pub(super) unsafe extern "system" fn dispatch(c: vk::CommandBuffer, x: u32, y: u32, z: u32) {
     work(c, false, format!("run {x}x{y}x{z}"), String::new());
@@ -152,6 +158,7 @@ pub(super) unsafe extern "system" fn copy_buffer(
     all: *const vk::BufferCopy,
 ) {
     for r in unsafe { slice(all, count) } {
+        state().copied([from, to], r);
         note(c, |s| {
             let more = format!(" {} -> {}", s.place(from, r.src_offset), s.place(to, r.dst_offset));
             Line::new(format!("copy {} bytes", r.size), more)
@@ -215,9 +222,17 @@ pub(super) unsafe extern "system" fn clear(
     note(c, |s| Line::new(format!("clear {}", s.image(i)), more));
 }
 pub(super) unsafe extern "system" fn fill(c: vk::CommandBuffer, b: vk::Buffer, at: u64, size: u64, value: u32) {
+    state().filled((b, at), size, value);
     note(c, |s| Line::new(format!("fill {size} bytes"), format!(" at {} with {value:x}", s.place(b, at))));
 }
-pub(super) unsafe extern "system" fn update(c: vk::CommandBuffer, b: vk::Buffer, at: u64, size: u64, _: *const c_void) {
+pub(super) unsafe extern "system" fn update(
+    c: vk::CommandBuffer,
+    b: vk::Buffer,
+    at: u64,
+    size: u64,
+    from: *const c_void,
+) {
+    state().written((b, at), unsafe { slice(from.cast::<u32>(), size as u32 / 4) });
     note(c, |s| Line::new(format!("update {size} bytes"), format!(" at {}", s.place(b, at))));
 }
 pub(super) unsafe extern "system" fn timestamp(

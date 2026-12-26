@@ -1,6 +1,7 @@
 use super::{
     Host,
     burning::{cards, effects, frames_of_smoke, smoke},
+    real_shaders,
     scenes::{fill, flat},
     shapes::face,
     stage::Stage,
@@ -18,8 +19,11 @@ use skald_asset::{
     Format, volume,
     weave::{Thread, Weave},
 };
-use skald_gpu::Menus;
-use std::{collections::BTreeSet, sync::Arc};
+use skald_gpu::{Menus, vk};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
 
 const WAYS: [Menus; 4] = [Menus::Rich, Menus::Plain, Menus::Bare, Menus::Painted];
 
@@ -108,8 +112,7 @@ fn dressed(s: &mut Stage) -> Result<()> {
     s.r.res.skinned[who as usize].face.as_mut().context("a face that cannot smile")?.look.morphs = vec![1.0];
     Ok(())
 }
-fn everywhere(host: Host, way: Option<Menus>) -> Result<Stage> {
-    let mut s = Stage::on(host, way)?;
+fn everywhere(mut s: Stage) -> Result<Stage> {
     s.r.res.volumes.insert("smoke".into(), frames_of_smoke());
     s.r.fire_tex = Some(frames_of_smoke());
     s.r.set_font(&volume([4, 4, 1], Format::R8, vec![255; 16]))?;
@@ -224,7 +227,7 @@ fn every_card_draws_everything_in_every_way() -> Result<()> {
     let ways = WAYS.map(|way| (Host::Intel, Some(way)));
     let (mut made, mut used, mut wrong) = (BTreeSet::new(), BTreeSet::new(), vec![]);
     for (host, way) in played.into_iter().chain(ways) {
-        let mut s = everywhere(host, way)?;
+        let mut s = everywhere(Stage::on(host, way)?)?;
         if let Err(e) = try_all(&mut s) {
             wrong.push(format!("{host:?} with menus {:?}, {e:#}", s.r.gpu.menus()));
         }
@@ -235,5 +238,39 @@ fn every_card_draws_everything_in_every_way() -> Result<()> {
     ensure!(wrong.is_empty(), "{}", wrong.join("\n"));
     let never: Vec<_> = made.difference(&used).collect();
     assert!(never.is_empty(), "made, but never tried here: {never:#?}");
+    Ok(())
+}
+#[test]
+fn every_number_leads_a_shader_to_a_picture() -> Result<()> {
+    let Some(shaders) = real_shaders() else { return Ok(()) };
+    let mut wrong = vec![];
+    for host in [Host::Plays("uhd"), Host::Strong] {
+        let mut s = everywhere(Stage::drawn_by(host, None, shaders.clone())?)?;
+        if let Err(e) = try_all(&mut s) {
+            wrong.push(format!("{host:?}, {e:#}"));
+        }
+        let s = state();
+        let read: BTreeMap<_, _> = s.read.values().map(|r| (&r.name, r.count())).collect();
+        let [all, lost] = read.values().fold([0; 2], |a, b| [a[0] + b[0], a[1] + b[1]]);
+        println!("{host:?}: {} numbers at {all} places of {} shaders, {lost} not found", s.tried, read.len());
+        assert!(s.tried > 1000 && lost * 50 < all, "{:#?}", read.iter().filter(|r| r.1[1] > 0).collect::<Vec<_>>());
+    }
+    ensure!(wrong.is_empty(), "{}", wrong.join("\n"));
+    Ok(())
+}
+#[test]
+fn a_number_without_a_picture_is_noticed() -> Result<()> {
+    let Some(shaders) = real_shaders() else { return Ok(()) };
+    let mut s = Stage::drawn_by(Host::Plays("uhd"), None, shaders)?;
+    s.scenery()?;
+    s.frames(3)?;
+    let shown = state().shown.clone();
+    state().shown.retain(|(table, n), _| *table != 0 || *n == 0);
+    let why = s.frames(1).expect_err("no picture is there").to_string();
+    assert!(why.contains("nothing was ever put there"), "{why}");
+    state().shown = shown;
+    state().shown.values_mut().for_each(|s| s.1 = vk::ImageLayout::TRANSFER_DST_OPTIMAL);
+    let why = s.frames(1).expect_err("every picture is written").to_string();
+    assert!(why.contains("has to be copied to there"), "{why}");
     Ok(())
 }

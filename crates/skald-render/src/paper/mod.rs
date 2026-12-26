@@ -13,6 +13,7 @@ mod memory;
 #[cfg(test)]
 mod outdoors;
 mod rays;
+mod reach;
 #[cfg(test)]
 mod scenes;
 #[cfg(test)]
@@ -35,6 +36,7 @@ use {
     skald_files::Workspace,
     skald_gpu::ShaderPaths,
     std::{
+        env::consts::EXE_EXTENSION,
         path::{Path, PathBuf},
         sync::OnceLock,
     },
@@ -84,17 +86,32 @@ fn folder() -> PathBuf {
 fn shaders() -> Result<ShaderPaths> {
     static READY: OnceLock<Result<ShaderPaths, String>> = OnceLock::new();
     let make = || {
-        let to = folder();
-        let paths = ShaderPaths {
-            own: Default::default(),
-            src: engine().engine("shaders"),
-            ready: to.join("ready"),
-            spirv: to.join("spirv"),
-            driver: to.join("driver"),
-            slangc: "slangc".into(),
-            blank: false,
-        };
+        let paths = paths(folder().join("spirv"), "slangc".into());
         paths.stand_ins().map(|_| paths).map_err(|e| format!("{e:#}"))
     };
     READY.get_or_init(make).clone().map_err(anyhow::Error::msg)
+}
+#[cfg(test)]
+fn paths(spirv: PathBuf, slangc: PathBuf) -> ShaderPaths {
+    let to = folder();
+    ShaderPaths {
+        own: Default::default(),
+        src: engine().engine("shaders"),
+        ready: to.join("ready"),
+        spirv,
+        driver: to.join("driver"),
+        slangc,
+        blank: false,
+    }
+}
+#[cfg(test)]
+fn real_shaders() -> Option<ShaderPaths> {
+    let own = std::env::var_os("SKALD_SLANGC").map(PathBuf::from);
+    let slangc = own.unwrap_or_else(|| engine().engine("tools/slang/bin").join("slangc").with_extension(EXE_EXTENSION));
+    if slangc.is_file() {
+        return Some(paths(engine().engine("target/shaders"), slangc));
+    }
+    assert!(std::env::var_os("CI").is_none(), "{} is missing", slangc.display());
+    println!("skipped: the shader compiler is missing, scripts/setup brings it");
+    None
 }

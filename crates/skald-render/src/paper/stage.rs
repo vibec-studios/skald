@@ -9,7 +9,7 @@ use crate::{
 use anyhow::{Result, ensure};
 use glam::{Mat4, Quat, Vec3};
 use skald_asset::Model;
-use skald_gpu::Menus;
+use skald_gpu::{Menus, ShaderPaths};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 const SIZE: [u32; 2] = [640, 360];
@@ -51,11 +51,14 @@ impl Stage {
         Self::on(Host::Intel, Some(way))
     }
     pub fn on(host: Host, way: Option<Menus>) -> Result<Self> {
+        Self::drawn_by(host, way, shaders()?)
+    }
+    pub fn drawn_by(host: Host, way: Option<Menus>, shaders: ShaderPaths) -> Result<Self> {
         static TURN: Mutex<()> = Mutex::new(());
         let turn = TURN.lock().unwrap_or_else(PoisonError::into_inner);
         let gpu = gpu(host)?;
         way.into_iter().for_each(|w| gpu.draw_menus(w));
-        let mut r = Renderer::new(&gpu, shaders()?)?;
+        let mut r = Renderer::new(&gpu, shaders)?;
         r.res.set_materials(&materials())?;
         let mut s = Self { r, views: vec![View::default()], parts: vec![], out: SIZE, _turn: turn };
         s.look(0, Vec3::new(0.0, 2.0, 7.0));
