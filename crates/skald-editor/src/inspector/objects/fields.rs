@@ -1,7 +1,7 @@
 use super::{
     change,
     forms::{Line, Look},
-    list, object, row,
+    list, needs, object, row,
     sheet::Sheet,
 };
 use crate::{
@@ -87,6 +87,7 @@ pub fn input(ui: &mut Ui, cx: &mut Cx, sheet: &Sheet, line: &Line, vals: &[Value
         Look::Object => object::one(ui, cx, sheet, text, same).map(|t| Change::All(t.into())),
         Look::Objects => object::many(ui, cx, sheet, first, same).map(Change::All),
         Look::Text => crate::inspector::text::line(ui, text, same).map(|t| Change::All(t.into())),
+        Look::List if needs::is(&line.path) => needs::ui(ui, cx, sheet, line, first, same).map(Change::All),
         Look::List if line.field.hint == Hint::Words || !vals.iter().all(numbers) => {
             list::ui(ui, first, same).map(Change::All)
         }

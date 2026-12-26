@@ -1,6 +1,7 @@
 mod late;
 mod outside;
 mod playing;
+mod strange;
 
 use crate::{
     beside,
@@ -50,6 +51,7 @@ pub struct Sync {
     outside: bool,
     own: Option<String>,
     held: Option<(Instant, u64)>,
+    made: Option<Instant>,
     pub foreign: HashMap<ThingId, Instant>,
 }
 

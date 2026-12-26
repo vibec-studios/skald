@@ -56,7 +56,7 @@ If the script has a mistake, the picture says so, and the panel *Console* at the
 
 ### 5. Build the game
 
-*File* › *Build the game* opens the panel *Build*, checks everything and packs the game with its program into the folder `dist` of the project. *Play it* starts the finished game, *Open its folder* shows it: this folder is what you give to others, they need nothing else. If something is wrong, the panel lists it, and a click opens the file. [Shipping a game](shipping.md) has the rest.
+*File* › *Build the game* says how long it takes, then checks everything in the panel *Build* and packs the game with its program into the folder `dist` of the project. *Play it* starts the finished game, *Open its folder* shows it: this folder is what you give to others, they need nothing else. If something is wrong, the panel lists it, and a click opens the file. [Shipping a game](shipping.md) has the rest.
 
 ## Projects
 
@@ -78,7 +78,7 @@ While you work, the menu *File* has *New project*, *Open project*, *Recent proje
 | Icon | a square PNG or JPG of at least 256×256 pixels next to `game.toml`, see [name, version and icon](shipping.md#name-version-and-icon) |
 | Window | whether the game begins in a window or on the whole screen, and how large. Both go to `[defaults]` in [`settings.toml`](settings.md#a-games-own-options-settingstoml), players can change them in the menu |
 | What each quality means | the five from `low` to `cinematic` that a player can choose, and what differs in this game, such as fewer rays at `high` because its scenes look the same with them. It goes to [`[presets]`](settings.md#quality) in `settings.toml` |
-| Finished game | *Build the game* opens the panel [*Build*](#building-the-finished-game) and begins |
+| Finished game | *Build the game* asks and then begins in the panel [*Build*](#building-the-finished-game) |
 
 ## Working beside others
 
@@ -117,7 +117,7 @@ What reaches beyond the scenes asks as well, unless you chose *Off*: an agent th
 
 While an agent works, the top bar has a violet button with its name, and with a number if something waits for you. A click opens *Review*. A right click opens a menu: *Pause agents* refuses every change until you let them go on, the three ways from above, and *End the connection* for a single one. Agents see what you select and what you change, and are told about it with their next command. If you changed a value an agent has not seen yet, its command does not overwrite it. It can also select something for you or show it to you, but not while you type or drag: then you get a note.
 
-Every step in *History* that is not yours carries a name, in all three ways: that of the agent, *Another program* for a file that was changed without a command (not for what you start in the editor yourself, such as going back to a version), *An agent* for a command that named nobody. A right click takes back this step or its whole task, and leaves alone what came after it. [Agents](agents.md#who-did-it) says how an agent gets its name.
+Every step in *History* that is not yours carries a name, in all three ways: that of the agent, *Another program* for a file that was changed without a command (not for what you start in the editor yourself, such as going back to a version), *An agent* for a command that named nobody. A right click takes back this step or its whole task, and leaves alone what came after it. [Agents](agents.md#who-did-it) says how an agent gets its name. A note with a robot in the picture names files that somebody else changed. What you save yourself, or let the editor make, is not told.
 
 **Ctrl+Z takes back what you did last**, not what an agent did last. The steps of the agent stay and stand before yours in *History*. Ctrl+Y does yours again, also if an agent changed something meanwhile. If somebody changed the same value after you, the editor asks: *Take back anyway* returns to the value from before your step, *Leave that alone* takes back only the rest of the step. What an agent did you take back in *Review* or in *History*, where a click still goes to any moment, with everything that came after it.
 
@@ -324,6 +324,8 @@ Everything the engine, the scripts and the editor report. A click on a place suc
 
 The line at the bottom runs Luau in the world you see: `return world:find('hero').pos`.
 
+While you play, the last error also stands in one line at the bottom of the picture. A click on it opens the script at that line and gives you the mouse back, the cross hides it. It goes by itself when you save a script.
+
 ## Building by hand
 
 **Several things at once**: the inspector changes everything selected. Where they differ, a slider shows a stroke for each and the range, and dragging keeps the differences. If the selection has things of several kinds, the row at the top chooses one kind, or *All* for what they have in common, such as their place. Every field of a number can reckon, for one thing or for many:
@@ -335,6 +337,10 @@ The line at the bottom runs Luau in the world you see: `return world:find('hero'
 | `(x + 1) / 2` | `x` is the old value |
 | `0.8..1.2` | each a random one from this range |
 | `0->10` | equal steps from the first to the last, in the order you selected them |
+
+Tab goes to the next field, from the third number of a place to the first number of the turn below it, Shift+Tab goes back.
+
+**Switches and signals**: *Needs* of a door, a clip, a mover or something that hurts has an arrow with everything the scene can offer: its switches, triggers and doors, and its signals. A tick takes one. *New signal* makes a [signal](scene-format.md#keys-above-the-first-table) that exists from the start of the scene and is off, until a script says `signal("paid", true)`. A name that nothing has gets a warning sign, a click on it makes the name a signal.
 
 A right click on the name of a field copies its value or everything set in that section, and pastes it into whatever is selected next, as far as it has these fields.
 
@@ -812,7 +818,7 @@ If something else in your game has the name already, nothing is written over, an
 
 ## Building the finished game
 
-The panel *Build* makes what others get. *File* › *Build the game* opens it and begins at once, *File* › *Check the game* only looks for mistakes. Both run beside the editor, so you can work on. They read the files, so the editor asks first if something is not saved.
+The panel *Build* makes what others get. *File* › *Build the game* asks first: it says how long the last time took, saves what is not saved yet, and offers *Only check* instead. *File* › *Check the game* only looks for mistakes. Both run beside the editor, so you can work on. They read the files, so a check or a build from the panel asks if something is not saved.
 
 | | |
 |---|---|
@@ -838,7 +844,7 @@ Drag a tab to dock its panel somewhere else. Right click a tab to open it in a w
 
 ### Layouts
 
-The button at the top right chooses how the windows stand: *Default*, *Scene and Game side by side* or *Small screen*. A window narrower than 1,500 points gets the one for small screens by itself, until you choose or move something. *Choose by the width of the window* turns that on again. On the small screen *Animation* is a tab beside *Scene* and *Game*, and *Files* shows its kinds and folders in a menu at the top. *Window* › *Default layout* starts over.
+The button at the top right chooses how the windows stand: *Default*, *Scene and Game side by side* or *Small screen*. A window narrower than 1,500 points gets the one for small screens by itself, until you choose or move something. *Choose by the width of the window* turns that on again. A panel that opens over the *Inspector* there, such as *Material*, gives the place back as soon as you select something else. A material that nothing wears yet stays open until it is on something, and a panel whose tab you click yourself stays too. On the small screen *Animation* is a tab beside *Scene* and *Game*, and *Files* shows its kinds and folders in a menu at the top. *Window* › *Default layout* starts over.
 
 *Save the layout …* keeps the arrangement under a name, for all your projects. *Save to file …* writes it to `editor/layouts/<name>.json` of the game, so that everybody who works on it has it.
 
@@ -882,12 +888,13 @@ The same key can do different things in different windows: Ctrl+Shift+F aligns w
 | `project` | open the project in this folder, also from the window with the projects |
 | `panel` | id of a panel to bring to the front, for example `sound` |
 | `camera` | `pos`, `target` |
-| `wait` | frames, 60 per second |
+| `wait` | frames, 60 per second. Then the editor finishes reading files that have just changed, for at most 10 seconds |
 | `settle` | wait until everything is loaded and every preview is drawn, at most this many seconds |
 | `see`, `miss` | this text must be visible, must not be visible |
 | `eval` | Luau in the world that is visible, `is` is the expected result |
 | `shot` | picture of the whole editor |
 | `await` | wait until this text is visible, or until this element is there and enabled, at most 180 seconds |
+| `patience` | how many seconds every `await` after this one waits at most, for example `1500` before a game is built |
 | `check` | state of an element: `element` with `kind`, `inside`, `nth` as below, then `value`, `on`, `open`, `enabled`, `by`, `was`, or `gone` if it must not be there |
 | `tree` | all elements as text, compared with `file`. `inside` takes only one panel or group |
 | `file` | a file of the game on the disk: `path`, then `is` (the file it must be equal to), `has`, `lacks` (lists of texts) or `gone` |
@@ -920,12 +927,14 @@ What a panel paints itself needs a name, otherwise neither a test nor a screen r
 
 `skald edit --no-gpu --script steps.json` runs the same editor and the same game without drawing them, in a few seconds and on any computer. A click into the picture is answered from the triangles of the models. `shot` is left out and listed under `skipped`, `drawn` counts how often the picture of the scene would have been drawn anew. Rewinding, playing with several players on one computer, clicks into the picture of a 2D scene and previews need a graphics card. While it runs it takes the commands for [objects](cli.md#skald-object-component-prefab-data-edit-git-editor) and [files](cli.md#skald-file) from other programs, like the editor with a window. Commands about the running game that answer in words work too, such as `skald describe`, `skald query`, `skald press` and `skald eval`: [the same ones as in `skald dev` without a graphics card](cli.md#without-a-graphics-card). The first of them takes a moment longer, since the game is loaded once more for it. Those that need a picture such as `skald look` it refuses and names another way.
 
+`--no-gpu` never loads a model or a material, so it does not notice a model that needs a material nobody has. `skald edit --paper --script steps.json` does: it is the editor as it runs on a graphics card, with all its loading and every pass of the picture, on a [card made of paper](architecture.md#the-list-of-a-frame) that accepts everything and draws nothing. Whatever would end the editor on a real card before the first pixel ends it there too, and a run that leaves a game that does not load fails. New materials always arrive there three seconds late, after whatever wears them: with a real card that happens only now and then. It takes a few times as long. `shot` is left out here as well, and `rest` does not work.
+
 ### A test of the editor
 
 The tests of the editor are in `crates/skald-cli/tests/elements/`, one JSON file each, and run with `cargo test`. To write one:
 
 1. Write the steps into `elements/<name>.json`. Paths in `tree` and `file` begin at that folder. The game in `elements/game/` is small and full of comments, a copy of it is opened.
-2. Add a function to `crates/skald-cli/tests/elements.rs`: `Project::cellar("<name>").run("<name>.json", &[])`.
+2. Add a function to `crates/skald-cli/tests/elements.rs`: `Project::cellar("<name>").run("<name>.json", &[])`. `run_on("--paper", …)` instead loads and draws like with a graphics card: worth its time where models, materials or shaders come into the game.
 3. Let the files it compares with be written: `SKALD_ACCEPT=1 cargo test -p skald-cli --test elements`. Read them before you commit them: they say what counts as right from now on.
 
 After an intended change the test fails and shows the lines that are different. Step 3 writes the new state. If the tests ran only on GitHub, `gh run view <run> --log | python scripts/accept_trees.py` takes it from there.

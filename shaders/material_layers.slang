@@ -114,8 +114,8 @@ Surf biplanar(Layer l, float3 p, float3 n, float3 dpx, float3 dpy, uint how = 0)
 }
 
 Surf project(Layer l, uint flags, VOut v, Work w) {
-    float3 dx = w.lx, dy = w.ly;
-    float3 r = normalize(v.rest), p = v.local;
+    float3 k = stretch(w), dx = w.lx * k, dy = w.ly * k;
+    float3 r = normalize(v.rest / k), p = v.local * k;
     float3x3 F = float3x3(1, 0, 0, 0, 1, 0, 0, 0, 1);
     bool grain = (flags & M_GRAIN) != 0 && v.uv.x > 1.5;
     if (grain) {
@@ -129,7 +129,7 @@ Surf project(Layer l, uint flags, VOut v, Work w) {
     }
     uint deep = 0;
     if (RICH && l.pom > 0 && w.dist < 14 && !given(w.i.skinned)) {
-        float3 e = w.view.x * w.i.m0.xyz + w.view.y * w.i.m1.xyz + w.view.z * w.i.m2.xyz;
+        float3 e = (w.view.x * w.i.m0.xyz + w.view.y * w.i.m1.xyz + w.view.z * w.i.m2.xyz) / k;
         if (grain) e = mul(F, e);
         SIGHT = float4(normalize(e), w.dist);
         deep = P_DEEP;
@@ -160,8 +160,10 @@ Surf project(Layer l, uint flags, VOut v, Work w) {
         float3 rt = normalize(v.rest_t - r * dot(r, v.rest_t)), rb = cross(r, rt);
         float s3 = v.tangent.w;
         s.n = normalize(w.t * dot(s.n, rt) + w.b * s3 * dot(s.n, rb) + w.n * dot(s.n, r));
-    } else
+    } else {
+        s.n /= k;
         s.n = normalize(float3(dot(w.i.m0.xyz, s.n), dot(w.i.m1.xyz, s.n), dot(w.i.m2.xyz, s.n)));
+    }
     return s;
 }
 

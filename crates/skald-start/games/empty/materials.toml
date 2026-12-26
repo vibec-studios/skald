@@ -5,3 +5,4 @@ b = { set = "concrete", size = 3.0, tint = [0.74, 0.76, 0.82] }
 [cube]
 a = { set = "paint", size = 1.0, tint = [1.35, 0.45, 0.10] }
 b = { set = "steel", size = 0.6 }         # shines through at the edges
+metres = true                             # keeps its size when the cube is stretched

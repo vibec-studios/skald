@@ -219,7 +219,7 @@ end
 
 function P.signal(name, on)
     if not begun then _now.free(begin) end
-    local new = signals[name] ~= on
+    local new = comps.value(name) ~= on
     signals[name] = on
     if new then emit("switched", { name = name, path = name, on = on }) end
 end
@@ -229,7 +229,8 @@ function P.named(name, near)
 end
 function P.on(name, near)
     if not past then kept() end
-    if signals[name] ~= nil then return signals[name] end
+    local set = comps.value(name)
+    if set ~= nil then return set end
     local e = P.named(name, near)
     local l = e and by[e]
     if not l then return e and comps.on_object(e) or false end
@@ -246,7 +247,7 @@ function P.ready(p)
     if #l == 0 then return true end
     local n = 0
     for _, name in l do
-        if not p.checked and signals[name] == nil and not P.named(name, p.e) then
+        if not p.checked and comps.value(name) == nil and not P.named(name, p.e) then
             error(`{p.where}: needs = "{name}", but nothing in this scene is called that`, 0)
         end
         if P.on(name, p.e) then n += 1 end

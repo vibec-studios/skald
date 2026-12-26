@@ -53,6 +53,7 @@ pub struct Dock<'a, 'b> {
     pub cx: &'a mut Cx<'b>,
     pub main: bool,
     pub under: Option<String>,
+    pub chosen: bool,
 }
 impl Behavior<Pane> for Dock<'_, '_> {
     fn pane_ui(&mut self, ui: &mut Ui, _: TileId, pane: &mut Pane) -> UiResponse {
@@ -90,6 +91,7 @@ impl Behavior<Pane> for Dock<'_, '_> {
             r.scroll_to_me_animation(None, egui::style::ScrollAnimation::none());
         }
         if r.clicked() {
+            self.chosen = true;
             self.cx.ed.keys.focus(&id);
         }
         r.context_menu(|ui| {
@@ -219,6 +221,9 @@ pub fn focus(t: &mut Tree<Pane>, id: &str) -> bool {
         }
     }
     t.make_active(|_, x| matches!(x, Tile::Pane(p) if p.id == id))
+}
+pub fn shows(t: &Tree<Pane>, id: &str) -> bool {
+    t.active_tiles().into_iter().any(|i| t.tiles.get_pane(&i).is_some_and(|p| p.id == id))
 }
 pub fn open(t: &mut Tree<Pane>, pane: Pane) {
     let id = pane.id.clone();

@@ -54,6 +54,7 @@ pub(super) fn register(lua: &Lua, packs: &Packages, read: &Read) -> R<()> {
         let ids = with(lua, |w| w.in_order(&ids))?;
         handles(lua, ids)
     };
+    t.set("signals", lua.create_function(|lua, ()| with(lua, |w| w.scene.signals.clone()))?)?;
     t.set("order", lua.create_function(order)?)?;
     lua.globals().set("_objects", t)
 }

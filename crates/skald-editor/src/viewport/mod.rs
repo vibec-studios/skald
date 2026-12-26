@@ -97,6 +97,8 @@ impl Panel for Viewport {
         self.tools.names(ui, cx);
         if alone {
             timeline::ui(ui, cx, rect);
+            let fault = crate::play::fault::ui(ui, cx, rect);
+            cx.ed.look.over.extend(fault);
             crate::together::seats(ui, cx, rect);
         }
         crate::play::screen::edge(ui, cx, rect);

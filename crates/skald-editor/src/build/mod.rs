@@ -9,6 +9,7 @@ use crate::{
     files,
     panel::{Home, Panel, PanelInfo},
     projects::settings::{FILE, choice, head, note, set_build},
+    question::{Answer, Question},
     start::main_button,
     theme::{self, icons, widgets},
     toast::Tone,
@@ -34,12 +35,20 @@ const PANEL: PanelInfo = PanelInfo {
     make: || Box::new(Window::default()),
 };
 pub const BUILD: Action = Action::new("project.build", "Build the game", "", |cx| {
-    cx.ed.projects.build.target = 0;
-    begin(cx, Work::Build(0));
+    let text = format!(
+        "Skald looks for mistakes first, then packs the game with its program into the folder dist. {}. \
+         You can work on meanwhile.",
+        how_long(cx)
+    );
+    let unsaved = if cx.ed.docs.p.is_dirty() { format!("\n\n{}", cx.ed.unsaved_text()) } else { String::new() };
+    let answers: Vec<Answer> = vec![(if unsaved.is_empty() { "Build" } else { "Save and build" }, now), ONLY, NO];
+    cx.ed.question = Some(Question { title: "Build the game?".into(), text: text + &unsaved, answers });
 })
 .icon(icons::PACKAGE)
 .menu("File")
 .when(idle);
+const ONLY: Answer = ("Only check", |cx| cx.ed.run(CHECK.id));
+const NO: Answer = ("Cancel", |_| {});
 const SERVER: Action = Action::new("project.server", "Build the server", "", |cx| {
     let target = cx.ed.projects.build.target.max(1);
     cx.ed.projects.build.target = target;
@@ -54,6 +63,20 @@ pub const CHECK: Action = Action::new("project.check", "Check the game", "", |cx
 
 fn idle(cx: &Cx) -> bool {
     cx.ed.projects.build.now.is_none()
+}
+fn now(cx: &mut Cx) {
+    if cx.ed.docs.p.is_dirty() {
+        cx.ed.save();
+    }
+    cx.ed.projects.build.target = 0;
+    begin(cx, Work::Build(0));
+}
+fn how_long(cx: &Cx) -> String {
+    match cx.ed.prefs.build_secs.get(&cx.ed.game).copied() {
+        None => "The first time takes a few minutes".into(),
+        Some(s @ 0..90) => format!("Last time it took {s} seconds"),
+        Some(s) => format!("Last time it took {} minutes", (s + 30) / 60),
+    }
 }
 fn has_net(cx: &Cx) -> bool {
     cx.ed.docs.p.game().join("net.toml").is_file()
@@ -122,15 +145,16 @@ fn choose(ui: &mut Ui, cx: &mut Cx, builds: &mut Builds) {
     let possible = game || server(ui, cx, &mut builds.program);
     if game {
         packed(ui, cx);
+        note(ui, theme::WEAK, &how_long(cx));
     }
     ui.add_space(8.0);
     let idle = builds.now.is_none();
+    let title = if game { BUILD.title } else { SERVER.title };
     ui.horizontal(|ui| {
-        let action = if game { BUILD } else { SERVER };
         let ready = idle && possible;
-        let build = ui.add_enabled_ui(ready, |ui| main_button(ui, icons::PACKAGE, action.title, true)).inner;
+        let build = ui.add_enabled_ui(ready, |ui| main_button(ui, icons::PACKAGE, title, true)).inner;
         if build.clicked() {
-            cx.ed.run(action.id);
+            builds.pressed = true;
         }
         let check = ui.add_enabled_ui(idle, |ui| main_button(ui, icons::CHECK_CIRCLE, "Only check", false)).inner;
         if check.on_hover_text("Reads every file and runs every scene for three seconds").clicked() {

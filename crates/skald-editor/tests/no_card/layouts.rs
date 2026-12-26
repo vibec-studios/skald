@@ -1,5 +1,7 @@
 use super::Hand;
-use skald_editor::egui::{Event, Modifiers, MouseWheelSource, MouseWheelUnit, Rect, TouchPhase, pos2, vec2};
+use skald_editor::egui::{
+    Event, Modifiers, MouseWheelSource, MouseWheelUnit, PointerButton, Rect, TouchPhase, pos2, vec2,
+};
 
 const SIZES: [([u32; 2], f32); 3] = [([1366, 768], 1.0), ([1920, 1080], 1.0), ([1920, 1080], 1.5)];
 const LAYOUTS: [&str; 3] = ["window.reset", "window.side_by_side", "window.small"];
@@ -58,6 +60,29 @@ fn a_window_opened_on_a_small_screen_gets_the_wide_middle() {
         h.frames(4);
         assert!(h.sees("Nothing selected"), "{id} hides the inspector");
     }
+}
+#[test]
+fn choosing_something_brings_the_inspector_back_to_the_front() {
+    const COVER: &str = "No material is open";
+    let mut h = at([1366, 768], 1.0);
+    let [crystal, pedestal] = ["crystal", "pedestal"].map(|n| h.named(n).unwrap());
+    h.shell.ed.show.push("material".into());
+    h.frames(6);
+    assert!(h.sees(COVER));
+    h.shell.ed.select.set(vec![crystal]);
+    h.frames(6);
+    assert!(!h.sees(COVER) && h.sees("Position"));
+    for _ in 0..12 {
+        let bar = h.shell.elements().part("Inspector");
+        let Some(more) = bar.all("Scroll tabs right", Some("button")).first().map(|e| e.rect.center()) else { break };
+        h.click_at(more, PointerButton::Primary);
+        h.frames(20);
+    }
+    h.click("Material");
+    assert!(h.sees(COVER));
+    h.shell.ed.select.set(vec![pedestal]);
+    h.frames(6);
+    assert!(h.sees(COVER), "a tab that somebody chose stays");
 }
 #[test]
 fn a_window_fills_the_screen_and_goes_back() {

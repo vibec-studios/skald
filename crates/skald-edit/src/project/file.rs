@@ -18,6 +18,7 @@ pub struct Disk {
     pub text: Arc<str>,
     pub crlf: bool,
     pub bom: bool,
+    pub mine: bool,
 }
 impl File {
     pub fn read(file: &str, raw: &str, next: impl FnMut() -> ThingId) -> Result<Self> {
@@ -61,7 +62,7 @@ impl Disk {
         let Form { text, crlf, bom } = Form::of(raw);
         let blocks = if is_toml(file) { pieces(&text, next)? } else { sections(file, &text, next) };
         let blocks = blocks.into_iter().map(Arc::new).collect();
-        Ok(Self { blocks, text, crlf, bom })
+        Ok(Self { blocks, text, crlf, bom, mine: false })
     }
     pub fn written(&self, text: &str) -> String {
         let body = if self.crlf { text.replace("\r\n", "\n").replace('\n', "\r\n") } else { text.into() };

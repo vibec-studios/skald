@@ -19,6 +19,7 @@ const OWN: &[Line] = &[
     ("cloth", "Cloth", "Look", Auto),
     ("fur", "Fur", "Look", Auto),
     ("grain", "Wood grain along each beam", "Look", Auto),
+    ("metres", "Keeps its size on stretched things", "Look", Auto),
     ("vary", "Every thing a bit different", "Look", Range(0.0, 1.0, "")),
     ("folds", "Wrinkles", "Look", Range(0.0, 3.0, "")),
     ("emissive", "Glows in", "Light", Color),

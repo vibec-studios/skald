@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
+use std::{collections::BTreeMap, path::PathBuf};
 
 #[derive(Clone, PartialEq, Serialize, Deserialize, Debug)]
 #[serde(default)]
@@ -33,6 +33,7 @@ pub struct Prefs {
     pub searches: Vec<String>,
     pub merge: bool,
     pub pause_on_error: bool,
+    pub build_secs: BTreeMap<String, u64>,
     #[serde(skip)]
     file: PathBuf,
     #[serde(skip)]
@@ -69,6 +70,7 @@ impl Default for Prefs {
             searches: vec![],
             merge: false,
             pause_on_error: false,
+            build_secs: BTreeMap::new(),
             file: PathBuf::new(),
             stored: String::new(),
         }

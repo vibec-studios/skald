@@ -225,7 +225,7 @@ car:remove()                  -- with everything below
 - `world:components("driver")` is the list of all drivers, in the order in which their objects came.
 - `cam:use(eye)` looks through the `camera` of the object `eye` from now on, `cam:use(nil)` gives the camera back to the script.
 - `car:send("hurt", 10)` calls `hurt` of every component of the car that has it, `car:send_down("hurt", 10)` also below.
-- `needs = may("list")` in a component of the engine, such as a door, takes names of switches and of signals. `signal("power", true)` sets a signal, `signal("power", false)` takes it back.
+- `needs = may("list")` in a component of the engine, such as a door, takes names of switches and of signals. `signal("power", true)` sets a signal, `signal("power", false)` takes it back. `signals = ["power"]` at the top of the scene says that it exists from the start, otherwise the door reports a name that nobody has until a script gives it.
 - `self:listen("won", f)` in a component hears `emit("won")` and ends by itself with the component.
 
 A figure, a car, a soft body and a thing with `body` move by themselves. As children they are switched off, copied and removed with their parent, but they do not follow it. Only `teleport` takes them along: they stand at the new place as they stood at the old one.

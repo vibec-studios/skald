@@ -17,6 +17,9 @@ impl Drop for Place {
     }
 }
 pub(super) fn street(name: &str, files: &[(&str, &str)]) -> (Place, Hand) {
+    street_with(name, files, vec![])
+}
+pub(super) fn street_with(name: &str, files: &[(&str, &str)], more: Vec<Component>) -> (Place, Hand) {
     let place = Place(std::env::temp_dir().join(format!("skald-objects-{}-{name}", std::process::id())));
     std::fs::remove_dir_all(&place.0).ok();
     for (file, text) in [("game.toml", "title = \"Street\"\nstart = \"street\"\n")].iter().chain(files) {
@@ -28,7 +31,9 @@ pub(super) fn street(name: &str, files: &[(&str, &str)]) -> (Place, Hand) {
     let mut ed = Editor::new(Workspace::shared(&root, &place.0), place.0.to_str().unwrap());
     ed.docs.apart();
     let driver = declared("driver", Owner::Game, "scripts/components/driver.luau", DRIVER).unwrap();
-    ed.docs.p.components.add(driver).unwrap();
+    for one in more.into_iter().chain([driver]) {
+        ed.docs.p.components.add(one).unwrap();
+    }
     ed.docs.open("street").unwrap();
     (place, Hand::with(ed))
 }

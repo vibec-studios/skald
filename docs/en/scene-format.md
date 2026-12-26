@@ -109,6 +109,7 @@ They stand at the top of `scenes/<name>.toml`, before the first `[table]`. Below
 | `land` | – | A [landscape](land.md) from `lands/` instead of a height map |
 | `preload` | `[]` | Models, characters, prefabs and materials that only the script uses. Counts with `load = "scene"` |
 | `remember` | from [`[save]`](saving.md#slots) | true: what happened here is kept when the player leaves, false: it begins anew |
+| `signals` | `[]` | Signals that exist from the start and are off: switches that only a [script turns](building-blocks.md#in-scripts). `signals = ["paid"]` lets a door need `paid`, `signal("paid", true)` gives it |
 | `track` | – | A [race track](racing.md) from `tracks/` |
 | `assist` | `"sport"` | `"simulation"`, `"sport"` or `"arcade"`: help for the drivers of [cars](cars.md#help-for-the-driver) |
 | `sim` | – | A [simulation](simulation.md) from `sims/<name>.toml` that runs in this scene: a town, a swarm, an ecosystem |
@@ -785,6 +786,7 @@ snow = 0.0
 | `groom` | – | Lets single hairs grow on the skin of figures: coat, head, beard, stubble. See [Hair and fur](hair.md) |
 | `skin` | – | Pores, fine lines, uneven blood and sweat, with `special = "skin"`. See [Skin](faces.md#skin) |
 | `grain` | false | Wood grain runs along each beam. Needs a direction in the UVs, which `art/woodgrain.py` computes. |
+| `metres` | false | The surface keeps its size in metres on a thing that is made longer, wider or higher with `scale`: a wall of ten metres has more bricks, not longer ones. New materials from stock, from [Poly Haven](free-assets.md) and of the [simple shapes](editor.md#simple-shapes) have it. It does nothing where the surface uses the UVs of the model, and for figures |
 | `wear` | automatic | 0–1: dirt in corners, water streaks, rubbed edges, stains. On `terrain`, where it is 1 if not set: patches of old snow, ridges of hard crust and glazed ice, or old and fresh earth. 0 = everywhere the same |
 | `folds` | automatic | Wrinkles in cloth, 0 = none |
 | `moss` | 0 | 0–1: moss in joints and on ledges, and lichen on open stone. On terrain it grows on the rock. Its texture comes with the engine. Visible up to about 160 m. |

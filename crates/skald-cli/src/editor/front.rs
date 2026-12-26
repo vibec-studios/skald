@@ -20,7 +20,7 @@ pub fn nowhere(home: &Path) -> Workspace {
 }
 impl Front {
     pub fn new(gpu: Arc<Gpu>, home: &Path, shelf: Shelf) -> Result<Self> {
-        let painter = Painter::new(&gpu, boot::shaders(&nowhere(home)))?;
+        let painter = Painter::new(&gpu, boot::shaders_on(&gpu, &nowhere(home)))?;
         Ok(Self { page: Projects::new(shelf), gpu, painter })
     }
     pub fn frame(

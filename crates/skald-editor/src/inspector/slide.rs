@@ -1,7 +1,7 @@
 use super::sum;
 use crate::named::Named;
 use crate::theme::{self, ROW};
-use egui::{Align2, CursorIcon, FontId, Id, Rect, Sense, Stroke, StrokeKind, TextEdit, Ui, pos2, vec2};
+use egui::{Align2, CursorIcon, FontId, Id, Key, Rect, Sense, Stroke, StrokeKind, TextEdit, Ui, pos2, vec2};
 use std::sync::Arc;
 
 type Held = (f64, Arc<Vec<f64>>);
@@ -59,7 +59,8 @@ impl Slide<'_> {
         } else {
             ui.data_mut(|d| d.remove::<Held>(held));
         }
-        if resp.clicked() {
+        let tabbed = resp.has_focus() && ui.input(|i| i.key_down(Key::Tab));
+        if resp.clicked() || tabbed {
             ui.data_mut(|d| d.insert_temp(id, if mixed { String::new() } else { trim(v) }));
             ui.data_mut(|d| d.insert_temp(id.with("new"), true));
             ui.memory_mut(|m| m.request_focus(id.with("text")));
@@ -114,7 +115,7 @@ impl Slide<'_> {
             return None;
         }
         ui.data_mut(|d| d.remove::<String>(id));
-        let esc = ui.input(|i| i.key_pressed(egui::Key::Escape));
+        let esc = ui.input(|i| i.key_pressed(Key::Escape));
         let same = !mixed(vals) && t == trim(vals[0]);
         if esc || same { None } else { sum::apply(&t, self.unit, vals, ui.ctx().cumulative_pass_nr()) }
     }

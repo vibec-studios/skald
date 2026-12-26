@@ -25,6 +25,7 @@ mod script;
 mod shades;
 mod snap;
 mod sound;
+mod strange;
 mod studio;
 mod together;
 mod views;
@@ -71,6 +72,14 @@ pub struct Opts {
         help = "With --script: without a graphics card too. Pictures are left out, everything else runs"
     )]
     pub no_gpu: bool,
+    #[arg(
+        long,
+        requires = "script",
+        conflicts_with_all = ["shot", "no_gpu"],
+        help = "With --script: without a graphics card, but with every model, material and pass that one would get. \
+                Slower than --no-gpu, and it finds more"
+    )]
+    pub paper: bool,
     #[arg(
         long,
         requires = "script",

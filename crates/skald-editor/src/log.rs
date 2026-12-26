@@ -49,6 +49,8 @@ pub struct Log {
     pub warnings: usize,
     pub infos: usize,
     pub failed: bool,
+    mended: Option<SystemTime>,
+    hushed: Option<String>,
 }
 static INBOX: OnceLock<Mutex<Vec<Line>>> = OnceLock::new();
 
@@ -103,6 +105,25 @@ impl Log {
         let of = |level| self.lines.iter().filter(|l| l.level == level).map(|l| l.times as usize).sum();
         (self.errors, self.warnings, self.infos) = (of(Level::Error), of(Level::Warn), of(Level::Info));
     }
+    pub fn fault(&self) -> Option<&Line> {
+        if self.errors == 0 {
+            return None;
+        }
+        let is_new =
+            |l: &&Line| l.level == Level::Error && l.who == Origin::Script && self.mended.is_none_or(|t| l.at > t);
+        let all = || self.lines.iter().rev().filter(is_new);
+        let last = all().find(|l| crate::console::place(&l.text).is_some()).or_else(|| all().next())?;
+        (self.hushed.as_ref() != Some(&last.text)).then_some(last)
+    }
+    pub fn hush(&mut self) {
+        self.hushed = self.fault().map(|l| l.text.clone());
+    }
+    pub fn heed_saved(&mut self, files: &[String]) {
+        if files.iter().any(|f| f.ends_with(".luau")) {
+            self.pump();
+            (self.mended, self.hushed) = (Some(SystemTime::now()), None);
+        }
+    }
     pub fn clear(&mut self) {
         self.lines.clear();
         (self.errors, self.warnings, self.infos) = (0, 0, 0);
@@ -121,7 +142,34 @@ impl From<log::Level> for Level {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::Duration;
 
+    #[test]
+    fn a_mistake_is_shown_until_it_is_hidden_or_a_script_is_saved() {
+        let mut log = Log::default();
+        let line = |text: &str, later| Line {
+            level: Level::Error,
+            text: text.into(),
+            at: SystemTime::now() + Duration::from_secs(later),
+            times: 1,
+            who: Origin::of(text),
+        };
+        log.push(line("The model 'rock' is missing", 0));
+        assert!(log.fault().is_none());
+        log.push(line("scripts/a.luau:3: nil", 0));
+        log.push(line("[script] 'a' has the same problem on more objects, for example on b", 0));
+        assert_eq!(log.fault().unwrap().text, "scripts/a.luau:3: nil");
+        log.hush();
+        assert!(log.fault().is_none());
+        log.push(line("scripts/a.luau:4: nil", 0));
+        assert!(log.fault().is_some());
+        log.heed_saved(&["scenes/start.toml".into()]);
+        assert!(log.fault().is_some());
+        log.heed_saved(&["scripts/a.luau".into()]);
+        assert!(log.fault().is_none());
+        log.push(line("scripts/a.luau:4: nil", 9));
+        assert!(log.fault().is_some());
+    }
     #[test]
     fn a_new_game_begins_without_the_messages_of_scripts() {
         let mut log = Log::default();

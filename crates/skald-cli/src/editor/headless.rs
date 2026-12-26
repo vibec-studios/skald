@@ -24,6 +24,8 @@ use std::{
     time::{Duration, Instant},
 };
 
+const READS: Duration = Duration::from_secs(10);
+
 pub struct Stage {
     pub front: Option<Front>,
     pub desk: Option<Desk>,
@@ -36,12 +38,13 @@ pub struct Stage {
     hand: Hand,
     broken: bool,
     pub pictures: Vec<PathBuf>,
+    skipped: Vec<PathBuf>,
 }
 
 pub fn run(home: &Path, project: Option<Project>, validate: bool, o: &Opts) -> Result<()> {
     let steps = perform::steps(o)?;
     let root = project.as_ref().map_or_else(|| nowhere(home), |p| p.0.clone());
-    let gpu = boot::gpu(None, validate, &root)?;
+    let gpu = if o.paper { skald_render::paper(true)? } else { boot::gpu(None, validate, &root)? };
     let own = std::env::temp_dir().join(format!("skald-editor-{}", std::process::id()));
     let mut s = Stage {
         canvas: Canvas::new(&gpu),
@@ -55,6 +58,7 @@ pub fn run(home: &Path, project: Option<Project>, validate: bool, o: &Opts) -> R
         hand: perform::hand(o, &own),
         broken: steps.iter().any(|s| matches!(s, Step::Broken(_))),
         pictures: vec![],
+        skipped: vec![],
     };
     let done = s.play(project, steps);
     if own.exists() {
@@ -70,6 +74,8 @@ impl Stage {
         self.open(project)?;
         let n = steps.len();
         perform::all(self, steps)?;
+        let wrong = self.desk.as_ref().and_then(|d| d.shell.ed.play.error.clone()).filter(|_| !self.broken);
+        ensure!(wrong.is_none(), "at the end the game does not run: {}", wrong.unwrap_or_default());
         if let Some(p) = self.o.shot.clone() {
             self.shot(&p)?;
         }
@@ -80,7 +86,8 @@ impl Stage {
             json!({"ui": st.ui_ms, "cpu": st.cpu_ms, "gpu": st.gpu_ms, "memory_mb": st.memory[0], "passes": st.scopes})
         });
         let costs = &self.hand.notes.costs;
-        println!("{:#}", json!({"steps": n, "images": self.pictures, "ms": ms, "costs": costs}));
+        let (images, skipped) = (&self.pictures, &self.skipped);
+        println!("{:#}", json!({"steps": n, "images": images, "skipped": skipped, "ms": ms, "costs": costs}));
         Ok(())
     }
     fn open(&mut self, project: Option<Project>) -> Result<()> {
@@ -153,6 +160,14 @@ impl Hands for Stage {
         }
         Ok(())
     }
+    fn read_files(&mut self) -> Result<()> {
+        let end = Instant::now() + READS;
+        while self.desk.as_ref().is_some_and(Desk::reads) && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(5));
+            self.frames(1)?;
+        }
+        Ok(())
+    }
     fn settle(&mut self, most: f32) -> Result<()> {
         let end = Instant::now() + Duration::from_secs_f32(most);
         self.frames(10)?;
@@ -186,6 +201,10 @@ impl Hands for Stage {
         self.measure(frames)
     }
     fn shot(&mut self, p: &Path) -> Result<()> {
+        if self.gpu.is_paper() {
+            self.skipped.push(p.into());
+            return Ok(());
+        }
         let (w, h, px) = self.canvas.capture()?;
         if let Some(d) = p.parent() {
             std::fs::create_dir_all(d)?;
