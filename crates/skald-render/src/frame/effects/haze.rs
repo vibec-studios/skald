@@ -21,7 +21,7 @@ impl Haze {
         let f = file(light);
         let draw = pl.add(overlay("haze", f, ["haze_vs", "haze_fs"], F16));
         let bend = if light {
-            pl.add(overlay("bent by haze", f, ["bent_vs", "bent_fs"], F16))
+            pl.add(overlay("bent by haze", "raster_haze.slang", ["bent_vs", "bent_fs"], F16))
         } else {
             pl.compute(f, "haze_bend")
         };
