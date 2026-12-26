@@ -5,6 +5,7 @@ use skald_core::{assets::Assets, script::Game, settings::Machine};
 use support::{game, run};
 
 const TABS: &str = "function tabs(o)
+    require('skald/menu')
     local p, out = require('skald/menu/page').open(o or {}), {}
     for _, t in p.tabs do table.insert(out, t.name) end
     return table.concat(out, ' ')
