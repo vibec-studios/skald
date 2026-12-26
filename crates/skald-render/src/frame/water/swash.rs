@@ -175,9 +175,16 @@ impl Swash {
         Ok(())
     }
 }
-pub fn none(cmd: &Cmd) -> u64 {
+pub fn none(cmd: &Cmd, picture: u32) -> u64 {
     let live = LiveGpu { trains: cmd.data(&[NO_TRAIN]), ocean: ocean::none(cmd), ..Zeroable::zeroed() };
-    cmd.data(&[TideGpu { list: cmd.data(&[live]), hulls: cmd.data(&[Hull::zeroed()]), ..Zeroable::zeroed() }])
+    cmd.data(&[TideGpu {
+        list: cmd.data(&[live]),
+        hulls: cmd.data(&[Hull::zeroed()]),
+        level: picture,
+        stream: picture,
+        wash: picture,
+        ..Zeroable::zeroed()
+    }])
 }
 fn main(list: &[(&crate::WaterDesc, &Live)], eye: Vec3) -> Option<usize> {
     let far = |(d, l): &(&crate::WaterDesc, &Live)| {
