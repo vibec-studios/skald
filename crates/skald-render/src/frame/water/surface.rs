@@ -137,7 +137,7 @@ fn images(
         mask_out: t.mask.rw[0],
         above: eye.map_or(0, |e| e.0 as u32),
         own: x.looks[4],
-        tide: moving.map_or_else(|| swash::none(cmd), |s| s.tide),
+        tide: moving.map_or_else(|| swash::none(cmd, dry.tex), |s| s.tide),
         lace: moving.map_or(0, |s| s.lace.tex),
         eye_level: eye.map_or(-1e4, |e| e.1),
         moves: moving.is_some() as u32,
