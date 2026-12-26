@@ -1,5 +1,4 @@
 -- Belongs to scenes/models.toml. E: door and gate open and close, F: from one place to the next.
-local parts = require("skald/parts")
 -- Where the camera stands and looks, and how far it walks to both sides
 local places = {
     { name = "yard", pos = v3(-1.0, 1.9, -9.5), target = v3(0.5, 1.3, 4), walk = 5 },
@@ -22,7 +21,7 @@ function tick(dt)
     cam.target = p.target + side * 0.8
     if input:pressed("use") then
         for _, name in { "door/stock_door_leaf", "gate/stock_gate_leaf" } do
-            local door = parts.of(world:find(name), "door")
+            local door = world:find(name):get("door")
             if door then door:toggle() end
         end
     end

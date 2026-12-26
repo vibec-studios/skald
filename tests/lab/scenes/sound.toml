@@ -135,54 +135,54 @@ open = 0
 loss = [-24, -30, -36]
 
 # ================ Ground and rock
-[[entity]]
+[[object]]
 name = "meadow"
 model = "sound_meadow"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "cliff"
 model = "sound_rock"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "floor"
 model = "sound_ground"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "cave"
 model = "sound_cave"
 collider = { shape = "mesh" }
 
-[[entity]]
+[[object]]
 name = "hero"
 character = "wanderer"
 pos = [0.4, 0, 27]
 rot = [0, 0, 0]
 
 # ================ Tavern
-[[entity]]
+[[object]]
 name = "tavern"
 model = "sound_tavern"
 pos = [9.5, 0, 8]
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "door"
 model = "sound_door"
 pos = [6.42, 0, 7.46]
 collider = { shape = "box", size = [0.03, 1.02, 0.54], offset = [0, 1.08, 0.54] }
 # An old door leans against the opening at the back. Without it the tavern is never really shut
-[[entity]]
+[[object]]
 name = "backdoor"
 model = "sound_door"
 pos = [12.71, 0, 7.35]
 scale = [1, 1, 1.2]
 collider = { shape = "box", size = [0.03, 1.02, 0.65], offset = [0, 1.08, 0.65] }
-[[light]]
+[[object]]
 pos = [9.6, 2.2, 8.2]
-color = [1, 0.52, 0.2]
-power = 9
-radius = 0.14
-range = 9
-flicker = 0.25
+light.color = [1, 0.52, 0.2]
+light.power = 9
+light.radius = 0.14
+light.range = 9
+light.flicker = 0.25
 [fire]
 pos = [11.7, 0.08, 6.2]
 scale = 0.5
@@ -215,55 +215,55 @@ density = 0.006
 rise = 0.05
 
 # ================ Daylight through the chimney, torches
-[[light]]
+[[object]]
 pos = [4.9, 13.5, -38.4]
-color = [0.55, 0.74, 1.0]
-power = 260
-radius = 1.4
-range = 26
-[[entity]]
+light.color = [0.55, 0.74, 1.0]
+light.power = 260
+light.radius = 1.4
+light.range = 26
+[[object]]
 model = "sound_torch"
 tags = ["torch"]
 pos = [1.49, 1.77, -3.47]
 rot = [264, 0, 0]
 fire = { pos = [0, 0.1, 0], scale = 0.2, power = 5 }
-[[entity]]
+[[object]]
 model = "sound_torch"
 tags = ["torch"]
 pos = [1.02, 1.69, -10.22]
 rot = [62, 0, 0]
 fire = { pos = [0, 0.1, 0], scale = 0.2, power = 5 }
-[[entity]]
+[[object]]
 model = "sound_torch"
 tags = ["torch"]
 pos = [5.33, 1.66, -15.41]
 rot = [255, 0, 0]
 fire = { pos = [0, 0.1, 0], scale = 0.2, power = 5 }
-[[entity]]
+[[object]]
 model = "sound_torch"
 tags = ["torch"]
 pos = [1.81, 1.69, -20.78]
 rot = [102, 0, 0]
 fire = { pos = [0, 0.1, 0], scale = 0.2, power = 5 }
-[[entity]]
+[[object]]
 model = "sound_torch"
 tags = ["torch"]
 pos = [1.93, 1.67, -28.31]
 rot = [292, 0, 0]
 fire = { pos = [0, 0.1, 0], scale = 0.2, power = 5 }
-[[entity]]
+[[object]]
 model = "sound_torch"
 tags = ["torch"]
 pos = [9.94, 2.08, -37.37]
 rot = [244, 0, 0]
 fire = { pos = [0, 0.1, 0], scale = 0.2, power = 5 }
-[[entity]]
+[[object]]
 model = "sound_torch"
 tags = ["torch"]
 pos = [-13.4, 2.0, -38.94]
 rot = [108, 0, 0]
 fire = { pos = [0, 0.1, 0], scale = 0.2, power = 5 }
-[[entity]]
+[[object]]
 model = "sound_torch"
 tags = ["torch"]
 pos = [8.59, 2.01, -49.59]
@@ -271,7 +271,7 @@ rot = [314, 0, 0]
 fire = { pos = [0, 0.1, 0], scale = 0.2, power = 5 }
 
 # ================ Plants and rocks
-[[entity]]
+[[object]]
 name = "far"
 model = "sound_distance"
 rt = false
@@ -329,13 +329,13 @@ path = [[0, 0], [0, 44]]
 path_width = 6
 wind = true
 collide = 0.3
-[[entity]]
+[[object]]
 name = "tree_left"
 model = "tree0"
 pos = [-5.4, 0, 12]
 tags = ["tree"]
 wind = true
-[[entity]]
+[[object]]
 name = "tree_right"
 model = "tree1"
 pos = [5.6, 0, 19]

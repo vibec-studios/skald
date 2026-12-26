@@ -1,8 +1,7 @@
 # Written by 'skald model new', which replaces this file when you repeat it.
 # Delete these lines to make it yours. Command: skald model new stock_lantern --like lantern --seed 1 --wear 0.4 --group stock
 # Iron lantern with a burning candle
-[[entity]]
-name = "stock_lantern"
+[root]
 model = "stock_lantern"
 collider = { shape = "box", size = [0.1, 0.147, 0.1], offset = [0, 0.147, 0], material = "metal" }
 glow = 1
