@@ -38,9 +38,9 @@ void fx_count(uint3 id: SV_DispatchThreadID) {
     FxKind* k = kind_of(p);
     uint w = weight_of(k);
     if (pc.n == 0 || w == 0) return;
-    float r = p.size * size_over(k, p.age / p.life);
-    w *= covered(pc.f, mul(pc.f->vp, float4(p.pos, 1)), r, distance(p.pos, pc.f->cam));
-    InterlockedAdd(pc.count->layers, w);
+    float r = p.size * size_over(k, p.age / p.life), d = distance(p.pos, pc.f->cam);
+    float4 q = mul(pc.f->vp, float4(p.pos, 1));
+    InterlockedAdd(pc.count->layers, uint(w * covered(pc.f, q, r, d) * worth(p, k, r, d, q.w) + .5));
 #endif
 }
 [shader("compute")] [numthreads(32, 1, 1)]

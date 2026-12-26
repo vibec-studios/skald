@@ -50,10 +50,15 @@ Look put(uint vi, bool haze) {
     float size = max(p.size * size_over(k, life), 1e-5);
     float4 c = half4_of(p.tint) * color_over(k, life);
 #ifdef RASTER
-    float share = weight_of(k) > 0 ? share_of_layers() : 1;
+    float4 heart = mul(f->vp, float4(p.pos, 1));
+    float share = weight_of(k) > 0 ? share_of_layers() * worth(p, k, size, d, heart.w) : 1;
+    o.dense = 1;
     if (share < 1) {
-        c.a = thinned(c.a, frac(p.turn * 7.193), share);
-        if (c.a <= 0) return o;
+        float stay = stays(frac(p.turn * 7.193), share);
+        if (stay <= 0) return o;
+        if (k->look == L_SMOKE) o.dense = min(1 / share, DENSEST);
+        else c.a = closer(c.a, share);
+        c.a *= stay;
     }
 #endif
     float px = size / (pixel_size(f) * d);

@@ -23,12 +23,17 @@ struct Look {
     [[vk::location(13)]] float3 at: PLACE;
     [[vk::location(14)]] nointerpolation uint own: MINE;
 #endif
+#ifdef RASTER
+    [[vk::location(15)]] nointerpolation float dense: DENSE;
+#endif
 };
 
 #ifdef RASTER
 #define SIMPLE (pc.n > 0 && pc.n < 8)
+#define THICK_OF(v) (.55 * v.dense)
 #else
 #define SIMPLE false
+#define THICK_OF(v) .55
 #endif
 
 float room(Look v) {
@@ -65,7 +70,7 @@ float4 smoke(Look v) {
     float round = sq(saturate(1 - dot(v.uv, v.uv) * 1.15));
     float thick = smoothstep(.12, .7, v.color.a);
     deep = lerp(round * lerp(.8, 5, fine), deep, thick);
-    float o = 1 - exp(deep * log(1 - min(saturate(v.color.a), .985)) * .55);
+    float o = 1 - exp(deep * log(1 - min(saturate(v.color.a), .985)) * THICK_OF(v));
     if (o < .002) discard;
     a.rgb /= max(a.a, .004);
     b.rgb /= max(a.a, .004);
