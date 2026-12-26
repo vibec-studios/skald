@@ -24,6 +24,7 @@ mod state;
 mod strict;
 mod submit;
 mod table;
+#[cfg(test)]
 mod weak;
 
 use anyhow::Result;
