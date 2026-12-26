@@ -11,7 +11,6 @@ macro_rules! pages { ($($n:literal),*) => { &[$(($n, include_str!(concat!("../..
 pub const DOCS: &[(&str, &str)] = pages!(
     "getting-started",
     "first-game-editor",
-    "first-2d-game-editor",
     "first-place",
     "first-3d-game",
     "first-character",

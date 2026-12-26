@@ -6,7 +6,7 @@ A small court with brick walls, a figure to walk around with, three coins and a 
 
 ![The finished game: a figure in a red cape in a court of brick walls, three golden coins turn in front of the closed door, at the top right stands 0 of 3](../media/site/first-end.webp)
 
-It is a 3D game, so your graphics card has to manage 3D, see [requirements](getting-started.md#requirements). If it does not, the editor says so when it opens the game, and [your first 2D game](first-2d-game-editor.md) is the better beginning.
+It is a 3D game, so your graphics card has to manage 3D, see [requirements](getting-started.md#requirements). If it does not, the editor says so when it opens the game.
 
 ## 1. Make a project
 

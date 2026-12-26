@@ -67,11 +67,6 @@ now = "v0.2.2/skald-0.2.2-windows"
 then = "vVERSION/skald-VERSION-windows"
 
 [[text]]
-file = "docs/en/first-2d-game-editor.md"
-now = "> The source of the engine and its nightly builds can do this, no released version yet.\n\n"
-then = ""
-
-[[text]]
 file = "docs/en/first-game-editor.md"
 now = "> The source of the engine and its nightly builds can do this. In version 0.2.2 some of the menus are missing.\n\n"
 then = ""
