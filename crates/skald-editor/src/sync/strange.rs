@@ -55,7 +55,7 @@ mod tests {
         let thing = ed.docs.p.find("start", "lamp").unwrap();
         let files = ["scenes/start.toml", "models/tree.glb"].map(String::from);
 
-        ed.docs.p.edit("Move", |p| p.set(thing, "pos", json!([1, 0, 0]))).unwrap();
+        ed.edit("Move", |p| p.set(thing, "pos", json!([1, 0, 0]))).unwrap();
         ed.docs.p.save().unwrap();
         ed.disk_changed();
         assert_eq!(ed.strange(&files), files[1..]);
