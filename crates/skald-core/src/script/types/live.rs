@@ -29,7 +29,8 @@ pub fn library() -> BTreeMap<String, Vec<String>> {
         all.sort();
         all
     };
-    let names = Lua::new().globals();
+    let lua = Lua::new();
+    let names = lua.globals();
     let all = names.pairs::<String, Value>();
     all.flatten().filter(|p| !p.0.starts_with('_')).map(|(name, value)| (name, inside(value))).collect()
 }
