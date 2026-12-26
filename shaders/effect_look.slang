@@ -29,7 +29,7 @@ struct Look {
 };
 
 #ifdef RASTER
-#define SIMPLE (pc.n > 0 && pc.n < 8)
+#define SIMPLE (pc.n > 0 && pc.n < 16)
 #define THICK_OF(v) (.55 * v.dense)
 #else
 #define SIMPLE false

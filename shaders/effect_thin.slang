@@ -3,7 +3,7 @@
 #include "scene_access.slang"
 
 #ifdef RASTER
-static const float WHOLE = 4096, DENSEST = 3, SHARES = 16383;
+static const float WHOLE = 4096, DENSEST = 3, LEAST = .125, FADE = 4;
 
 struct Cover {
     float2 lo;
@@ -53,5 +53,19 @@ float share_of(Cover s) {
     return all > 0 ? sum / all : 1;
 }
 float stays(float lot, float share) { return saturate((share * 1.25 - lot) / (share * .25)); }
+uint kept(float share, float stay) {
+    return uint(max(share, LEAST) * 127 + .5) << 18 | uint(stay * 127 + .5) << 25;
+}
+uint thinned(uint i, Part p, FxKind* k) {
+    if (pc.n == 0 || weight_of(k) == 0) return kept(1, 1);
+    float share = share_of(cover_of(p, k)), stay = stays(frac(p.turn * 7.193), share);
+    uint old = p.flags >> 4 & 0xfff;
+    if (old > 0) {
+        float was = float(old - 1) / 4094;
+        stay = was + clamp(stay - was, -pc.dt * FADE, pc.dt * FADE);
+    }
+    pc.parts[i].flags = p.flags & ~0xfff0u | (uint(stay * 4094 + .5) + 1) << 4;
+    return kept(share, stay);
+}
 float closer(float a, float share) { return 1 - pow(1 - min(saturate(a), .97), 1 / share); }
 #endif

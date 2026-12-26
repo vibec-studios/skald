@@ -60,7 +60,7 @@ pub struct Effects {
     layers: u32,
     pub flow: Flow,
 }
-const LAYERS: [u32; 5] = [6, 6, 14, 28, 0];
+const LAYERS: [u32; 5] = [14, 14, 20, 32, 0];
 
 type How<'a> = (&'a [GpuMesh], Level, bool);
 

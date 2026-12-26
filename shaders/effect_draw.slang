@@ -50,15 +50,15 @@ Look put(uint vi, bool haze) {
     float size = max(p.size * size_over(k, life), 1e-5);
     float4 c = half4_of(p.tint) * color_over(k, life);
 #ifdef RASTER
-    float share = float(pc.lists[pc.cap * 3 + vi / 6] >> 18) / SHARES;
+    uint held = pc.lists[pc.cap * 3 + vi / 6] >> 18;
+    float share = float(held & 127) / 127, stay = float(held >> 7) / 127;
     o.dense = 1;
+    if (stay <= 0) return o;
     if (share < 1) {
-        float stay = stays(frac(p.turn * 7.193), share);
-        if (stay <= 0) return o;
         if (k->look == L_SMOKE) o.dense = min(1 / share, DENSEST);
         else c.a = closer(c.a, share);
-        c.a *= stay;
     }
+    c.a *= stay;
 #endif
     float px = size / (pixel_size(f) * d);
     bool streak = k->stretch > 0;
