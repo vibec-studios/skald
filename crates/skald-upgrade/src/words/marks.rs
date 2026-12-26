@@ -115,7 +115,7 @@ mod tests {
     #[test]
     fn a_marker_that_the_game_reads_at_an_unclear_place_is_found() {
         let hears = "on(\"anim\", function(ev)\n";
-        let one = |rest: &str| at(&[("scripts/a.luau", &format!("{hears}{rest}"))]);
+        let one = |rest: &str| at(&[("scripts/a.luau", format!("{hears}{rest}").as_str())]);
         for sure in [
             "if ev.name == \"an\" then end end)",
             "local n = ev.name if n == \"an\" then end end)",

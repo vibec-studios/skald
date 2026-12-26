@@ -57,7 +57,7 @@ pub fn marks_asked(text: &str, known: &BTreeSet<String>) -> Vec<(u32, String)> {
         }
     }
     for chain in chains(&script) {
-        if chain.iter().filter(|(_, said)| known.contains(*said)).count() > 1 {
+        if chain.iter().filter(|(_, said)| known.contains(**said)).count() > 1 {
             all.extend(chain);
         }
     }
