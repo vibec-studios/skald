@@ -33,6 +33,7 @@ local function label(n, room)
         spacing = n.spacing,
         line = n.line_height,
         shadow = n.shadow,
+        outline = n.outline,
         bold = n.bold,
         color = n.color,
         max = if n.wrap == false or room >= 1e5 then nil else math.max(room, 1),

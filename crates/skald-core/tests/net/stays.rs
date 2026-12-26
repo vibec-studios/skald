@@ -76,9 +76,12 @@ fn a_restart_costs_nobody_anything() {
 fn a_crash_costs_at_most_what_came_after_the_last_save() {
     let (a, o, mut p) = begin("net_stays_crash", 2, false);
     say(&mut p.host, "store.chest = 3; who('Player 2').kept.gold = 7");
-    for _ in 0..5 {
-        std::thread::sleep(std::time::Duration::from_millis(150));
-        run(&mut p, &a, 1.1);
+    let next = p.host.game.net.as_ref().unwrap().borrow().lasting.as_ref().unwrap().next_save();
+    let start = std::time::Instant::now();
+    while !p.host.game.net.as_ref().unwrap().borrow().lasting.as_ref().unwrap().is_safe(next) {
+        assert!(start.elapsed().as_secs() < 60, "a world that is played saves nothing");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        run(&mut p, &a, 0.1);
     }
     say(&mut p.host, "store.chest = 0; who('Player 2').kept.gold = 10");
     p.restart(&a, &o, true).unwrap();

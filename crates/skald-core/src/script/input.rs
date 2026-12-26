@@ -2,6 +2,7 @@ use super::{
     R,
     access::{attempt, with},
     error::bad,
+    presses,
 };
 use crate::{
     input::{Bits, SEATS, Seat},
@@ -9,7 +10,7 @@ use crate::{
     world::World,
 };
 use glam::Vec2;
-use mlua::{BorrowedStr, Lua, UserData, UserDataFields, UserDataMethods};
+use mlua::{BorrowedStr, Lua, UserData, UserDataFields, UserDataMethods, Value};
 
 pub(super) fn register(lua: &Lua) -> R<()> {
     lua.globals().set("input", InputU(None))
@@ -63,11 +64,22 @@ impl UserData for InputU {
     }
     fn add_methods<M: UserDataMethods<Self>>(m: &mut M) {
         m.add_method("pressed", |lua, t, n: BorrowedStr| {
-            attempt(lua, |w| bit(w, &n).map(|b| t.seat(w).down & b != 0 && t.before(w) & b == 0))
+            let (b, hit, closed) = attempt(lua, |w| {
+                let b = bit(w, &n)?;
+                Ok((b, t.seat(w).down & b != 0 && t.before(w) & b == 0, w.desk.seized))
+            })?;
+            presses::hear(lua, b, hit, closed);
+            Ok(hit)
         });
         m.add_method("down", |lua, t, n: BorrowedStr| {
-            attempt(lua, |w| bit(w, &n).map(|b| t.seat(w).down & !w.muted & b != 0 && !w.desk.seized))
+            let (b, hit, closed) = attempt(lua, |w| {
+                let b = bit(w, &n)?;
+                Ok((b, t.seat(w).down & !w.muted & b != 0 && !w.desk.seized, w.desk.seized))
+            })?;
+            presses::hear(lua, b, hit, closed);
+            Ok(hit)
         });
+        m.add_method("answer", |lua, _, (n, took, why): (String, bool, Value)| presses::answer(lua, &n, took, why));
         m.add_method("consume", |lua, t, n: Option<BorrowedStr>| {
             attempt(lua, |w| {
                 match n {

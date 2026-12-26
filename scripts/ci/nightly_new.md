@@ -1,0 +1,9 @@
+- Small graphics cards: 3D games on cards without mesh shaders and ray queries now show effects, such as fire, smoke, sparks, trails and heat in the air. Trees in a wood cast shadows there, and distant grass and leaves are no longer black.
+- If the graphics card stops while a picture is drawn, the next start leaves out the part that was being drawn and says which one. After 20 starts it tries that part again. [What lost the card is left out](https://github.com/{repo}/blob/{commit}/docs/en/graphics-cards.md#what-lost-the-card-is-left-out)
+- Without a graphics card: `skald dev --headless` runs the game and answers in words, and `skald build` makes the finished game. Only pictures need a card.
+- An agent reaches nearly every command over MCP now, begins a game itself, changes every text file of it with `skald data`, and plays, pauses and stops the game in the open editor. [A small game only with commands](https://github.com/{repo}/blob/{commit}/docs/en/game-by-commands.md) shows the way.
+- *Ask first* in the editor holds for every command that changes the game, not only for objects. A new model or a landscape waits for your yes as well.
+- 2D games in a browser have a stick and buttons on a phone. `touch` in `input.toml` names a button.
+- `skald model` makes a coin, a key and a heart to collect, and a lever and a plate to switch something.
+- [From 0.2 to 0.3](https://github.com/{repo}/blob/{commit}/docs/en/upgrade-to-0-3.md) is a new guide for games of an older version. The website and the guides show the editor as it looks today.
+- Repaired: `skald package add` waits up to 30 seconds for a virus scanner. The crowns of trees stay on their trunks in a gust, and shadows of single trees no longer go missing. The figures of all new games can be hit. The window for menus fits on small monitors.

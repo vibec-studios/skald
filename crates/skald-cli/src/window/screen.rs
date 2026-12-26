@@ -137,7 +137,7 @@ impl Screen {
         let at = if corner { [x, row] } else { [x - mark.size * 0.5, bar - mark.size * 1.6] };
         let breath = 0.6 + 0.4 * (p.time * 2.2).sin();
         let color = [mark.color[0], mark.color[1], mark.color[2], mark.color[3] * breath];
-        self.ui.icon(&d.icon, at[0], at[1] - mark.size * 0.5, mark.size, color, 0.0);
+        self.ui.icon(&d.icon, at[0], at[1] - mark.size * 0.5, mark.size, color, [0.0; 2]);
         if d.bar {
             let of = |n: &str| kit.desc.color.get(n).copied().unwrap_or([1.0; 4]);
             self.bar(if corner { x } else { x - BAR * 0.5 }, bar, p.bar, of("faint"), of("accent"));

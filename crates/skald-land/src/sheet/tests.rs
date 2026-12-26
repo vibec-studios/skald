@@ -3,7 +3,7 @@ use crate::{
     Land, LandDesc, Sources,
     land::{Use, tests::valley},
 };
-use glam::{Vec3, Vec3Swizzles};
+use glam::{Vec2, Vec3, Vec3Swizzles};
 
 fn land(t: &str) -> Land {
     let d = LandDesc::parse(&[("a".into(), format!("size = 512\ngrid = 2\nbase = 10\n{t}"))]).unwrap();
@@ -40,6 +40,48 @@ fn a_road_lies_on_what_you_walk_on() {
         assert!(all.iter().any(|s| s.name.starts_with("road_bridge") && s.solid));
         assert!(road.iter().any(|s| s.solid));
     }
+}
+#[test]
+fn where_roads_cross_the_later_one_goes_below_the_first() {
+    let road = |name: &str, rows: &str| {
+        let head = format!("[[spline]]\nname = \"{name}\"\nkind = \"road\"\nwidth = 7\nsurface = \"asphalt\"");
+        format!("{head}\nrows = \"{rows}\"\n[[spline.place]]\nmodel = \"stroke\"\nevery = 3\n")
+    };
+    let hills = "[[layer]]\nkind = \"hills\"\nheight = 40\nsize = 200\n";
+    let l = land(&[hills, &road("a", "-200 20\\n0 0\\n200 -30"), &road("b", "20 -200\\n0 0\\n-40 200")].concat());
+    let all = l.sheets();
+    let first = &l.line("a").unwrap().way;
+    let mut below = 0;
+    for s in all.iter().filter(|s| s.name.contains("_road_")) {
+        for p in s.points.iter().filter(|p| p.uv.x > 0.1 && p.uv.x < 0.9) {
+            let at = p.pos + s.origin;
+            let (h, seen) = (l.height(at.xz(), 0.25, Use::Walk), l.height(at.xz(), 0.25, Use::Draw));
+            assert!(seen < at.y - 0.02, "{}: the ground at {at} is {seen}", s.name);
+            let crossed = s.name.starts_with('b') && first.nearest(at.xz()).away < 3.1;
+            below += usize::from(crossed);
+            let want = if crossed { h - 0.03 } else { h };
+            assert!((at.y - want).abs() < 0.031, "{}: {at} instead of {want}", s.name);
+        }
+    }
+    assert!(below > 10, "{below}");
+    let (a, b) = (l.line("a").unwrap(), l.line("b").unwrap());
+    let middle = b.way.nearest(Vec2::ZERO).s;
+    for k in -30..=30 {
+        let own = b.way.at(middle + k as f32 * 0.5);
+        let near = first.nearest(own.pos.xz());
+        let there = first.at(near.s);
+        let half = there.width * 0.5;
+        let y = there.pos.y + crate::land::lean(&there, a.desc.crown(), near.side.clamp(-half, half));
+        let h = l.height(own.pos.xz(), 0.25, Use::Walk) + b.desc.lift;
+        let (low, high) = (y.min(own.pos.y) - 0.05, y.max(own.pos.y) + 0.05);
+        assert!(h > low && h < high, "{} m from the crossing: {h}, not in {low} to {high}", k as f32 * 0.5);
+    }
+    let strokes = |name: &str| {
+        let line = l.line(name).unwrap();
+        let all = l.along(line, &line.desc.place[0]);
+        all.iter().filter(|s| first.nearest(s.pos.xz()).away < 3.0 && s.pos.xz().length() < 12.0).count()
+    };
+    assert!(strokes("a") > 3 && strokes("b") == 0, "{} and {}", strokes("a"), strokes("b"));
 }
 #[test]
 fn nothing_stands_across_a_bridge() {

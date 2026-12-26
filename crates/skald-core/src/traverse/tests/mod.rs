@@ -174,6 +174,19 @@ fn a_narrow_gap_is_squeezed_through() {
     p.clean();
 }
 #[test]
+fn a_foot_steps_over_a_groove_in_a_narrow_gap() {
+    for k in 0..6 {
+        let z = 3.0 + k as f32 * 0.05;
+        let walls = [([-1.24, 1.5, 4.0], [1.0, 1.5, 2.0]), ([1.24, 1.5, 4.0], [1.0, 1.5, 2.0])];
+        let floor = [([0.0, 0.06, 5.0 + z], [2.0, 0.06, 4.95]), ([0.0, 0.06, z - 5.0], [2.0, 0.06, 4.95])];
+        let mut p = Probe::new(&format!("groove{k}"), &[walls, floor].concat(), "held:teleport(v3(0, 0.12, 9))");
+        let at = p.run(9.0, "y = 1,", "");
+        p.saw("squeeze");
+        assert!(at.z < 1.5 && at.x.abs() < 0.3, "{at} {:?}", p.seen);
+        p.clean();
+    }
+}
+#[test]
 fn a_beam_is_crossed_with_one_foot_before_the_other() {
     let all = [([0.0, 1.5, 9.5], [2.0, 1.5, 1.5]), ([0.05, 2.9, 5.0], [0.12, 0.1, 3.2])];
     let mut p = Probe::new("beam", &all, "held:teleport(v3(0.02, 3, 9))");

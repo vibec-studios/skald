@@ -24,11 +24,17 @@ PUBLISHED = "https://skaldengine.github.io/skald/"
 MOST_MOVED = 0.1
 TALLEST = 15000
 TIMES = """() => new Promise((done) => {
-  const seen = { largest: 0, moved: 0 };
+  const seen = { largest: 0, moved: 0, movers: [] };
+  const tag = (n) => n?.tagName ?? n?.parentElement?.tagName ?? "?";
+  const name = (n) => `${tag(n)} ${(n?.textContent ?? "").trim().slice(0, 30)}`;
   const watch = (type, act) =>
     new PerformanceObserver((list) => list.getEntries().forEach(act)).observe({ type, buffered: true });
   watch("largest-contentful-paint", (e) => (seen.largest = e.startTime));
-  watch("layout-shift", (e) => (seen.moved += e.hadRecentInput ? 0 : e.value));
+  watch("layout-shift", (e) => {
+    if (e.hadRecentInput) return;
+    seen.moved += e.value;
+    seen.movers.push(`${e.value.toFixed(3)} at ${e.startTime.toFixed(0)} ms: ${e.sources.map((s) => name(s.node))}`);
+  });
   setTimeout(() => {
     const [page] = performance.getEntriesByType("navigation");
     const first = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0;
@@ -153,6 +159,7 @@ def times(browser, home):
             )
             if t["moved"] > MOST_MOVED:
                 wrong.append(f"{page_name}, {name}: the page jumps while it loads, {t['moved']:.2f}")
+                wrong.extend(f"{page_name}, {name}: {mover}" for mover in t["movers"])
             room.close()
     return rows, wrong
 
