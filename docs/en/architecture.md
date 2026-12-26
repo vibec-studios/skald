@@ -354,6 +354,8 @@ The pool grows up to a seventh of the graphics memory. When it is full, the page
 
 A material layer with `relief` stands out of its mesh by the height in its texture. For clusters near the camera, a compute shader splits every triangle until its parts are about seven pixels long, and the mesh shader lifts their corners. How often an edge is split depends only on its own two ends, so neighbours always agree and no cracks appear. Corners where textures or materials meet stay on the mesh for the same reason. The lift fades out where it would be less than two pixels high.
 
+[Without mesh shaders](#drawing-without-mesh-shaders) nothing stands out. There `sunk` in `res/flags.rs` turns the relief of a layer into `depth`, the larger of both values counts. So stones and furrows still shift against each other when you pass, up to 14 m away, but outlines stay flat. A layer with relief alone, without `depth`, `uv` or `terrain`, stays flat: its depth would need the larger pass of the materials over the whole picture. In a test with a path of pebbles in front of the camera, on an Arc A750 at 1280x720, the depth costs `materials` nothing measurable at `low`, 0.03 to 0.06 ms at `medium` and 0.04 to 0.07 ms at `high`. With the larger pass as well it was 0.3 ms at `low` and 0.47 ms at `high`.
+
 ### Glass is not drawn
 
 Transparent things never enter the visibility buffer. They are in a ray tracing structure of their own, so the ray of a pixel finds all layers in the right order, bends at each one and ends on the solid world, where the finished picture is reused if it shows that place. A list of the bodies the ray is in decides what it enters and leaves when liquids and vessels overlap.
