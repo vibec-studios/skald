@@ -83,6 +83,9 @@ bool fire_seen(Frame* f, uint k, float3 o, float3 d, float tmax, float j, out fl
     int n = int(v.gas != 0 ? lerp(140, 24, gone) : lerp(44, 12, gone));
 #endif
     float st = v.size.y * (v.gas != 0 ? 1.0 : 1.3) / n;
+#ifdef RASTER
+    st = max(st, max((t1 - t0) / (n * 2), 1e-3));
+#endif
     FirePair at = fire_pair(v, frac(f->time * v.pace / v.count + k * .37) * v.count);
     for (float t = t0 + j * st; t < t1 && tr.r > .02; t += st) {
         float3 p = o + d * t, q = (p - v.lo) / v.size;

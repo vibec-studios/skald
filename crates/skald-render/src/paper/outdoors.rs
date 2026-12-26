@@ -1,4 +1,5 @@
 use super::{
+    burning::effects,
     scenes::{fill, flat},
     stage::Stage,
 };
@@ -60,6 +61,13 @@ fn what_is_left_out_is_not_drawn() -> Result<()> {
         s.frames(2)?;
         assert_eq!(all.map(|n| s.does(n) == 0), [0, 1, 2, 3].map(|n| n <= k), "{f:?}");
     }
+    s.view().effects = effects();
+    s.frames(2)?;
+    let burning = ["light_effects.slang", "light_bake.slang"];
+    assert_eq!(burning.map(|n| s.does(n) > 0), [true, false], "a picture outside the game makes all smoke at once");
+    s.view().leave_out(&[Frill::Effects]);
+    s.frames(2)?;
+    assert_eq!(burning.map(|n| s.does(n)), [0; 2]);
     s.wood()?;
     s.frames(2)?;
     s.view().leave_out(&[Frill::Plants]);

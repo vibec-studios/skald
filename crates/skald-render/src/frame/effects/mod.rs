@@ -171,7 +171,7 @@ impl Effects {
             self.pool = Some(Pool::new(&cmd.gpu)?);
         }
         cmd.scope("effects", |cmd| {
-            self.sheet.record(cmd, x);
+            self.sheet.record(cmd, x, live);
             if self.light {
                 cmd.sampled(&[&x.t.depth[x.cur], &x.t.full.taa[x.old]]);
             }

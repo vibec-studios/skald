@@ -34,12 +34,12 @@ impl Veils {
         if !v.ribbons.is_empty() {
             let bound = Bound { buffers: &[x.f.into(), cmd.data(&v.ribbons).into()], images: &[color, mask, depth] };
             let go = Go::Draw { corners: v.ribbons.len() as u32, copies: 1 };
-            cmd.scope("particles", |cmd| self.ribbons.record(cmd, x.pl, &bound, &[(go, ())]));
+            cmd.scope("veils", |cmd| self.ribbons.record(cmd, x.pl, &bound, &[(go, ())]));
         }
         if fires == 0 && !volumes.any() && !effects.any() {
             return;
         }
-        cmd.scope("particles", |cmd| {
+        cmd.scope("veils", |cmd| {
             cmd.sampled(&[depth]);
             cmd.render(&[color, mask].map(|img| Attach { img, clear: None }), None, |c| {
                 if fires > 0 {

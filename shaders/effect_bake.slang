@@ -8,6 +8,13 @@ struct Push {
 };
 [[vk::push_constant]] Push pc;
 static const int N = 64, TILE = 128;
+#ifdef RASTER
+static const int SLICES = 24, DEEP = 5;
+static const float APART = .234;
+#else
+static const int SLICES = 40, DEEP = 9;
+static const float APART = .13;
+#endif
 
 float billow(float3 p, int o) {
     float s = 0, a = .5;
@@ -41,19 +48,19 @@ void puff_shape(uint3 id: SV_DispatchThreadID) {
 float thick(float3 p) { return T3[pc.vol].SampleLevel(S_LINEAR, p * .5 + .5, 0).x; }
 float through(float3 p, float3 d) {
     float s = 0;
-    for (int i = 0; i < 9; i++) {
-        float3 q = p + d * (i + .6) * .13;
+    for (int i = 0; i < DEEP; i++) {
+        float3 q = p + d * (i + .6) * APART;
         if (any(abs(q) > 1)) break;
         s += thick(q);
     }
-    return exp(-s * .13 * 5.2) * .75 + exp(-s * .13 * 1.3) * .25;
+    return exp(-s * APART * 5.2) * .75 + exp(-s * APART * 1.3) * .25;
 }
 [shader("compute")] [numthreads(8, 8, 1)]
 void puff_light(uint3 id: SV_DispatchThreadID) {
     float2 uv = (float2(id.xy) + .5) / TILE * 2 - 1;
     float3 a = 0, b = 0;
-    float tr = 1, st = 2.0 / 40;
-    for (int i = 0; i < 40; i++) {
+    float tr = 1, st = 2.0 / SLICES;
+    for (int i = 0; i < SLICES; i++) {
         float3 p = float3(uv, 1 - (i + .5) * st);
         float v = thick(p);
         if (v < .003) continue;

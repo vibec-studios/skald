@@ -260,6 +260,7 @@ When the card stops working in a step that draws no menu, the next start of a ga
 | `light` | `light`, `clear`, `cast` | Lamps and shadows of 2D scenes: everything is evenly bright |
 | `extras` | `sprites` | Sparks, water, mist and shaders of the game in 2D scenes |
 | `plants` | `portraits`, `shrink_sheet` | Everything from [`[[scatter]]`](scene-format.md): trees, grass, stones |
+| `effects` | `effects`, `veils`, `haze`, `fires`, `volumes`, `fx_…`, `puff_…`, `vol_light` | Fire, smoke, sparks, trails and heat in the air of 3D scenes, all [effects](effects.md). Their lamps still shine |
 | `quality` | Every other step | Nothing is missing, but the [quality](settings.md#quality) is `low`, whatever the settings say. The settings themselves stay as they are |
 
 The first time this is a guess, because a card can also be lost by chance. So the part is back after 20 starts, and if the card is lost over it again, it stays away. If the card is lost in the same step without that part, the quality goes down, and if it is low already, nothing changes any more: the message only names the step. Losses while the texts, the panels of the editor or the window are drawn, and those where the step is not known, leave nothing out.
