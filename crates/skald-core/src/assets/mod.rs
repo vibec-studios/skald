@@ -123,6 +123,7 @@ impl Assets {
             components: vec![],
         };
         a.desk.settings = Settings::new(&a)?;
+        a.desk.settings.flat = a.is_flat_game();
         a.refresh_words()?;
         Ok(a)
     }
@@ -215,6 +216,9 @@ impl Assets {
     }
 
     pub fn materials(&self) -> Result<Vec<(String, MaterialDesc)>> {
+        if crate::FLAT {
+            return Ok(vec![]);
+        }
         let mut all: BTreeMap<String, MaterialDesc> = Default::default();
         for p in self.packs.list.iter() {
             let f = p.dir.join("materials.toml");

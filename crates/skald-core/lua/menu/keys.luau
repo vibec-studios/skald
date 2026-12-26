@@ -3,11 +3,13 @@ local G = require("skald/glyphs")
 local D = require("skald/menu/dialog")
 local K = {}
 
-local CELLS = { { "keys", 1 }, { "keys", 2 }, { "pad", 1 }, { "pad", 2 } }
+local ALL = { { "keys", 1 }, { "keys", 2 }, { "pad", 1 }, { "pad", 2 } }
+local CELLS = ALL
 local PATIENCE = 6
 
 function K.rows(t)
     G.forget()
+    CELLS = if settings.pads then ALL else { ALL[1], ALL[2] }
     local rows, group = {}, nil
     local list = {}
     for i, a in settings:actions() do
@@ -30,6 +32,7 @@ function K.rows(t)
     end
     table.insert(rows, { all = true })
     t.cell = t.cell or (if (B.device() or (if input.pad then "pad" else "keys")) == "pad" then 3 else 1)
+    t.cell = math.min(t.cell, #CELLS)
     t.at = clamp(t.at, 1, #rows)
     if rows[t.at].head then
         t.at += 1
@@ -220,7 +223,7 @@ function K.side(r, device, x, w, a)
     B.text(x, 240, r.action.label, 23, { a = a, max = w })
     ui:rect(x, 267, 46, 2, B.col("accent", 0.9 * a), 1)
     local y = 320
-    for _, d in { "keys", "pad" } do
+    for _, d in if settings.pads then { "keys", "pad" } else { "keys" } do
         local k = if d == device then 1 else 0.45
         B.text(x, y, B.say(if d == "keys" then "keyboard" else "controller"), 15, { a = a * k, color = "dim" })
         y += 54

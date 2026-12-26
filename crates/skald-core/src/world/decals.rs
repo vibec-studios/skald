@@ -81,6 +81,9 @@ impl World {
         }
     }
     pub(crate) fn tend_decals(&mut self) {
+        if crate::FLAT {
+            return;
+        }
         self.swing_wipers();
         let now = self.clock();
         let gone = |d: &Decal| d.ends < FOREVER && d.ends <= now;

@@ -43,6 +43,7 @@ pub const KINDS: &[Kind] = &[
         at: "ui.toml",
         page: "ui",
         parts: &[
+            part("", ""),
             part("[style.*]", "ui#style.<name>"),
             part("[font.*]", "texts#font.<name>"),
             part("[icon]", ""),

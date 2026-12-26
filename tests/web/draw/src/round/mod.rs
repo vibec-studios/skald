@@ -16,6 +16,7 @@ use skald_core::{
     },
     input::Action,
     script::Game,
+    settings::Machine,
 };
 use skald_render::{Look, SNAP, View};
 use std::{
@@ -58,6 +59,8 @@ impl Round {
     }
     pub fn begin(name: &str) -> Result<Self> {
         let mut a = Assets::open(&Workspace::flat(HOME), name)?;
+        a.desk.machine = Machine::browser().into();
+        a.desk.settings.flat = true;
         let models = a.all_models()?;
         a.load_infos(&models)?;
         let (home, store) = Home::open(&mut a);
@@ -77,7 +80,8 @@ impl Round {
             return Ok(());
         }
         let input = {
-            let w = self.game.world.borrow();
+            let mut w = self.game.world.borrow_mut();
+            self.keys.serve(&mut w.desk);
             self.keys.take(dt, &w.desk.settings, w.desk.cursor)
         };
         self.game.tick(&self.a, input, out)?;

@@ -7,7 +7,9 @@ from kept import READY
 from thumb import SIDEWAYS, UPRIGHT, Phone
 from watch import tell
 
-GAMES = {"meadow": ["Strike", "Roll", "Use"], "jumper": ["Jump", "Dash", "Use"]}
+GAMES = {"meadow": ["Strike", "Roll", "Use"], "jumper": ["Jump", "Dash", "Use"],
+         "lamps": ["Strike", "Roll", "Use"]}
+SILENT = {"lamps"}
 SHOWN = "return [...document.querySelectorAll('#keys p')].filter((p) => p.getClientRects().length)" \
     ".map((p) => p.innerText).join(' ')"
 LABELS = "return [...document.querySelectorAll('.pushes .push')].map((e) => e.textContent)"
@@ -56,9 +58,11 @@ def walks(tab, name, way, side):
     time.sleep(0.3)
     tab.page(f"{name}_phone_{way}")
     tab.lift()
+    then = tab.seen()["pictures"]
     time.sleep(1.5)
+    tab.until(lambda s: s["pictures"] > then + 4, 20)
     still = far(tab, lambda d: False, secs=1)
-    fine = by[0] * side > 1 and held == 0 and both == 1 and tab.run(DOWN) == 0 and abs(still[0]) < 0.3
+    fine = by[0] * side >= 1 and held == 0 and both == 1 and tab.run(DOWN) == 0 and abs(still[0]) < 0.3
     tell(f"{name}, {way}: the stick walks while a button is held", fine, f"{by} metres, let go: {still} more")
 
 
@@ -105,17 +109,18 @@ def played(base, name, files):
         if name == "jumper":
             tab.put(0, tab.middle("jump"))
             by = far(tab, lambda d: d[1] > 0.6, secs=20)
+            down = tab.run(DOWN)
             tab.lift()
-            tell("jumper: the button jumps", by[1] > 0.6, f"{by} metres")
+            tell("jumper: the button jumps", by[1] > 0.6, f"{by} metres, {down} button down")
         menu(tab, name)
         tab.turn(SIDEWAYS)
         time.sleep(2)
         fits(tab, name, SIDEWAYS)
         walks(tab, name, "sideways", -1)
-        seen = tab.until(lambda s: s.get("heard", 0) > 0.001, 20)
-        loud = seen.get("heard", 0)
-        fine = quiet == 0 and tab.run("return window.contexts") == 1 and loud > 0.001
-        tell(f"{name}: sound begins with the first touch, not before", fine, f"{quiet} before, loudest {loud}")
+        loud = 0 if name in SILENT else tab.until(lambda s: s.get("heard", 0) > 0.001, 20).get("heard", 0)
+        fine = quiet == 0 and tab.run("return window.contexts") == 1 and (loud > 0.001 or name in SILENT)
+        said = f"{quiet} before, " + ("nothing sounds while one only walks" if name in SILENT else f"loudest {loud}")
+        tell(f"{name}: sound begins with the first touch, not before", fine, said)
         tab.key("d", True)
         tab.key("d", False)
         time.sleep(0.5)

@@ -67,7 +67,7 @@ impl Plane {
 
 impl World {
     pub fn is_flat(&self) -> bool {
-        self.flat.is_some()
+        crate::FLAT || self.flat.is_some()
     }
     pub fn texels2(&self) -> f32 {
         self.flat.as_ref().map_or(16.0, |p| p.desc.canvas.texels)

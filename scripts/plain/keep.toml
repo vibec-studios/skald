@@ -12,6 +12,7 @@ comments = [
     "crates/skald-server/service/**",
     "crates/*/tests/*.toml",
     "crates/*/tests/*.luau",
+    "scripts/web/lamps/**",
     "tests/lab/**",
 ]
 german = [

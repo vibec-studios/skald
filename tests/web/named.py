@@ -1,21 +1,24 @@
-import gzip, os, re, subprocess, sys
+import os, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 LINK = re.compile(r'<a href="\./(player-[0-9a-f]+)/licences\.txt"')
+sys.path.insert(0, str(ROOT / "scripts/web"))
+import brotli
+
 TREE = ["cargo", "tree", "--target", "wasm32-unknown-unknown", "-e", "normal,build", "--prefix", "none"]
 OTHERS = ["musl as a whole", "Arseny Kapoulkine", "Roblox Corporation", "SADIE II", "The Inter Project Authors",
           "Apache License\n"]
 
 
-def built_of():
-    lines = subprocess.run(TREE, cwd=ROOT / "tests/web/draw", check=True, capture_output=True, text=True).stdout
+def built_of(folder):
+    lines = subprocess.run(TREE, cwd=ROOT / "tests/web" / folder, check=True, capture_output=True, text=True).stdout
     rows = (re.fullmatch(r"(\S+) v(\S+)((?: \([^)]*\))*)", line) for line in lines.splitlines() if line)
     return {f"{r[1]} {r[2]}" for r in rows if not re.search(r"[/\\]", r[3])}
 
 
 def inside(program):
-    found = re.findall(rb"index\.crates\.io-[0-9a-f]+/([a-zA-Z0-9_-]+?)-(\d+\.[^/]+)/", gzip.decompress(program))
+    found = re.findall(rb"index\.crates\.io-[0-9a-f]+/([a-zA-Z0-9_-]+?)-(\d+\.[^/]+)/", brotli.unpack(program))
     return {f"{name.decode()} {version.decode()}" for name, version in found}
 
 
@@ -26,7 +29,7 @@ def main():
     text = raw.decode("utf-8-sig")
     rows = set(re.findall(r"^(\S+ \d\S*): ", text, re.M))
     texts = set(re.findall(r"^(\S+ \d\S*), ", text, re.M))
-    tree, program = built_of(), inside((player / "program.bin").read_bytes())
+    tree, program = built_of("draw") | built_of("unpack"), inside((player / "program.bin").read_bytes())
     wrong = [f"not in the list: {n}" for n in sorted((tree | program) - rows)]
     wrong += [f"without a text: {n}" for n in sorted((tree | program) - texts)]
     wrong += [f"missing: {t.strip()}" for t in OTHERS if t not in text]

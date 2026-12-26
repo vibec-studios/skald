@@ -40,6 +40,9 @@ impl Assets {
         through(self.find_all_models())
     }
     async fn find_all_models(&self) -> Result<BTreeSet<String>> {
+        if crate::FLAT {
+            return Ok(BTreeSet::new());
+        }
         let mut m = self.unfold(self.info.preload.iter())?;
         for s in self.list("scenes", "toml") {
             self.models_in(&s, &mut m)?;
@@ -64,6 +67,9 @@ impl Assets {
         Ok(d)
     }
     pub fn example_models(&self, scene: &str) -> Result<BTreeSet<String>> {
+        if crate::FLAT {
+            return Ok(BTreeSet::new());
+        }
         let mut m = BTreeSet::new();
         if self.packs.is_example(scene) {
             let zones = self.models_in(scene, &mut m)?.zone;
@@ -92,6 +98,9 @@ impl Assets {
         models.iter().filter(|m| !self.cook.has_mesh(m)).map(|m| format!("model '{m}'")).collect()
     }
     pub fn lacks(&self, models: &BTreeSet<String>) -> Result<Vec<String>> {
+        if crate::FLAT {
+            return Ok(vec![]);
+        }
         let mats = self.materials()?;
         let mut miss = self.no_models(models);
         let all = !(files::finished() && self.info.load == Load::Scene);
@@ -154,6 +163,9 @@ impl Assets {
         self.of_scene(scene, &mats).await
     }
     async fn find_needs_with(&self, scene: Option<&str>, mats: &[(String, MaterialDesc)]) -> Result<Needs> {
+        if crate::FLAT {
+            return Ok(Needs::default());
+        }
         if let Some(scene) = scene.filter(|_| self.info.load == Load::Scene) {
             return self.of_scene(scene, mats).await;
         }
@@ -182,6 +194,9 @@ impl Assets {
         Ok(Needs { models, sets })
     }
     async fn of_scene(&self, scene: &str, mats: &[(String, MaterialDesc)]) -> Result<Needs> {
+        if crate::FLAT {
+            return Ok(Needs::default());
+        }
         let flat = SceneDesc::head(self, scene)?.is_flat();
         let mut sets = base_sets(mats, flat);
         if !flat {

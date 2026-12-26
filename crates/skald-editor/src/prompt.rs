@@ -6,16 +6,18 @@ use crate::{
 };
 use egui::{Align2, Button, Context, Frame, Id, Key, Margin, Order, RichText, Role, Stroke, TextEdit, vec2};
 
+type Run = Box<dyn FnOnce(&mut Cx, &str)>;
+
 pub struct Prompt {
     title: String,
     hint: String,
     text: String,
-    run: fn(&mut Cx, &str),
+    run: Run,
     fresh: bool,
 }
 impl Prompt {
-    pub fn new(title: &str, hint: &str, text: &str, run: fn(&mut Cx, &str)) -> Self {
-        Self { title: title.into(), hint: hint.into(), text: text.into(), run, fresh: true }
+    pub fn new(title: &str, hint: &str, text: &str, run: impl FnOnce(&mut Cx, &str) + 'static) -> Self {
+        Self { title: title.into(), hint: hint.into(), text: text.into(), run: Box::new(run), fresh: true }
     }
 }
 pub fn ui(ctx: &Context, cx: &mut Cx) {

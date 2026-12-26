@@ -48,6 +48,7 @@ pub struct Settings {
     pub catalog: Arc<Catalog>,
     pub actions: Arc<Actions>,
     pub saved: Saved,
+    pub flat: bool,
 }
 impl Settings {
     pub fn new(a: &Folder) -> Result<Self> {
@@ -68,7 +69,7 @@ impl Settings {
         Ok(Self::with(c, all))
     }
     pub fn again(&self, a: &Folder) -> Result<Self> {
-        Ok(Self { saved: self.saved.clone(), ..Self::new(a)? })
+        Ok(Self { saved: self.saved.clone(), flat: self.flat, ..Self::new(a)? })
     }
     pub fn with_example(&self, a: &Folder) -> Result<Self> {
         let at = a.packs.lent("input.toml");
@@ -84,7 +85,7 @@ impl Settings {
     }
     fn with(mut c: Catalog, a: Actions) -> Self {
         c.add_holds(&a);
-        Self { catalog: c.into(), actions: a.into(), saved: Saved::default() }
+        Self { catalog: c.into(), actions: a.into(), saved: Saved::default(), flat: false }
     }
     pub fn base(&self) -> &str {
         let own = &self.saved.preset;
@@ -144,7 +145,8 @@ impl Settings {
         }
     }
     pub fn blocked(&self, o: &Opt, m: &Machine) -> Option<&'static str> {
-        if self.catalog.hidden.contains(&o.key) {
+        let lost = (o.part == "3d" && self.flat) || (o.part == "desktop" && m.browser);
+        if lost || self.catalog.hidden.contains(&o.key) {
             return Some("hidden");
         }
         if !o.needs.is_empty() && !m.can.contains(&o.needs) {
