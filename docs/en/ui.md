@@ -87,7 +87,7 @@ No line redraws anything: `buy` changes `store`, and the next frame builds the p
 | `image`: `w` or `h` | size of the picture | One of the two is enough, the other follows |
 | `rule`: `thick`, `tall` | 1, false | `tall = true` stands upright, for a row |
 | `bar`: `w`, `h` | 200, 8 | `value` 0 to 1, `color` of the bar, `fill` behind it |
-| `text`: `font`, `size`, `spacing`, `line_height`, `shadow`, `bold` | from the style | Instead of the values of the [style](#text) |
+| `text`: `font`, `size`, `spacing`, `line_height`, `shadow`, `outline`, `bold` | from the style | Instead of the values of the [style](#text) |
 | `text`: `even` | false | Lines of similar length |
 | `text`: `max_w` | – | Not wider than this |
 | `text`: `tight` | false | No room for what hangs below the line, for a word in the middle of a button |
@@ -373,7 +373,7 @@ end
 
 | | |
 |---|---|
-| `ui:label(x, y, text, o)` | `style`, `size`, `max` (width, breaks lines), `align` 0 to 1, `alpha`, `shown`, `color`, `even` (lines of similar length). Returns width and height. Also `valign` 0 to 1, `font`, `spacing`, `line`, `shadow`, `bold` instead of those of the style, `first` and `rows` (only these lines) |
+| `ui:label(x, y, text, o)` | `style`, `size`, `max` (width, breaks lines), `align` 0 to 1, `alpha`, `shown`, `color`, `even` (lines of similar length). Returns width and height. Also `valign` 0 to 1, `font`, `spacing`, `line`, `shadow`, `outline`, `bold` instead of those of the style, `first` and `rows` (only these lines) |
 | `ui:size(text, o)` | Width, height, lines, letters |
 | `ui:rows(text, o)` | A list: how many letters stand in each line |
 | `ui:style(name)`, `ui:has_style(name)` | `font`, `size`, `line`, `spacing` and `color` of a style; is there one of this name? |
@@ -381,7 +381,7 @@ end
 | `ui.language`, `ui.rtl` | The language of the texts, such as `"de"`, and whether it runs from right to left. Rows and lists turn around by themselves, what you draw by hand does not |
 | `ui:image(name, x, y, w, h, o)` | From `ui/*.png` or `.jpg`. `color`, `radius`, `slice` (a number or `{ left, top, right, bottom }`), `uv = { u, v, u2, v2 }`. The picture of a save is `save.picture(slot)` |
 | `ui:picture(name)` | Its width and height |
-| `ui:icon(name, x, y, size, color, shadow)` | |
+| `ui:icon(name, x, y, size, color, shadow, outline)` | `outline` is a dark edge as a share of the size, at most 0.12 |
 | `ui:key(action)` | The word `<key:action>` shows, for signs of your own |
 | `ui:plain(text)` | The text without markup |
 | `ui:box(x, y, w, h, o)` | `fill`, `radius`, `edge`, `line`, `soft` |

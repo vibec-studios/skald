@@ -4,6 +4,7 @@ use super::{
         access::{V3, with},
         entity::{Ent, handle},
         error::bad,
+        presses,
     },
     lasting, net,
 };
@@ -56,6 +57,15 @@ pub(super) fn forget(lua: &Lua, serial: u32) -> R<()> {
     k.data.raw_set(serial, Value::Nil)
 }
 impl PlayerU {
+    fn is_me(&self, lua: &Lua) -> R<bool> {
+        net(lua, |n| Ok(n.me == Some(self.seat)))
+    }
+    fn hear(&self, lua: &Lua, bit: Bits, hit: bool) -> R<bool> {
+        if hit && self.is_me(lua)? {
+            presses::hear(lua, bit, hit, false);
+        }
+        Ok(hit)
+    }
     fn read<T: Default>(&self, lua: &Lua, f: impl FnOnce(&Player) -> T) -> R<T> {
         net(lua, |n| Ok(n.known(self.seat, self.serial).map(f).unwrap_or_default()))
     }
@@ -172,12 +182,20 @@ impl UserData for InputOf {
         m.add_method("pressed", |lua, i, n: String| {
             let b = Self::bit(lua, &n)?;
             let moving = net(lua, |n| Ok(n.moving.is_some()))?;
-            i.0.read(lua, |p| p.pressed(b, moving))
+            let hit = i.0.read(lua, |p| p.pressed(b, moving))?;
+            i.0.hear(lua, b, hit)
         });
         m.add_method("down", |lua, i, n: String| {
             let b = Self::bit(lua, &n)?;
-            i.0.read(lua, |p| p.now.down & !p.used & b != 0)
+            let hit = i.0.read(lua, |p| p.now.down & !p.used & b != 0)?;
+            i.0.hear(lua, b, hit)
         });
+        m.add_method(
+            "answer",
+            |lua, i, (n, took, why): (String, bool, Value)| {
+                if i.0.is_me(lua)? { presses::answer(lua, &n, took, why) } else { Ok(()) }
+            },
+        );
         m.add_method("value", |lua, i, n: String| {
             let b = Self::bit(lua, &n)?;
             let k = with(lua, |w| w.desk.settings.actions.pull(&n))?;

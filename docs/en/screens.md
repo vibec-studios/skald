@@ -70,7 +70,7 @@ U.show("stall", U.screen("stall", {
 |---|---|
 | `[screen]` | The options of `U.show`. May be missing |
 | `[[block]]` | One block. The first one is the outermost, all others stand in it |
-| `[preview]` | Sample values, for the editor and for tests. The game never reads them |
+| `[preview]` | Sample values, for the editor and for tests. The game never shows them |
 
 `name` is the path of a block: `stall/buy` stands in `stall`, and `stall` has to stand above it in the file. The order in the file is the order on the screen. There is exactly one outermost block, for several corners of the screen take a `stack` with `w = "grow"` and `h = "grow"`. The path is also the `id`, so the choice survives when blocks come and go: `U.focus.set("stall/buy")`.
 
@@ -80,7 +80,33 @@ A saved file is reloaded while the game runs, like a scene or a script. `skald c
 
 ### Options of the screen
 
-`modal`, `pause`, `dim`, `anchor`, `margin`, `x`, `y`, `w`, `order`, `time` and `rise` are those of [`U.show`](ui.md#layers). `closed` and `page` name a function of the script. `back` names one too, or is `false`: then the key for back does nothing. `narrow` is the width below which the [values for small screens](#small-screens-and-large-text) count, 1080 if it is missing.
+`start = true` shows the screen [without a script](#a-display-without-a-script). `modal`, `pause`, `dim`, `anchor`, `margin`, `x`, `y`, `w`, `order`, `time` and `rise` are those of [`U.show`](ui.md#layers). `closed` and `page` name a function of the script. `back` names one too, or is `false`: then the key for back does nothing. `narrow` is the width below which the [values for small screens](#small-screens-and-large-text) count, 1080 if it is missing.
+
+### A display without a script
+
+A number of coins, a health bar, the count of keys: such a display only shows what is in [`store`](scripting.md#store). With `start = true` it is there from the start of every scene, and nobody has to call `U.show`:
+
+```toml
+# screens/coins.toml
+[screen]
+start = true
+anchor = "top right"
+margin = 40
+
+[[block]]
+name = "coins"
+kind = "text"
+text = "Coins: {coins}"
+
+[preview]
+coins = 125
+```
+
+`{coins}` is then `store.coins`. A script only has to count: `store.coins = (store.coins or 0) + 1`. As long as `store` has no `coins`, the display shows 0, an empty text, false or an empty list: `[preview]` says which of them, by the kind of the sample. The sample itself is never shown.
+
+`skald screen new coins --like counter` makes such a display with a sign in front of the number, in the editor it is *Counter …* in the list of screens.
+
+There is no script behind it, so a button can only `"close"` it, everything else is an error. A script can take over at any time: `U.show("coins", U.screen("coins", { … }))` replaces the display by one with values and functions of its own, `U.hide("coins")` takes it away, in a title screen for example.
 
 ## Blocks
 
@@ -262,7 +288,7 @@ skald object delete pause/go_2 --in pause
 skald edit undo                                          # while the editor or skald dev runs
 ```
 
-`list`, `get`, `add`, `set`, `unset`, `rename`, `move`, `copy` and `delete` take `--in`. `kind` decides what `add` makes, it starts with values one can see. `--dry` only says what would change. If a script names a block that is renamed or moved, `warnings` lists the lines: the script stays as it is. `skald screen new shop --like stall` copies a screen of the game, `--like menu`, `pause`, `health` and `dialogue` begin with a ready one. `skald screen script stall` prints the lines that open a screen, with a place for each of its functions.
+`list`, `get`, `add`, `set`, `unset`, `rename`, `move`, `copy` and `delete` take `--in`. `kind` decides what `add` makes, it starts with values one can see. `--dry` only says what would change. If a script names a block that is renamed or moved, `warnings` lists the lines: the script stays as it is. `skald screen new shop --like stall` copies a screen of the game, `--like menu`, `pause`, `counter`, `health` and `dialogue` begin with a ready one. `skald screen script stall` prints the lines that open a screen, with a place for each of its functions.
 
 The first sample value brings the others along: `[preview]` has to name them all, so each gets something of its kind. Agents have the same as the tools `object`, with `in`, and `screen`.
 
@@ -293,6 +319,7 @@ Every mistake is one sentence with file and line, and all mistakes of a file com
 | `'a/b' is a text, and 'pad' belongs to …` | The key exists, but not for this kind |
 | `'a/b' takes 'coin' from values, and [preview] has only coins` | Correct the name, or add it to `[preview]` |
 | `screens/stall.toml calls 'buy', but U.screen("stall", …) has no function of this name` | Add it to the table in the script |
+| `on = "buy" needs a script, and start = true shows the screen without one` | Take `start` away and open the screen with `U.show`, or let the button `close` it |
 | `ui.toml has no color 'pink'` | A name from `[color]`, or four numbers |
 | `screens/stall.toml is a screen, its values are not set one by one here` | `skald object set … --in stall`, or `Project::change_screen` in a program |
 

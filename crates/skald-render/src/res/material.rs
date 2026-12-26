@@ -2,7 +2,7 @@ use super::{
     DecalDesc, LayerDesc, MaterialDesc, Resources, TexSet,
     clear::clear,
     fabric,
-    flags::{CUTOUT, FLESH, FUR, GLASS, SECOND, contact, flags, hex, relief, wear},
+    flags::{CUTOUT, FLESH, FUR, GLASS, SECOND, contact, flags, hex, relief, sunk, wear},
     groom,
     own::PIERCED,
     paint, rich, skin, stack,
@@ -103,7 +103,7 @@ impl Resources {
         if let Some(s) = &d.skin {
             skin::add(name, s, &mut row)?;
         }
-        Ok(MaterialGpu {
+        let whole = MaterialGpu {
             a,
             b,
             c,
@@ -136,7 +136,8 @@ impl Resources {
                 (None, None, Some(g)) => groom::row(name, g)?,
                 (None, None, None) => PaintGpu::zeroed(),
             },
-        })
+        };
+        Ok(if self.gpu.draws_with_rays() { whole } else { sunk(whole) })
     }
 
     fn layer(&self, name: &str, d: &MaterialDesc, l: &LayerDesc) -> Result<(LayerGpu, TexSet)> {

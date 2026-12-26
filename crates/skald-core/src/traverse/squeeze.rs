@@ -12,6 +12,7 @@ use glam::Vec3;
 const TIGHT: f32 = 0.36;
 const WIDE: f32 = 0.74;
 const PACE: f32 = 0.75;
+const SOLE: f32 = 0.1;
 
 #[derive(Clone, Debug)]
 pub struct Squeeze {
@@ -96,12 +97,14 @@ impl Squeeze {
             && let Some(g) = cx.gap(me.pos + self.dir * 0.4 * s, self.dir).filter(|g| g.width < 1.2 * s)
         {
             self.front = Some(g.mid - self.n * g.width * 0.5);
+            side = (g.mid - me.pos).reject_from(self.dir).with_y(0.0) * damp(6.0, dt);
         }
         let old = me.pos;
         let (to, _) = cx.feel.drift(&slim, me.pos + up, self.dir * self.v * dt + side);
         me.pos = to - up;
-        if let Some((p, _)) = cx.floor(me.pos + Vec3::Y * 0.45 * s, 1.0 * s) {
-            me.pos.y += (p.y - me.pos.y) * damp(22.0, dt);
+        let step = |k: f32| cx.floor(me.pos + (self.dir * k + Vec3::Y * 0.45) * s, 1.0 * s).map(|f| f.0.y);
+        if let Some(y) = [0.0, SOLE, -SOLE].into_iter().filter_map(step).reduce(f32::max) {
+            me.pos.y += (y - me.pos.y) * damp(22.0, dt);
         } else {
             return Some(Go::Fall(self.dir * self.v));
         }

@@ -35,6 +35,12 @@ local function with(base, more)
     end
     return o
 end
+local function part_of(e)
+    for _, p in who.list do
+        if p.e == e and p.part then return p.part end
+    end
+    return nil
+end
 local OPTIONS = { "kind", "move", "view", "input", "cam", "tick", "keys", "pane" }
 
 function M.new(e, o)
@@ -43,6 +49,8 @@ function M.new(e, o)
         if not table.find(OPTIONS, k) then error(`skald/player has no option '{k}', see building-blocks.md`, 2) end
     end
     if not e then error("skald/player.new needs a character, got nil", 2) end
+    local part = part_of(e)
+    if part then part.me:remove() end
     local p = setmetatable({
         e = e,
         input = o.input or input,
@@ -64,6 +72,9 @@ function M.new(e, o)
     end
     p:change(o.kind or "third", o.view)
     who.add(p)
+    if part then
+        p.part, part.me = part, p
+    end
     if o.tick ~= false then p.off = on_tick(function(dt) p:tick(dt) end, -60) end
     return p
 end
@@ -98,6 +109,22 @@ end
 
 function Player:down(k) return self.keys[k] ~= nil and self.input:down(self.keys[k]) end
 function Player:pressed(k) return self.keys[k] ~= nil and self.input:pressed(self.keys[k]) end
+
+local function became(p, c)
+    for what, says in { jump = "the figure jumps", dash = "the figure dashes" } do
+        if table.find(p.move.did or {}, what) then
+            who.answer(p, p.keys[what], true, says)
+        elseif c[what] then
+            who.answer(p, p.keys[what], false, function() return p.move:why(what) end)
+        end
+    end
+end
+local function refuse(p)
+    local why = who.off(p)
+    if not why then return end
+    who.answer(p, p.keys.jump, false, why)
+    if p.move.o.dash then who.answer(p, p.keys.dash, false, why) end
+end
 
 local function point(p, dt)
     local e, i = p.e, p.input
@@ -159,6 +186,7 @@ function Player:tick(dt)
         end
     end
     if not self.held then m:go(way, dt, c) end
+    if not free then refuse(self) elseif not self.held then became(self, c) end
     if v.side then v.side = m.side end
     self.yaw = if self.kind == "third" or self.kind == "side" or self.kind == "fixed" then nil else c.look
     if v.owner == self or v.owner == nil then v:tick(dt, if free then i else nil) end

@@ -10,6 +10,7 @@ use skald_packages::docs::Page;
 macro_rules! pages { ($($n:literal),*) => { &[$(($n, include_str!(concat!("../../../../docs/en/", $n, ".md")))),*] } }
 pub const DOCS: &[(&str, &str)] = pages!(
     "getting-started",
+    "first-game-editor",
     "first-place",
     "first-3d-game",
     "first-character",

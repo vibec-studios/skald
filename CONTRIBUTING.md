@@ -153,6 +153,7 @@ Whoever may push to the repository can let GitHub build and test, without a comp
 | Push a branch `lab-<topic>`, and nothing, once a night | **Laboratory**: the bots of `tests/lab` play their scenes without a picture. The models are made on the way, see [The laboratory on GitHub](docs/en/internals/scripts.md#the-laboratory-on-github) | `laboratory.yml` |
 | `gh workflow run full.yml --ref BRANCH`, also with `packages.yml` | The same by hand. Only `main` becomes a nightly | |
 | `gh workflow run pictures.yml --ref BRANCH` | Pictures of small games, drawn by the processor instead of a graphics card. `-f as=hd620` plays an [old card](docs/en/graphics-cards.md#play-an-old-card), `-f validate=true` lists the messages of the validation layer | `pictures.yml` |
+| `gh workflow run site.yml --ref BRANCH` | The website of your branch and the published one, opened in three browsers, see `scripts/site_look.py` in [the scripts](docs/en/internals/scripts.md#building-and-publishing). Also runs for branches named `ci-pages-…` and after every publication | `site.yml` |
 | `gh workflow run card.yml --ref BRANCH` | The small program that [describes a graphics card](docs/en/graphics-cards.md#describe-your-own-card), for somebody without Skald. Also runs when that program changes | `card.yml` |
 | `gh workflow run old-games.yml --ref BRANCH` | The last published version makes a game of every kind, yours takes them over with `skald upgrade`, checks them, lets their bots play and takes everything back. Also runs when the upgrade changes | `old-games.yml` |
 | `gh workflow run fresh-linux.yml --ref BRANCH -f new=RELEASE_OR_RUN` | Does on an empty Ubuntu what [On Linux](docs/en/getting-started.md#on-linux) says, word for word, with the published files or those of a run of *Packages*: unpack, install, make, play and build games, open windows with a card that the processor imitates, the Hub, and in short Ubuntu 22.04, Debian, Fedora and Arch | `fresh-linux.yml` |
@@ -183,7 +184,9 @@ Two things do not stop a nightly, and the text of the release names both:
 - The tests in `scripts/ci/slow_on_windows.txt`, if nothing else is red in the tests on Windows. They fail there because the machines of GitHub are slow. Each line is a test program and the name of the test. This counts only inside of `Packages`: **Full** by itself stays red. Take a line out as soon as its test is repaired.
 - The player for browsers. If it cannot be built, the engine is packed without it.
 
-The text is `scripts/ci/nightly.md`. Change what is new there when it is no longer new.
+Everything else has to be green, for exactly the commit that is published: either the full run inside of `Packages`, or an earlier one of the same commit in which all three jobs were green.
+
+The text is `scripts/ci/nightly.md`. What is new stands in `scripts/ci/nightly_new.md`, one line that begins with `- ` for each thing. Add a line with your change. A nightly shows only the lines that the last one did not have, so nothing is told twice, and old lines may go whenever you like. If there is no new line, it lists the names of what was merged since then, and if there is nothing at all, it leaves the section out.
 
 ## Change the documentation
 

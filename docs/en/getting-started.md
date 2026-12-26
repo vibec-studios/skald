@@ -87,7 +87,7 @@ The rest of this page is the same as in Windows. `skald edit` opens the editor.
 
 There are two ways to work, and you can change between them at any time, because both write the same files:
 
-- **The editor.** A double click on `skald.exe` opens it. [Your first game, step by step](editor.md#your-first-game-step-by-step) goes from there to a finished game without a single command.
+- **The editor.** A double click on `skald.exe` opens it. [Your first game in the editor](first-game-editor.md) goes from there to a finished game without a single command, with a picture of every step.
 - **Commands and a text editor.** The rest of this page shows this way. Any text editor will do, also Notepad.
 
 ### Commands in the terminal
