@@ -2,17 +2,22 @@ use super::{
     Host,
     burning::{cards, effects, frames_of_smoke, smoke},
     scenes::{fill, flat},
+    shapes::face,
     stage::Stage,
     state::state,
 };
 use crate::{
-    AIR_WEATHER, Art, Brush, EffectBatch, EffectKind, FireView, FlatView, Frill, G_SHADOW, G_SUN, GlimGpu, I_TERRAIN,
-    LOOK_SHOCK, LayerGpu, Levels, PoolGpu, PoolView, Quality, Run, Sheet, SparkBurst, SparkKind, SparkView, SpriteGpu,
-    UiItem, View, WaterDesc, WaterSet, WindGpu,
+    AIR_WEATHER, Art, Brush, EffectBatch, EffectKind, FireView, FlatView, Frill, G_SHADOW, G_SUN, Glare, GlimGpu,
+    I_TERRAIN, LOOK_SHOCK, LayerGpu, Levels, PoolGpu, PoolView, Probe, Quality, Run, Sheet, SparkBurst, SparkKind,
+    SparkView, SpriteGpu, UiItem, View, WaterDesc, WaterSet, WindGpu,
 };
 use anyhow::{Context, Result, ensure};
 use bytemuck::Zeroable;
 use glam::Vec3;
+use skald_asset::{
+    Format, volume,
+    weave::{Thread, Weave},
+};
 use skald_gpu::Menus;
 use std::{collections::BTreeSet, sync::Arc};
 
@@ -57,6 +62,8 @@ fn every_thing(v: &mut View) {
     let a = &mut v.air.gpu;
     (a.stars, a.snow, a.hail, a.sand, a.drip) = (1.0, 0.5, 0.5, 0.5, 0.5);
     v.cards = Some(Box::new(cards()));
+    v.env.glare = Glare { dirt: 0.5, flares: 0.5, streak: 0.5, ..Default::default() };
+    v.probe = Some(Probe { id: 1, foot: Vec3::ZERO, head: Vec3::Y * 1.8, radius: 0.4 });
     v.ui = menu();
     v.sheets = vec![Arc::new(Sheet::picture([4, 4], vec![255; 64]))];
 }
@@ -93,14 +100,24 @@ fn edited(v: &mut View) {
 #[cfg(not(feature = "editor"))]
 fn edited(_: &mut View) {}
 
+fn dressed(s: &mut Stage) -> Result<()> {
+    let who = s.person("face", face("skin")?, Vec3::new(2.0, 1.0, 3.0))?;
+    let cloth = Arc::new(Weave { threads: vec![Thread::default(); 8], ..Default::default() });
+    let still = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]];
+    s.r.res.drape(who, &cloth, &[still], &[0])?;
+    s.r.res.skinned[who as usize].face.as_mut().context("a face that cannot smile")?.look.morphs = vec![1.0];
+    Ok(())
+}
 fn everywhere(host: Host, way: Option<Menus>) -> Result<Stage> {
     let mut s = Stage::on(host, way)?;
     s.r.res.volumes.insert("smoke".into(), frames_of_smoke());
     s.r.fire_tex = Some(frames_of_smoke());
+    s.r.set_font(&volume([4, 4, 1], Format::R8, vec![255; 16]))?;
     s.scenery()?;
     s.put("glass", Vec3::new(0.0, 1.0, 2.0), Vec3::splat(0.6))?;
     s.figure("skin", Vec3::new(-1.0, 1.0, 2.0))?;
     s.figure("fur", Vec3::new(1.0, 1.0, 3.0))?;
+    dressed(&mut s)?;
     s.view().instances[0].flags = I_TERRAIN;
     Ok(s)
 }
@@ -117,6 +134,16 @@ fn plants(s: &mut Stage) -> Result<()> {
     s.meadow("stone", 0.5);
     s.wood()
 }
+fn night(s: &mut Stage) -> Result<()> {
+    every_thing(s.view());
+    let v = s.view();
+    let sun = v.env.sun_strength;
+    (v.env.sun_strength, v.lights, v.decals) = (0.0, vec![], Default::default());
+    (v.air.shelter, v.air.gpu.on) = (false, v.air.gpu.on & !AIR_WEATHER);
+    drawn(s, 2)?;
+    s.view().env.sun_strength = sun;
+    Ok(())
+}
 fn try_all(s: &mut Stage) -> Result<()> {
     every_thing(s.view());
     plants(s)?;
@@ -131,7 +158,7 @@ fn try_all(s: &mut Stage) -> Result<()> {
     (s.view().cam.pos, s.view().env.snowfall, s.view().air.gpu.on) = (pos, 0.0, on);
     edited(s.view());
     drawn(s, 2).context("in the editor")?;
-    s.r.look.gamma = 1.2;
+    (s.r.look.gamma, s.r.look.motion_blur) = (1.2, 0.5);
     s.view().debug = 9;
     drawn(s, 2).context("with a last step of its own")?;
     s.view().debug = 0;
@@ -142,6 +169,7 @@ fn try_all(s: &mut Stage) -> Result<()> {
         s.view().leave_out(&[f]);
         drawn(s, 2).with_context(|| format!("without {}", f.word()))?;
     }
+    night(s).context("at night, without shadows and decals")?;
     every_thing(s.view());
     s.view().flat = Some(every_brush(s.out));
     for quality in ["low", "high"] {

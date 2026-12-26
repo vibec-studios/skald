@@ -8,6 +8,7 @@ use crate::{
 };
 use anyhow::{Result, ensure};
 use glam::{Mat4, Quat, Vec3};
+use skald_asset::Model;
 use skald_gpu::Menus;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -96,11 +97,14 @@ impl Stage {
         lines.filter(|l| matches!(l, Line::Work { text, .. } if text.contains(what))).count()
     }
     pub fn figure(&mut self, material: &str, at: Vec3) -> Result<()> {
-        let mesh = self.r.res.mesh(material, ball(material, true)?)?;
-        let skinned = Some(self.r.res.add_skinned(mesh, 1)?);
-        let new = Instance { skinned, origin: Some((at, 2.0)), ..Instance::new(mesh, Mat4::from_translation(at)) };
-        self.add(new);
-        Ok(())
+        self.person(material, ball(material, true)?, at).map(drop)
+    }
+    pub fn person(&mut self, name: &str, model: Model, at: Vec3) -> Result<u32> {
+        let mesh = self.r.res.mesh(name, model)?;
+        let who = self.r.res.add_skinned(mesh, 1)?;
+        let place = Instance::new(mesh, Mat4::from_translation(at));
+        self.add(Instance { skinned: Some(who), origin: Some((at, 2.0)), ..place });
+        Ok(who)
     }
     fn add(&mut self, mut new: Instance) {
         for v in &mut self.views {
