@@ -25,6 +25,8 @@ use std::{
 };
 
 const SETTLE: u32 = 26;
+const TRIES: u32 = 8;
+const PAUSE: Duration = Duration::from_secs(2);
 
 type Built = Result<(Assets, World, Size)>;
 type Boot = Result<crate::engine::Loaded>;
@@ -51,6 +53,7 @@ pub struct Studio {
     now: Option<Now>,
     seen: u64,
     asked: Option<Instant>,
+    failed: Option<(u32, Instant)>,
     broken: Option<(Asset, Option<Arc<Trial>>, u64)>,
     shades: [u64; 2],
     lent: stage::Lent,
@@ -70,7 +73,7 @@ impl Studio {
             self.asked = Some(Instant::now());
         }
         match &mut self.room {
-            Room::Closed if open => {
+            Room::Closed if open && self.failed.is_none_or(|f| f.1.elapsed() > PAUSE) => {
                 self.shades[0] = self.shades[1];
                 let (gpu, root, a) = (gpu.clone(), root.clone(), a.clone());
                 let work = move || {
@@ -89,13 +92,21 @@ impl Studio {
                 let r = j.join().unwrap_or_else(|_| anyhow::bail!("Opening the studio crashed"));
                 self.room = match r.and_then(|l| Engine::still(gpu.clone(), l, [SIZE * 2; 2])) {
                     Ok(mut e) => {
+                        self.failed = None;
                         e.gently();
                         e.r.quality.scale = 1.0;
                         Room::Open(Box::new(e))
                     }
                     Err(e) => {
-                        log::error!("No previews: {e:#}");
-                        Room::Broken
+                        let tries = self.failed.map_or(0, |f| f.0) + 1;
+                        self.failed = Some((tries, Instant::now()));
+                        if tries < TRIES {
+                            log::info!("The previews wait: {e:#}");
+                            Room::Closed
+                        } else {
+                            log::error!("No previews: {e:#}");
+                            Room::Broken
+                        }
                     }
                 };
                 return true;
