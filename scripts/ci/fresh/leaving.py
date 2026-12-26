@@ -1,9 +1,17 @@
 import subprocess
 import time
+from pathlib import Path
 
 import screen
 from hub import entries, user_path
 from tell import files
+
+
+def size(place):
+    if not Path(place).is_dir():
+        return ""
+    whole = sum(f.stat().st_size for f in Path(place).rglob("*") if f.is_file())
+    return f" ({whole / 1e6:.1f} MB)"
 
 
 def leave(t):
@@ -33,7 +41,7 @@ def leave(t):
     r.check(user_path().strip(";") == t.path_before.strip(";"), "The PATH is as before", user_path())
     now = {p.name: files(p, without=()) for p in t.games.iterdir() if p.is_dir()}
     r.check(now == games, "Every project of the user is still there, file by file")
-    left = sorted(str(p) for p in t.everything() - t.before)
+    left = sorted(f"{p}{size(p)}" for p in t.everything() - t.before)
     r.find("New in the folders of the user", ", ".join(left))
     if t.data.is_dir():
         inside = sorted(p.name + ("/" if p.is_dir() else "") for p in t.data.iterdir())
