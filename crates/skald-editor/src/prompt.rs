@@ -1,8 +1,10 @@
 use crate::{
     editor::Cx,
+    inspector::slide::select_all,
+    named::Named,
     theme::{self, strong},
 };
-use egui::{Align2, Button, Context, Frame, Id, Key, Margin, Order, RichText, Stroke, TextEdit, vec2};
+use egui::{Align2, Button, Context, Frame, Id, Key, Margin, Order, RichText, Role, Stroke, TextEdit, vec2};
 
 pub struct Prompt {
     title: String,
@@ -29,8 +31,10 @@ pub fn ui(ctx: &Context, cx: &mut Cx) {
             ui.add_space(4.0);
             let r =
                 ui.add(TextEdit::singleline(&mut p.text).desired_width(f32::INFINITY).margin(Margin::symmetric(8, 6)));
+            r.named(Role::TextInput, &p.title);
             if std::mem::take(&mut p.fresh) {
                 r.request_focus();
+                select_all(ui, r.id, p.text.chars().count());
             }
             yes |= r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
             ui.label(RichText::new(&p.hint).size(11.5).color(theme::WEAK));
