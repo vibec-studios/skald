@@ -238,7 +238,7 @@ on_draw(function()
         local x, y = a.o.order or 0, b.o.order or 0
         return if x == y then a.name < b.name else x < y
     end)
-    F.begin()
+    if not U.covered then F.begin() end
     for _, l in order do
         l.k = clamp(l.k + (if l.leaving then -1 else 1) * M.dt / math.max(l.o.time or 0.22, 1e-3), 0, 1)
         if l.k <= 0 and l.leaving then
@@ -249,6 +249,7 @@ on_draw(function()
         if l.tree then
             local a = smooth(l.k)
             if l.o.dim then ui:rect(0, 0, ui.width, 1080, { 0, 0, 0, l.o.dim * a }) end
+            if U.covered then continue end
             ui:push({ alpha = a, y = (1 - a) * (l.o.rise or 0) })
             F.layer(l.name)
             local o = l.o
@@ -256,7 +257,7 @@ on_draw(function()
             ui:pop()
         end
     end
-    F.finish()
+    if not U.covered then F.finish() end
 end, 50)
 
 function U.screen(name, parts) return require("skald/ui/screen").open(name, parts) end

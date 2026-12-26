@@ -3,6 +3,7 @@ local O = {}
 
 local EMPTY = { number = 0, boolean = false, string = "", table = {} }
 local titles, ends, menus = {}, {}, {}
+local DARK = 0.7
 
 local function any(names)
     for name in names do
@@ -34,6 +35,7 @@ end
 local function title(name)
     local build, o = U.screen(name, { values = values(name) })
     local closed = o.closed
+    o.dim = o.dim or DARK
     function o.closed()
         store._under_way = true
         if closed then closed() end
@@ -75,6 +77,11 @@ function O.start(names)
                 O.open(name, if type(event) == "table" then event else nil)
             end)
         end
+    end
+    if any(titles) then
+        on_draw(function()
+            if any(titles) then _screens.wipe() end
+        end, 49)
     end
     if next(actions) then on_tick(function() pressed(actions) end, -950) end
 end

@@ -184,6 +184,25 @@ fn a_flag_at_the_end_of_a_2d_scene_opens_the_other_end() {
     p.sees("won");
 }
 #[test]
+fn nothing_of_the_game_lies_over_the_first_menu_and_nothing_of_the_menu_over_the_settings() {
+    let first = "[screen]\nbegin = true\nmodal = true\n\n\
+        [[block]]\nname = \"menu\"\nkind = \"panel\"\nfill = [0, 1, 0, 1]\n\n\
+        [[block]]\nname = \"menu/new\"\nkind = \"button\"\ntext = \"Go\"\non = \"new_game\"\n\n\
+        [[block]]\nname = \"menu/settings\"\nkind = \"button\"\ntext = \"Settings\"\non = \"settings\"\n";
+    let script = "function draw() ui:rect(0, 0, 100, 100, { 1, 0, 0, 1 }) end";
+    let mut p = Play::new("menus_first", &[("screens/menu.toml", first), ("scripts/s.luau", script)]);
+    let seen = |p: &Play, c: [f32; 4]| p.g.world.borrow().ui.items.iter().any(|i| i.color == c);
+    let (red, dark) = ([1.0, 0.0, 0.0, 1.0], [0.0, 0.0, 0.0, 0.7]);
+    assert_eq!([GREEN, red, dark].map(|c| seen(&p, c)), [true, false, true]);
+    p.click("menu/settings");
+    p.is(SETTINGS, "true");
+    assert_eq!([GREEN, red].map(|c| seen(&p, c)), [false, false]);
+    p.press("menu_back");
+    assert_eq!([GREEN, red].map(|c| seen(&p, c)), [true, false]);
+    p.click("menu/new");
+    assert_eq!([red, dark].map(|c| seen(&p, c)), [true, false]);
+}
+#[test]
 fn a_display_waits_until_the_first_menu_is_gone() {
     let mut p = Play::new("menus_display", &[]);
     let green = |p: &Play| p.g.world.borrow().ui.items.iter().any(|i| i.color == GREEN);

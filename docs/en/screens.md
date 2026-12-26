@@ -130,7 +130,7 @@ skald screen new lost --like lost
 
 What is missing is somebody who sends `won` and `lost`. A flag at the end of the way is an object with `trigger = { sends = "won" }`, and a hero with `health = { hp = 3, sends = "lost" }` ends the game when nothing is left. Whoever wants to count, such as eight coins, writes one line where the script counts them: `if store.coins == 8 then emit("won") end`.
 
-The names in braces come from the event first, then from `store`. `{saved}` is true as soon as there is a saved game, so `when = "{saved}"` hides *Continue* until then. Displays with `start` wait until the first menu is gone. While a screen with `begin` or `event` is open, no other opens by itself. A script can still open any of them with `U.show`.
+The names in braces come from the event first, then from `store`. `{saved}` is true as soon as there is a saved game, so `when = "{saved}"` hides *Continue* until then. Displays with `start` and everything a script draws on the screen wait until the first menu is gone, and it darkens the picture behind it by 0.7 if it has no `dim`. While a button shows the `settings`, the screens are hidden. While a screen with `begin` or `event` is open, no other opens by itself. A script can still open any of them with `U.show`.
 
 ### What a button can do by itself
 

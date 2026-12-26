@@ -50,6 +50,7 @@ pub(super) fn register(lua: &Lua) -> R<()> {
         go(lua, Some(scene.unwrap_or_else(|| first(lua))), Map::new(), under_way)
     };
     t.set("fresh", lua.create_function(fresh)?)?;
+    t.set("wipe", lua.create_function(|lua, ()| with(lua, |w| w.ui.items.clear()))?)?;
     lua.globals().set("_screens", t)
 }
 fn opens(text: &str) -> bool {
