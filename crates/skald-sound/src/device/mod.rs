@@ -1,4 +1,5 @@
 mod out;
+mod quiet;
 
 use crate::{
     RATE,
@@ -10,6 +11,7 @@ use cpal::{
     traits::{DeviceTrait, HostTrait},
 };
 use out::start;
+use quiet::quietly;
 use std::{
     sync::{
         Arc, Mutex,
@@ -114,16 +116,18 @@ fn watch(m: &Shared, s: &Mutex<State>, rx: &Receiver<Option<()>>, said: &Sender<
     let mut told = false;
     loop {
         let wish = s.lock().map(|s| s.wish.clone()).unwrap_or_default();
-        let id = find(&wish).and_then(|d| Some((d.id().ok()?.to_string(), d)));
+        let id = quietly(|| find(&wish).and_then(|d| Some((d.id().ok()?.to_string(), d))));
         let plays = open.as_mut().is_some_and(Open::plays);
         let same = plays && matches!((&id, &open), (Some((a, _)), Some(b)) if *a == b.id);
         if !same {
             drop(open.take());
-            match id.context("there is no output device").and_then(|(id, d)| start(id, &d, m, s)) {
+            let id = id.context("there is no output device");
+            match quietly(|| id.and_then(|(id, d)| start(id, &d, m, s))) {
                 Ok(o) => (open, told) = (Some(o), false),
                 Err(e) => {
                     if !told {
-                        log::warn!("No sound: {e:#}. It begins as soon as a device works");
+                        let why = format!("{e:#}");
+                        log::warn!("No sound: {}. It begins as soon as a device works", why.trim_end_matches('.'));
                     }
                     told = true;
                     if let Ok(mut s) = s.lock() {
@@ -160,7 +164,7 @@ fn all() -> Vec<(String, cpal::Device)> {
 }
 pub fn names() -> Vec<String> {
     let mut v: Vec<String> = vec![];
-    for (n, _) in all() {
+    for (n, _) in quietly(all) {
         if !v.contains(&n) {
             v.push(n);
         }

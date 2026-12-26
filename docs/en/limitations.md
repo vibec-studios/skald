@@ -14,7 +14,7 @@ Read this page before you plan a game, not after half a year. It says what does 
 | A browser | Only 2D games, as [a trial](browser.md) |
 | Phones | Only 2D games in a [browser](browser.md#on-a-phone), tried with an imitated phone only |
 | Consoles, a Mac, VR | No |
-| Linux | It compiles and is not tried with a graphics card |
+| Linux | There is a [package](getting-started.md#on-linux). It is tried without a graphics card and with one that the processor imitates, never with a real one |
 | A game for one player, or two to four at one computer | Yes |
 | A game for a few friends over the network | Yes, tried on one computer only |
 | A game for 64 players at once | Built for it, tried with simulated players only |
@@ -26,7 +26,7 @@ Read this page before you plan a game, not after half a year. It says what does 
 - Tested on one machine: Intel Arc A750, Windows 11. NVIDIA and AMD cards are untested. If you have one, a [report](graphics-cards.md#a-report-from-somebody-elses-computer) helps.
 - Required for all of 3D: Vulkan 1.3 with mesh shaders, ray queries and acceleration structures. Older cards draw it in a [simple way](architecture.md#drawing-without-mesh-shaders) that no real one has tried yet. [2D games](2d.md) need only Vulkan 1.3. That they start on such a card was only tried on a new one with these features switched off. [`SKALD_AS`](graphics-cards.md#play-an-old-card) hides more, but does not replace the real card.
 - Now and then a single frame takes twice as long as the others, although neither the processor nor the graphics card has more to do: about ten in ten seconds in a new third person game. `skald perf` and `--bench` count such frames as `stutters`. With `display.low_latency = false` there are fewer. Low latency has a [new rule](upscaling.md#latency) against that since, which nobody has measured in a game yet.
-- Linux compiles in the automatic build, but nobody has run it there with a graphics card. A finished game has no icon there and leaves no [crash report](graphics-cards.md#after-a-crash) when it dies inside the driver, and `skald build` makes a game only for the system it runs on, a server also for others, see [Linux](shipping.md#linux).
+- On Linux nobody has run Skald with a real graphics card. A machine tries every step of [getting started](getting-started.md#on-linux) there, with a card that the processor imitates. A finished game has no icon there and leaves no [crash report](graphics-cards.md#after-a-crash) when it dies inside the driver, and `skald build` makes a game only for the system it runs on, a server also for others, see [Linux](shipping.md#linux).
 - On Wayland a window that is completely hidden gets no pictures from the desktop. With an older driver the game can stand still until it is visible again, also as the host of others. For that there is the [server by itself](shipping.md#a-server-by-itself).
 - macOS is not supported: the engine does not come for it and nobody has tried to build it. 3D cannot work there, because Vulkan on a Mac is MoltenVK, which has neither mesh shaders nor ray queries. For 2D there would have to be a shader compiler in `scripts/setup.sh`, a bundle with a signature, and somebody with a Mac.
 - The engine's own [upscaler](upscaling.md), FSR 3.1 and frame generation work. DLSS and XeSS are connected, but have never run with the real libraries.

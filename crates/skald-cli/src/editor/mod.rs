@@ -44,7 +44,7 @@ use std::{
     path::{Path, PathBuf},
     sync::Mutex,
 };
-use winit::event_loop::{ControlFlow, EventLoop};
+use winit::event_loop::ControlFlow;
 
 pub type Project = (Workspace, String);
 
@@ -116,7 +116,7 @@ fn run(home: &Path, project: Option<Project>, validate: bool, o: Opts) -> Result
     let notes = boot::notes_dir(&root).join("crash");
     crash::watch(&notes);
     let _fell = Fell(o.alone.then_some(notes));
-    let ev = EventLoop::with_user_event().build()?;
+    let ev = crate::window::begin::begin()?;
     let knock = Mutex::new(ev.create_proxy());
     skald_editor::wake::by(Box::new(move || drop(knock.lock().map(|k| k.send_event(wake::Wake::Knock)))));
     ev.set_control_flow(ControlFlow::Poll);

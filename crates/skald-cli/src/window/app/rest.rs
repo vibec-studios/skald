@@ -2,6 +2,11 @@ use super::{App, State};
 use anyhow::Result;
 use std::time::Duration;
 
+const SEEN: f64 = 1.0;
+
+pub(super) fn pauses(focused: bool, played: f64) -> bool {
+    !focused && played >= SEEN
+}
 impl App {
     pub fn rest(&mut self) -> Result<()> {
         let (apart, on) = (self.apart(), self.desk.settings.get("display.low_latency").on());
@@ -26,5 +31,15 @@ impl App {
             swap.early()?;
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn a_game_that_begins_behind_another_window_shows_its_first_pictures() {
+        assert_eq!([0.0, 0.9, 1.0, 60.0].map(|t| pauses(false, t)), [false, false, true, true]);
+        assert_eq!([0.0, 60.0].map(|t| pauses(true, t)), [false; 2]);
     }
 }

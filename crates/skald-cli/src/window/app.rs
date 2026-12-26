@@ -207,7 +207,7 @@ impl App {
         }
         if !self.o.dev && self.o.bench.is_none() {
             let stop = s.e.a.desk.settings.get("display.pause_in_background").on();
-            s.paused = !self.focused && stop;
+            s.paused = stop && rest::pauses(self.focused, s.e.game.world.borrow().seconds());
             s.e.hush(!self.focused);
         }
         let i = self.input(dt)?;

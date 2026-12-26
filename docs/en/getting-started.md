@@ -26,7 +26,7 @@ In Windows: right click on the ZIP, *Extract All …*. In the new folder is a fo
 
 The program is not signed. Windows may therefore warn at the first start: choose "More info", then "Run anyway".
 
-On Linux, and for work on the engine itself, [build Skald from its sources](#build-from-source).
+On Linux [other steps](#on-linux) take the place of these. Only for work on the engine itself do you [build Skald from its sources](#build-from-source).
 
 What the folder contains:
 
@@ -39,6 +39,49 @@ What the folder contains:
 | `docs/` | This documentation, also in the program: `skald docs` |
 | `LICENSE`, `licences/` | The licence of Skald and those of what it contains |
 | `README.txt` | The shortest start |
+
+On Linux the programs have no `.exe` at the end.
+
+### On Linux
+
+> Nobody has run Skald on Linux with a real graphics card yet. Every version is only tried there without one, and with a card that the processor imitates. [Tell us](graphics-cards.md#a-report-from-somebody-elses-computer) how it went on yours.
+
+Load `skald-nightly-linux-x86_64.tar.gz` from the [newest nightly](https://github.com/skaldengine/skald/releases/tag/nightly). No version before 0.3 has a package for Linux. It needs a system from 2022 or later on a processor from Intel or AMD. Open a terminal, unpack it into your home folder and give it a short name:
+
+```sh
+cd ~
+tar -xzf ~/Downloads/skald-nightly-linux-x86_64.tar.gz
+mv skald-*-linux-x86_64 Skald
+```
+
+If there is a folder `Skald` from an older version, rename it before. Otherwise the new one lands inside of it.
+
+To write only `skald` instead of the whole path, add the folder to your `PATH`, once:
+
+```sh
+echo 'export PATH="$HOME/Skald:$PATH"' >> ~/.bashrc
+```
+
+Open a new terminal, those that are open already do not know it yet. Then ask whether your computer can do what the engine needs:
+
+```sh
+skald doctor
+```
+
+An Ubuntu with a desktop has everything Skald needs. If the answer is `error while loading shared libraries` or `Vulkan is not installed`, or the editor says `A library for windows is missing`, one command brings what is missing:
+
+| System | |
+|---|---|
+| Ubuntu 24.04 or newer, Debian 13 | `sudo apt install libvulkan1 mesa-vulkan-drivers libasound2t64 libudev1 libwayland-client0 libx11-6 libx11-xcb1 libxcursor1 libxi6 libxkbcommon-x11-0` |
+| Ubuntu 22.04, Debian 12 | `sudo apt install libvulkan1 mesa-vulkan-drivers libasound2 libudev1 libwayland-client0 libx11-6 libx11-xcb1 libxcursor1 libxi6 libxkbcommon-x11-0` |
+| Fedora | `sudo dnf install vulkan-loader mesa-vulkan-drivers alsa-lib systemd-libs libwayland-client libX11 libX11-xcb libXcursor libXi libxkbcommon-x11` |
+| Arch | `sudo pacman -S vulkan-icd-loader vulkan-swrast alsa-lib wayland libx11 libxcursor libxi libxkbcommon-x11` |
+
+`mesa-vulkan-drivers` is the driver for cards from Intel and AMD. An NVIDIA card needs the driver of NVIDIA. On Arch take `vulkan-intel`, `vulkan-radeon` or `nvidia-utils` for your card.
+
+If the dev mode says that the files cannot be watched because a limit is reached, allow more of them: `sudo sysctl fs.inotify.max_user_watches=524288`.
+
+The rest of this page is the same as in Windows. `skald edit` opens the editor.
 
 ### With the mouse or with commands
 
@@ -359,7 +402,7 @@ The finished game is a program with a few large files next to it. [Shipping a ga
 
 ## Build from source
 
-Skald is written in Rust. You need this only to change the engine itself, or to run it on Linux.
+Skald is written in Rust. You need this only to change the engine itself.
 
 | | |
 |---|---|
@@ -381,9 +424,7 @@ On Linux, or in Git Bash, run `scripts/setup.sh` instead of `setup.ps1`.
 
 The setup script downloads one fixed version of `slangc` to `tools/slang` (about 65 MB on Windows, 30 MB on Linux) and compares its checksum. It also names missing tools. Running it again does nothing if the version is right. If you already have `slangc`, you can skip the script: Skald looks at the environment variable `SKALD_SLANGC`, then in `tools/slang/bin`, then on the `PATH`.
 
-If the dev mode on Linux says that the files cannot be watched because a limit is reached, allow more of them: `sudo sysctl fs.inotify.max_user_watches=524288`.
-
-Linux needs the packages `build-essential pkg-config libasound2-dev libudev-dev` (Debian and Ubuntu names). Running it needs only what they bring along, `libasound2` and `libudev1`, and `libvulkan1`. The automatic build compiles Skald on Linux, but nobody has run it there with a graphics card yet.
+Linux needs the packages `build-essential pkg-config libasound2-dev libudev-dev` (Debian and Ubuntu names) to build Skald. What it needs to run is in the table [On Linux](#on-linux).
 
 The program is `target/release/skald` (`skald.exe` on Windows). It finds the files of the engine in the folders above it, so it works from everywhere as long as it stays there. Your games do not have to be in this repository. If they are, `skald new` puts them into `games/`, and because the repository holds several games, every command needs `--game mygame` outside the folder of the game.
 
