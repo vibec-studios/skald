@@ -6,5 +6,7 @@
   { "key": "F5" }, { "wait": 120 }, { "see": "Playing" },
   { "cost": 120 },
   { "shot": "cache/editor/test/2_playing.png" },
-  { "key": "Shift+F5" }, { "wait": 10 }
+  { "key": "Shift+F5" }, { "wait": 60 },
+  { "hover": "GPU" }, { "wait": 60 }, { "see": "Drawn at" }, { "see": "materials" },
+  { "shot": "cache/editor/test/3_steps.png" }
 ]

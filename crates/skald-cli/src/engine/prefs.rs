@@ -57,6 +57,10 @@ impl Engine {
         let w = self.game.world.borrow();
         if w.desk.example { w.desk.settings.clone() } else { self.a.desk.settings.clone() }
     }
+    pub fn drawn_in(&self) -> Option<String> {
+        let now = self.a.desk.settings.get("graphics.preset");
+        self.flat.is_none().then(|| if self.applied.low { "low".into() } else { now.text().into() })
+    }
     pub fn hush(&mut self, on: bool) {
         let w = self.game.world.borrow();
         let quiet = on && !w.desk.settings.get("sound.background").on();

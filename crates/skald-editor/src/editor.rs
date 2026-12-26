@@ -6,6 +6,7 @@ use crate::{
     prefs::Prefs,
     preview::Preview,
     prompt::Prompt,
+    quality::Drawn,
     question::Question,
     select::Selection,
     sync::Sync,
@@ -119,6 +120,7 @@ pub struct Stats {
     pub wait_ms: f32,
     pub memory: [u64; 2],
     pub scopes: Vec<(String, f32)>,
+    pub drawn: Drawn,
 }
 
 impl Editor {

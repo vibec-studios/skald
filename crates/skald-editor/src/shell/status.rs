@@ -70,6 +70,9 @@ fn numbers(ui: &mut Ui, cx: &Cx) {
     }
     let gpu = if s.gpu_ms > 0.0 { format!("GPU {:.1} ms", s.gpu_ms) } else { "GPU –".into() };
     ui.label(text(gpu, theme::WEAK)).on_hover_ui(|ui| {
+        if let Some(t) = s.drawn.line() {
+            ui.label(text(t, theme::BRIGHT));
+        }
         for (n, t) in &s.scopes {
             ui.label(text(format!("{t:>6.2} ms   {n}"), theme::TEXT));
         }
