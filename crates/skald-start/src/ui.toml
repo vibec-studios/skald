@@ -1,2 +1,0 @@
-# Letters, icons and boxes of displays and menus. Fonts, styles and what else fits here: skald docs ui
-text_outline = 0.04         # thin dark edge of the letters of ui:text, a share of their size. 0 = none

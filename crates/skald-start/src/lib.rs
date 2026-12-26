@@ -34,6 +34,10 @@ pub fn kind(name: &str) -> Result<&'static Kind> {
     KINDS.iter().find(|k| k.name == name).with_context(|| format!("There is no kind '{name}'. There are: {}", all()))
 }
 const LOOK: &str = "ui.toml";
+const LETTERS: &str = "\
+# Letters, icons and boxes of displays and menus. Fonts, styles and what else fits here: skald docs ui
+text_outline = 0.04         # thin dark edge of the letters of ui:text, a share of their size. 0 = none
+";
 
 pub type Assets<'a> = &'a dyn Fn(&Path, &Kind) -> Result<()>;
 
@@ -75,14 +79,14 @@ fn fill(dir: &Path, name: &str, kind: &Kind, assets: Assets) -> Result<()> {
         }
     }
     if !kind.files.iter().any(|f| f.0 == LOOK) {
-        std::fs::write(dir.join(LOOK), include_str!("ui.toml").replace("\r\n", "\n"))?;
+        std::fs::write(dir.join(LOOK), LETTERS)?;
     }
     Ok(())
 }
 fn with_id(text: &str, name: &str) -> String {
-    const LETTERS: &[u8; 32] = b"abcdefghijklmnopqrstuvwxyz234567";
+    const SIGNS: &[u8; 32] = b"abcdefghijklmnopqrstuvwxyz234567";
     let n = RandomState::new().build_hasher().finish();
-    let tail: String = (0..8).map(|i| LETTERS[(n >> (5 * i)) as usize % 32] as char).collect();
+    let tail: String = (0..8).map(|i| SIGNS[(n >> (5 * i)) as usize % 32] as char).collect();
     let id = format!("id = \"{name}-{tail}\"  # folder of the player's saved games, leave it as it is");
     text.replacen('\n', &format!("\n{id}\n"), 1)
 }
@@ -131,7 +135,7 @@ mod tests {
     #[test]
     fn letters_of_a_new_game_can_be_read_on_bright_ground() {
         let own = KINDS.iter().filter_map(|k| k.files.iter().find(|f| f.0 == LOOK));
-        for text in own.map(|f| std::str::from_utf8(f.1).unwrap()).chain([include_str!("ui.toml")]) {
+        for text in own.map(|f| std::str::from_utf8(f.1).unwrap()).chain([LETTERS]) {
             let t: toml::Table = text.parse().unwrap();
             assert!(t["text_outline"].as_float().is_some_and(|o| o > 0.0), "{text}");
         }
