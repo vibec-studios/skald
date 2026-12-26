@@ -81,10 +81,17 @@ export class Packs {
       }
     }
   }
+  begin() {
+    if (this.coming) return this.coming;
+    const more = (n) => { this.done += n; this.tell(this.done, this.all); };
+    this.coming = this.first.map((p) => this.load(p, more));
+    this.coming.forEach((one) => one.catch(() => {}));
+    return this.coming;
+  }
   async give(skald) {
     skald.mount(JSON.stringify(this.game));
-    const more = (n) => { this.done += n; this.tell(this.done, this.all); };
-    await Promise.all(this.first.map(async (p) => skald.pack(p.file, await this.load(p, more))));
+    await Promise.all(this.begin().map(async (one, k) => skald.pack(this.first[k].file, await one)));
+    this.coming = [];
   }
   want(scene) {
     this.wanted = `scene-${scene}`;

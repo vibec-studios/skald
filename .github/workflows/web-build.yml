@@ -33,7 +33,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: cache/web/page
-          key: web-page-${{ hashFiles('crates/**', 'Cargo.*', 'tests/web/draw/src/**', 'tests/web/draw/Cargo.*', 'tests/web/*.sh') }}
+          key: web-page-${{ hashFiles('crates/**', 'Cargo.*', 'tests/web/draw/src/**', 'tests/web/draw/Cargo.*', 'tests/web/unpack/**', 'tests/web/*.sh') }}
       - if: steps.made.outputs.cache-hit != 'true'
         run: bash tests/web/draw.sh
       - if: steps.made.outputs.cache-hit != 'true'
@@ -43,6 +43,7 @@ jobs:
           path: cache/web/weight.*
           retention-days: 7
       - run: cp tests/web/draw/page/* cache/web/wgsl/shaders.json cache/web/page
+      - run: node --test tests/web/unpack.test.mjs
       - run: python3 scripts/web/player.py | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         with:

@@ -1,18 +1,11 @@
 import { Packs } from "./packs.js";
 import { Saves } from "./saves.js";
+import { Unpacked } from "./unpack.js";
 
 const SMALL = [480, 270];
 const LATE = 250;
 const EVERY = 1000;
 const part = (id) => document.getElementById(id);
-const unpacked = async (name, type) => {
-  const answer = await fetch(new URL(name, import.meta.url)).catch(() => null);
-  if (!answer?.ok) throw new Error(`The file ${name} could not be loaded. Look at your connection and load the page again.`);
-  const all = new Uint8Array(await answer.arrayBuffer());
-  const small = all[0] === 31 && all[1] === 139;
-  const body = small ? new Blob([all]).stream().pipeThrough(new DecompressionStream("gzip")) : all;
-  return new Response(body, { headers: { "Content-Type": type } });
-};
 const say = (text) => {
   part("said").textContent = text ?? "";
   part("told").hidden = !text;
@@ -22,9 +15,17 @@ export const listed = document.documentElement.dataset.game;
 
 export class Home {
   static async open() {
-    const bar = part("bar");
-    const packs = await Packs.open(new URL(listed, document.baseURI), (done, all) => { bar.value = done / all; });
-    return new Home(packs, await Saves.open(packs.game.saves, say));
+    const [bar, sums] = [part("bar"), {}];
+    const tell = (what) => (...sum) => {
+      sums[what] = sum;
+      const [done, all] = [0, 1].map((k) => Object.values(sums).reduce((n, one) => n + one[k], 0));
+      if (all) bar.value = done / all;
+    };
+    const program = new Unpacked("program.bin", "application/wasm", tell("program"));
+    const shaders = new Unpacked("shaders.bin", "application/json");
+    const packs = await Packs.open(new URL(listed, document.baseURI), tell("packs"));
+    packs.begin();
+    return Object.assign(new Home(packs, await Saves.open(packs.game.saves, say)), { program, shaders });
   }
   constructor(packs, saves) {
     [this.packs, this.saves, this.scene, this.since, this.loading, this.kept] =
@@ -33,12 +34,6 @@ export class Home {
   }
   show() {
     say(this.loading ?? this.saves.problem);
-  }
-  program() {
-    return unpacked("program.bin", "application/wasm");
-  }
-  async shaders() {
-    return (await unpacked("shaders.bin", "application/json")).text();
   }
   async give(skald) {
     this.saves.give(skald);

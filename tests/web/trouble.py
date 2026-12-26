@@ -243,7 +243,7 @@ def main():
         Way.go("no player")
         refused("without its player", base, way, files, "load the page again")
         Way.go("damaged")
-        refused("with a damaged program", base, way, files, "cannot read the program of the game")
+        refused("with a damaged program", base, way, files, "program.bin is not the right one")
         Way.go(None)
     if out := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(out, "a", encoding="utf8") as f:
