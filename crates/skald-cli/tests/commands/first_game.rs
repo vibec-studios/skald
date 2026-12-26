@@ -61,7 +61,7 @@ fn a_small_game_is_built_over_mcp_beside_the_open_editor() {
         claude.calls("object", step.clone()).unwrap_or_else(|e| panic!("{step}: {e}"));
     }
     let wrong = claude.calls("check", json!({})).unwrap_err();
-    assert!(wrong.contains("signal(\"paid\", false)"), "{wrong}");
+    assert!(wrong.contains("signals = [\"paid\"]"), "{wrong}");
     assert!(wrong.contains("the attack 'strike' never hits"), "{wrong}");
 
     fs::write(plaza.0.join("anims/wanderer.toml"), anims + LANDS + "\n").unwrap();

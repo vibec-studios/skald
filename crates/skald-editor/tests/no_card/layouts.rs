@@ -72,7 +72,8 @@ fn choosing_something_brings_the_inspector_back_to_the_front() {
     h.shell.ed.select.set(vec![crystal]);
     h.frames(6);
     assert!(!h.sees(COVER) && h.sees("Position"));
-    let tab = h.shell.elements().all("Material", Some("tab"))[0].rect.center();
+    let all = h.shell.find_texts("Material").into_iter();
+    let tab = all.min_by(|a, b| a.top().total_cmp(&b.top())).unwrap().center();
     h.click_at(tab, PointerButton::Primary);
     assert!(h.sees(COVER));
     h.shell.ed.select.set(vec![pedestal]);

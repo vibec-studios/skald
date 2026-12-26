@@ -1,7 +1,8 @@
 use super::{
     Hand,
-    objects::{panel, pick, street},
+    objects::{Place, panel, pick, street, street_with},
 };
+use skald_core::{scene::object::Owner, script::declared};
 use skald_edit::json;
 use skald_editor::egui::PointerButton;
 
@@ -9,7 +10,15 @@ const FILE: &str = "scenes/street.toml";
 const SCENE: &str = "[[object]]\nname = \"gate\"\ndoor = { move = [0, 3, 0] }\n\n\
     [[object]]\nname = \"lever\"\nswitch = { by = \"shot\" }\n\n[[object]]\nname = \"rock\"\n";
 const GIVES: (&str, &str) = ("scripts/street.luau", "signal(\"rain\", true)\n");
+const PARTS: [(&str, &str); 2] = [
+    ("door", include_str!("../../../skald-core/lua/components/door.luau")),
+    ("switch", include_str!("../../../skald-core/lua/components/switch.luau")),
+];
 
+fn gated(name: &str) -> (Place, Hand) {
+    let part = |(name, text)| declared(name, Owner::Engine, &format!("skald/components/{name}.luau"), text).unwrap();
+    street_with(name, &[(FILE, SCENE), GIVES], PARTS.map(part).into())
+}
 fn press(h: &mut Hand, name: &str, kind: &str, nth: usize) {
     let all = h.shell.elements();
     let at = all.all(name, Some(kind)).get(nth).unwrap_or_else(|| panic!("no {kind} '{name}'")).rect.center();
@@ -45,7 +54,7 @@ fn tab_goes_from_field_to_field_and_not_to_the_arrows_between() {
 }
 #[test]
 fn a_door_is_told_what_it_needs_from_a_list() {
-    let (_place, mut h) = street("needs", &[(FILE, SCENE), GIVES]);
+    let (_place, mut h) = gated("needs");
     let gate = pick(&mut h, "gate");
     let needs = |h: &Hand| h.shell.ed.docs.p.value(gate, "door.needs");
     press(&mut h, "Switches and signals", "button", 0);
@@ -66,7 +75,7 @@ fn a_door_is_told_what_it_needs_from_a_list() {
 }
 #[test]
 fn a_name_that_nothing_has_becomes_a_signal_with_one_click() {
-    let (_place, mut h) = street("lost", &[(FILE, SCENE), GIVES]);
+    let (_place, mut h) = gated("lost");
     pick(&mut h, "gate");
     press(&mut h, "Needs", "field", 0);
     h.write("rain, open");
