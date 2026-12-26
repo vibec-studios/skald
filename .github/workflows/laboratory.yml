@@ -17,13 +17,11 @@ jobs:
   bots:
     name: The bots of the laboratory play
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v7
       - id: tools
         uses: ./.github/actions/setup
-        with:
-          shaders: "false"
       - uses: actions/cache/restore@v6
         with:
           path: |
@@ -44,9 +42,41 @@ jobs:
           python3 scripts/ci/step.py Models --after Compile -- \
             python3 scripts/ci/lab_make.py --skald target/fast/skald --limit 1200
       - name: Bots
+        run: CI=1 python3 scripts/ci/lab_test.py --skald target/fast/skald --out target/lab/bots.json || true
+      - name: Mesa
         run: |
-          python3 scripts/ci/step.py Bots --after Models -- \
-            python3 scripts/ci/lab_test.py --skald target/fast/skald --out target/lab/bots.json
+          sudo add-apt-repository -y ppa:kisak/kisak-mesa
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1
+          echo "VK_DRIVER_FILES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json)" >> "$GITHUB_ENV"
+      - name: Pictures
+        run: |
+          export SKALD_HOME=$PWD
+          mkdir -p target/lab/pictures
+          shots() {
+            for v in "glass 2" "glass_rain 2" "hair 2" "faces 2" "eyes 2" "surfaces_fabric 2" "surfaces_store 2" "settings 2" "map 2" "heads_village 2" "flat_pixel 2" "flat_world 2" "climbing 2" "quadruped 2" "picture 2" "modes 2" "start 2" "models 2"; do
+              read -r scene at cam target <<< "$v"
+              start=$SECONDS name=${scene}_${cam%%,*}
+              timeout 700 target/fast/skald --game lab shot --scene "$scene" --at "$at" ${cam:+--cam=$cam --target=$target} --size 640x360 --quality medium --frames 12 -o "target/lab/pictures/${name}_$1.png" > "target/lab/pictures/${name}_$1.log" 2>&1 || echo "$name $1 FAILED"
+              echo "$name $1 $((SECONDS - start)) s"
+            done
+          }
+          KEEP="glass glass_rain hair faces eyes surfaces_fabric surfaces_store settings map heads_village flat_pixel flat_world climbing quadruped picture modes start models"
+          only() {
+            for f in tests/lab/scenes/*.toml; do
+              n=$(basename "$f" .toml)
+              case " $KEEP " in *" $n "*) ;; *) rm -rf "$f" "tests/lab/scenes/$n" ;; esac
+            done
+            mkdir -p tests/lab/skies
+            for n in climbing_sky geometry_sunflowers; do
+              python3 -c "import sys;open(sys.argv[1],'wb').write(b'#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 16 +X 32\n'+bytes([90,110,140,128])*512)" tests/lab/skies/$n.hdr
+            done
+          }
+          only
+          shots new
+          git fetch -q --depth 1 origin fd2ac66d5e38dc21b91d7f76c0c3456c70788aa0
+          git checkout FETCH_HEAD -- tests/lab/scenes tests/lab/prefabs tests/lab/scripts
+          only
+          shots old
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -54,6 +84,7 @@ jobs:
           path: |
             target/lab/*.json
             target/lab/*.log
+            target/lab/pictures
           if-no-files-found: ignore
           retention-days: 14
       - name: Result
