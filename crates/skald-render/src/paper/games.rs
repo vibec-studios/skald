@@ -39,7 +39,8 @@ fn look(s: &OwnShader) -> OwnLook {
     OwnLook { shader: s.name.clone(), values: values(s) }
 }
 fn named(all: &[OwnShader], kind: OwnKind) -> Vec<(String, &OwnShader)> {
-    let every = all.iter().flat_map(|s| s.values.iter().filter(|v| v.kind == kind).map(|v| (v.name.clone(), s)));
+    let every =
+        all.iter().flat_map(|s| s.values.iter().filter(move |v| v.kind == kind).map(move |v| (v.name.clone(), s)));
     every.collect()
 }
 fn worn(all: &[OwnShader]) -> Vec<(String, MaterialDesc)> {
@@ -155,9 +156,11 @@ fn played(s: &mut Stage, files: Vec<ShaderFile>) -> Result<Vec<String>> {
 }
 fn moves(s: &mut Stage, count: usize) -> Result<()> {
     for _ in 0..count {
-        let pictures = s.r.passes.0.iter().flat_map(|p| p.screens.finished());
-        let sets = s.r.res.sets.values().flat_map(|s| s.ids);
-        state().offered = pictures.chain(sets).collect();
+        let mut offered: Vec<u32> = s.r.res.sets.values().flat_map(|s| s.ids).collect();
+        if s.r.passes.is_there() {
+            offered.extend(s.r.passes.screens.finished());
+        }
+        state().offered = offered;
         for i in &mut s.views[0].instances {
             i.xform = Mat4::from_translation(Vec3::Y * 0.001) * i.xform;
         }
@@ -181,7 +184,11 @@ fn plays(host: Host, folder: &str) -> Result<()> {
     s.view().flat = Some(flat);
     moves(&mut s, 3).with_context(|| format!("{host:?} plays {folder} in 2D"))?;
     let state = state();
-    let never: Vec<_> = state.pipes.iter().filter(|p| !state.used.contains(p.0) && p.1.contains("own")).collect();
+    let never: Vec<_> = state
+        .pipes
+        .iter()
+        .filter(|p| !state.used.contains(p.0) && (p.1.contains("own_") || p.1.contains("_own")))
+        .collect();
     println!("{host:?}, {folder}: {} numbers, {} times a game could choose", state.tried, state.given);
     assert!(state.given > 0 && never.is_empty(), "{} times, made, but never tried here: {never:#?}", state.given);
     Ok(())

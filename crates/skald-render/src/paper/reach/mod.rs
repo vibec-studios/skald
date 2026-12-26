@@ -22,7 +22,7 @@ const MADE: u32 = 1;
 
 pub(super) struct Shader {
     pub name: String,
-    pub all: Vec<Reach>,
+    all: Vec<Reach>,
 }
 impl Shader {
     pub fn read(words: &[u32]) -> Option<Arc<Self>> {
