@@ -1,4 +1,8 @@
-use super::state::{Block, MARK, Picture, Room, fresh, raw, state};
+use super::{
+    make::chained,
+    state::{Block, MARK, Picture, Room, fresh, raw, state},
+    strict::Look,
+};
 use skald_gpu::vk::{self, Handle};
 use std::{
     alloc::{Layout, alloc_zeroed, dealloc},
@@ -96,7 +100,15 @@ pub(super) unsafe extern "system" fn image(
     let mut s = state();
     let name = format!("{MARK}{kind} #{}{MARK}", s.number(&kind));
     let id = fresh();
-    s.images.insert(id, Picture { name, size: texels * TEXEL, both: i.usage.contains(BOTH) });
+    let new = Picture {
+        name,
+        size: texels * TEXEL,
+        both: i.usage.contains(BOTH),
+        usage: i.usage,
+        edge: [e.width, e.height],
+        layouts: vec![vk::ImageLayout::UNDEFINED; i.mip_levels as usize],
+    };
+    s.images.insert(id, new);
     unsafe { *out = vk::Image::from_raw(id) };
     vk::Result::SUCCESS
 }
@@ -121,7 +133,9 @@ pub(super) unsafe extern "system" fn view(
     let (i, id) = (unsafe { &*info }, fresh());
     let (first, mut s) = (i.subresource_range.base_mip_level, state());
     let name = if first > 0 { format!("{} mip {first}", s.image(i.image)) } else { s.image(i.image).into() };
-    s.views.insert(id, name);
+    let whole = s.images.get(&raw(i.image)).map(|p| p.usage).unwrap_or_default();
+    let usage = unsafe { chained::<vk::ImageViewUsageCreateInfo<'_>>(i.p_next) }.map_or(whole, |u| u.usage);
+    s.views.insert(id, Look { name, image: raw(i.image), usage, format: i.format, mip: first });
     unsafe { *out = vk::ImageView::from_raw(id) };
     vk::Result::SUCCESS
 }

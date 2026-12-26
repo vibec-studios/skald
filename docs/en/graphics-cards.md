@@ -158,7 +158,11 @@ What `SKALD_AS` cannot show:
 - **How many points it computes side by side.** The numbers are used where Skald asks for a width, but your card still runs shaders with its own.
 - **Memory shared with the computer.** The amount is limited, but the memory is still that of your card.
 - **Alignments, the tick of the clock, and the formats of the window**, HDR among them. Those stay those of your card.
+- **The number of the driver.** `skald doctor` and the notes after a crash name the driver of your card. No part of Skald decides by it.
+- **What else a format can do.** Reading, smoothing, writing, atomics, drawing, blending and depth are those of the old card, copying with a change of size is not.
 - **XeSS and DLSS** are off, because these libraries would see the real card.
+
+Everything that Skald chooses by itself follows the played card: the way of drawing, [how menus are drawn](#menus-in-a-simple-way), the sizes of the tables, the quality it begins with and which images a shader may write.
 
 To add a card, let its owner [describe it](#describe-your-own-card), or take a report from vulkan.gpuinfo.org with a current driver and let `scripts/card_from_report.py` write the file. Its first lines show the call. Then add a line to `CARDS` in `crates/skald-gpu/src/device/role.rs` and a column to this table.
 

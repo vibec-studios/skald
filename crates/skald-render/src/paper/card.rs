@@ -81,8 +81,16 @@ pub(super) unsafe extern "system" fn properties2(_: vk::PhysicalDevice, out: *mu
     unsafe {
         (*out).properties = about();
         while !at.is_null() {
-            if (*at).s_type == vk::StructureType::PHYSICAL_DEVICE_VULKAN_1_1_PROPERTIES {
-                (*at.cast::<vk::PhysicalDeviceVulkan11Properties<'_>>()).max_per_set_descriptors = PLACES;
+            match (*at).s_type {
+                vk::StructureType::PHYSICAL_DEVICE_VULKAN_1_1_PROPERTIES => {
+                    (*at.cast::<vk::PhysicalDeviceVulkan11Properties<'_>>()).max_per_set_descriptors = PLACES;
+                }
+                vk::StructureType::PHYSICAL_DEVICE_SUBGROUP_SIZE_CONTROL_PROPERTIES => {
+                    let wide = at.cast::<vk::PhysicalDeviceSubgroupSizeControlProperties<'_>>();
+                    ((*wide).min_subgroup_size, (*wide).max_subgroup_size) = (8, 32);
+                    (*wide).required_subgroup_size_stages = vk::ShaderStageFlags::COMPUTE;
+                }
+                _ => {}
             }
             at = (*at).p_next;
         }

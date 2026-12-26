@@ -300,6 +300,8 @@ git diff crates/skald-render/tests/frames
 
 With `SKALD_FRAMES_FULL=FOLDER` the tests also write everything they saw there, with push constants, addresses and stages of the barriers. Two versions of the engine whose folders are equal give the card the same commands. After a change of the size two buffers of equal size may swap their addresses by chance, then record once more. The list says nothing about what a shader computes, for that there is `skald compare`.
 
+The paper card is also strict. It remembers for every image what it was made for, in which layout each of its mips is, which drawing is open and which pipeline is bound, and a test fails with one sentence for each thing that a real card would not take: an image that is to be written by a shader but has no view for it, a wrong layout, a pipeline made for other formats, a step whose pipeline still sleeps, something computed in the middle of a drawing. `every.rs` sends everything the renderer can draw through it, once as each card that `SKALD_AS` knows and once with every way to draw menus, in three qualities and with every [frill](graphics-cards.md#what-lost-the-card-is-left-out) left out. It also fails when a pipeline is made that it never uses, so a new effect has to be added there. What it cannot see: which image a shader reaches through a number in its data, shaders of a game, pictures in HDR and the window.
+
 The same card carries [`skald dev --headless` without a graphics card](cli.md#without-a-graphics-card) and lists the shaders for `skald build`. There it writes nothing down. `Gpu::is_paper` asks for it, and whoever wants to read a picture back has to: everything it hands out is empty.
 
 ### Rays
