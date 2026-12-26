@@ -8,3 +8,4 @@
 - [From 0.2 to 0.3](https://github.com/{repo}/blob/{commit}/docs/en/upgrade-to-0-3.md) is a new guide for games of an older version. The website and the guides show the editor as it looks today.
 - While you make a game, its models, textures and sounds may lie on another disk or in a folder that two games share, as links. `skald build` names them, because a finished game brings its own files along.
 - Repaired: `skald package add` waits up to 30 seconds for a virus scanner. The crowns of trees stay on their trunks in a gust, and shadows of single trees no longer go missing. The figures of all new games can be hit. The window for menus fits on small monitors.
+- `skald upgrade` leaves the markers of clips alone where only your own scripts read them, and puts equal notes together. `skald check` gives a hint where a script waits for a marker that no clip has.
