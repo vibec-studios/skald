@@ -180,6 +180,13 @@ fn a_menu_is_built_by_clicks_and_taken_back_step_by_step() {
     Project::cellar("screens").run("screens.json", &[]);
 }
 #[test]
+fn blocks_are_carried_in_the_list_and_the_entries_of_a_sample_are_fields() {
+    let game = Project::cellar("basket");
+    std::fs::create_dir_all(game.0.join("screens")).unwrap();
+    std::fs::copy(steps("basket.toml"), game.0.join("screens/basket.toml")).unwrap();
+    game.run("basket.json", &[]);
+}
+#[test]
 fn a_menu_is_tried_with_values_and_texts_of_its_own() {
     let game = Project::cellar("stall");
     std::fs::create_dir_all(game.0.join("screens")).unwrap();

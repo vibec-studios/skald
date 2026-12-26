@@ -4,6 +4,7 @@ mod agents;
 mod app;
 mod bare;
 mod checks;
+mod cost;
 mod desk;
 mod draw;
 mod front;
@@ -37,7 +38,7 @@ pub use again::{ALONE, double_clicked, start};
 use crate::{alert, boot, crash, new};
 use anyhow::Result;
 use skald_core::files::Workspace;
-use skald_editor::projects::make::LOAD;
+use skald_editor::projects::{examples::ONLINE, make::LOAD};
 use std::{
     path::{Path, PathBuf},
     sync::Mutex,
@@ -106,6 +107,7 @@ fn run(home: &Path, project: Option<Project>, validate: bool, o: Opts) -> Result
     if o.no_gpu {
         return bare::run(home, project, &o);
     }
+    ONLINE.get_or_init(new::online);
     if o.script.is_some() || o.shot.is_some() {
         return headless::run(home, project, validate, &o);
     }

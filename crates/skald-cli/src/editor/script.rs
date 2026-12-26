@@ -87,6 +87,7 @@ pub enum Step {
     Tree(Tree),
     File(OnDisk),
     Rest(f32),
+    Cost(u32),
     Broken(String),
 }
 fn twelve() -> u32 {
@@ -186,6 +187,11 @@ impl dyn Hands + '_ {
             Step::Rest(seconds) => {
                 let r = self.rest(seconds)?;
                 self.hand().notes.rests.push(r);
+                Ok(())
+            }
+            Step::Cost(frames) => {
+                let c = self.cost(frames)?;
+                self.hand().notes.costs.push(c);
                 Ok(())
             }
         }
