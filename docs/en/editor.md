@@ -645,6 +645,10 @@ The panel *Profiler* answers two questions: where does the time of a frame go, a
 
 A game that shows 60 pictures a second has 16.7 ms for each. Such a picture is called a *frame*. If one of them takes 50 ms, you see a jerk: a stutter.
 
+**Read the time at a glance**
+
+At the bottom right stand the pictures a second, *CPU* and *GPU*: how long the processor and the graphics card work on one picture. Rest the mouse on *GPU* to see each step of the graphics card with its time, and above them how large the picture is drawn, in which quality and on which card. A photo of this list says everything somebody else needs to know about the speed of your computer.
+
 **Find a stutter**
 
 1. Open *Profiler* and press Play. Play until it stutters, then stop.

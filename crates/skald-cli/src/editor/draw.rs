@@ -9,6 +9,7 @@ use skald_editor::{
     Editor,
     paint::{Canvas, Drawing, Painter, Pictures, Sight, Top},
     profile::{Pass, WAIT, simple},
+    quality::Drawn,
 };
 use skald_gpu::{FRAMES, Gpu, Swapchain};
 use skald_render::{Overlay, Pick, show};
@@ -187,6 +188,8 @@ impl Desk {
         self.frames = (0, Instant::now());
         if !self.drawing {
             (st.gpu_ms, st.scopes) = (s.e.gpu_ms(), s.e.timings());
+            let card = self.gpu.limits.name.clone();
+            st.drawn = Drawn { size: s.e.r.render_size(), quality: s.e.drawn_in(), card };
         }
         let (used, all) = self.gpu.memory();
         st.memory = [used >> 20, all >> 20];
