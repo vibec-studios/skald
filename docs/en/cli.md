@@ -185,6 +185,15 @@ The same options, plus `--headless`. Every saved file appears in the running gam
 
 With `--headless` there is no window. The engine starts paused, draws only when a command or a changed file asks for it, and keeps the resolution fixed. Only one dev mode can run per project.
 
+#### Without a graphics card
+
+On a computer without a graphics card `skald dev --headless` goes on without one, by itself. `--no-gpu` asks for that where there is a card. The same game runs, reloads changed files and answers every command whose answer is words: `state`, `describe`, `inspect`, `query`, `eval`, `ai`, `anim explain`, `story`, `object`, `set`, `press`, `step` and so on. What is in view is found out with rays through the triangles of the models, on the processor.
+
+- `look`, `variants`, `match` and `strip` answer with an error that names what to use instead. So does every command with `--picture`.
+- `change` waits for the file and reports errors as always, without the comparison.
+- `describe` leaves out brightness, contrast and sun, and `inspect` does not look for noise, flicker and figures that are hard to see. Both say so.
+- `perf` measures only the processor.
+
 | Key | |
 |---|---|
 | F1 | Overlay: off, frame rate, times per pass |
@@ -197,6 +206,7 @@ A second dev mode for the same project is refused with `A dev mode is already ru
 ```sh
 skald dev                        # with a window
 skald dev --headless &           # without one, for commands
+skald dev --headless --no-gpu    # without a graphics card, answers in words only
 skald dev --scene lab --mute     # begin somewhere else
 ```
 
@@ -690,7 +700,7 @@ skald scene split                                 # divide long files
 
 ### `skald upgrade [--objects] [--packages] [--dry] [--undo]`
 
-Brings a game of an older Skald up to this one, with the [names that changed in 0.3.0](changed-names.md), and writes the version, or `nightly`, into `engine` of [`game.toml`](scene-format.md#gametoml). `--dry` only says what would change. Running it twice changes nothing.
+Brings a game of an older Skald up to this one, step by step in [From 0.2 to 0.3](upgrade-to-0-3.md), with the [names that changed in 0.3.0](changed-names.md), and writes the version, or `nightly`, into `engine` of [`game.toml`](scene-format.md#gametoml). `--dry` only says what would change. Running it twice changes nothing.
 
 Scenes, prefabs and scripts keep their form, unless you ask for the new one: `--objects` turns them into objects, see [From the old form](objects.md#from-the-old-form). Both forms run. Games that players saved before that still load, but what was a part starts anew in them: doors stand as in the scene, health is full. If the game has parts, the command says so before it writes, and `saved_games` of the answer too, also with `--dry`.
 
@@ -700,7 +710,7 @@ The answer has `changed` (the files), `look_at` (`file`, `line` and `why`: place
 
 After a power cut `skald upgrade --undo` puts the old files back, and so does the next `skald upgrade`. What it needs for that lies in the folder of the game, which may have moved in the meantime. Until then `skald dev`, `play`, `test`, `build` and the editor say that only some of the files are new.
 
-`--undo` also takes a finished upgrade back, the last one first. `taken_back` of the answer names the files, `new_files` the folder that keeps them as the upgrade had made them. If one of them was changed since the upgrade, nothing happens and the message names it. The files from before are in `cache/upgrade/`: without this folder there is no way back.
+`--undo` also takes a finished upgrade back, the last one first, together with the packages that `--packages` added. The editor may stay open. `taken_back` of the answer names the files, `new_files` the folder that keeps them as the upgrade had made them. If one of them was changed since the upgrade, nothing happens and the message names it. The files from before are in `cache/upgrade/`: without this folder there is no way back.
 
 ### `skald types`
 

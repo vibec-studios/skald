@@ -1,5 +1,5 @@
 use super::{AIR_CLOUDS, AIR_WEATHER, Brush, View};
-use crate::WaterSet;
+use crate::{EffectsView, WaterSet};
 use std::sync::{Arc, LazyLock};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -12,6 +12,7 @@ pub enum Frill {
     Light,
     Extras,
     Plants,
+    Effects,
     Quality,
 }
 struct About {
@@ -25,7 +26,29 @@ const fn about(frill: Frill, word: &'static str, said: &'static str, steps: &'st
 }
 const NEEDED: [&str; 10] =
     ["ui", "menu", "lay_over", "interface", "window", "editor", "upload", "pick", "mask", "pictures"];
-const ALL: [About; 9] = [
+const EFFECTS: [&str; 20] = [
+    "effects",
+    "veils",
+    "haze",
+    "fx_reset",
+    "fx_begin",
+    "fx_step",
+    "fx_spawn",
+    "fx_more",
+    "fx_children",
+    "fx_sort",
+    "fx_count",
+    "fx_sum",
+    "fx_place",
+    "fx_cast",
+    "fx_light",
+    "puff_shape",
+    "puff_light",
+    "vol_light",
+    "fires",
+    "volumes",
+];
+const ALL: [About; 10] = [
     about(Frill::Stars, "stars", "leaves out the stars", &["stars"]),
     about(Frill::Weather, "weather", "leaves out rain and snow", &["particles"]),
     about(Frill::Water, "water", "leaves out the water", &["water", "wave_tile"]),
@@ -39,6 +62,7 @@ const ALL: [About; 9] = [
     about(Frill::Light, "light", "leaves out light and shadow of 2D scenes", &["light", "clear", "cast"]),
     about(Frill::Extras, "extras", "leaves out sparks, water, mist and own shaders of 2D scenes", &["sprites"]),
     about(Frill::Plants, "plants", "leaves out scattered plants and stones", &["portraits", "shrink_sheet"]),
+    about(Frill::Effects, "effects", "leaves out fire, smoke, sparks and heat in the air of 3D scenes", &EFFECTS),
     about(Frill::Quality, "quality", "draws with the quality low, whatever the settings say,", &[]),
 ];
 
@@ -52,7 +76,7 @@ impl Frill {
     pub fn said(self) -> &'static str {
         self.about().said
     }
-    pub const EVERY: [Self; 9] = [
+    pub const EVERY: [Self; 10] = [
         Self::Stars,
         Self::Weather,
         Self::Water,
@@ -61,6 +85,7 @@ impl Frill {
         Self::Light,
         Self::Extras,
         Self::Plants,
+        Self::Effects,
         Self::Quality,
     ];
     pub fn from_word(word: &str) -> Option<Self> {
@@ -93,6 +118,12 @@ impl View {
                     flat.into_iter().for_each(|w| w.runs.retain(|r| kept(r.brush)));
                 }
                 Frill::Plants => self.fields.clear(),
+                Frill::Effects => {
+                    self.effects = EffectsView::default();
+                    self.volumes.clear();
+                    self.ribbons.clear();
+                    self.fires.clear();
+                }
                 Frill::Quality => {}
             }
         }

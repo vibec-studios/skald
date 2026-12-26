@@ -95,6 +95,7 @@ pub const DOCS: &[(&str, &str)] = pages!(
     "demos",
     "architecture",
     "limitations",
+    "upgrade-to-0-3",
     "changed-names"
 );
 const ALIAS: &[(&str, &str)] = &[

@@ -8,7 +8,7 @@ use bytemuck::Zeroable;
 use glam::Vec3;
 use std::sync::Arc;
 
-fn effects() -> EffectsView {
+pub(super) fn effects() -> EffectsView {
     let kind = |look| EffectKind { look, soft: 0.2, lit: 0.5, ..Zeroable::zeroed() };
     let batch = |kind| EffectBatch {
         pos: [0.0, 1.0, 1.0],
