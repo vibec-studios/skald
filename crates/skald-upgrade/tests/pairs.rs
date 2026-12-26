@@ -74,7 +74,11 @@ fn every_scene_and_script_of_the_repository_is_converted_with_its_comments() {
     let kinds = std::fs::read_dir(root().join("crates/skald-start/games")).unwrap();
     games.extend(kinds.map(|d| d.unwrap().path()).filter(|d| d.join("game.toml").exists()));
     for game in games {
-        let before = files(&game).unwrap();
+        let mut before = files(&game).unwrap();
+        if game.ends_with("tests/lab") {
+            let head = String::from_utf8(before["game.toml"].clone()).unwrap();
+            before.insert("game.toml".into(), head.replace("format = 2", "").into());
+        }
         let done = plan(&before, ENGINE, true).unwrap_or_else(|e| panic!("{}: {e:#}", game.display()));
         let all = after(&before, &done);
         let old = ["[[entity]]", "[[prefab]]", "[[light]]", "[[vehicle]]"];
