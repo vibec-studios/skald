@@ -57,6 +57,9 @@ void fx_sum(uint t: SV_GroupIndex) {
         at += n[k];
     }
     if (t == 0) {
+#ifdef RASTER
+        even_out();
+#endif
         pc.count->shown = all;
         pc.count->draw = uint4(all * 6, 1, 0, 0);
         pc.count->child_args = uint3((all + 63) / 64, 1, 1);

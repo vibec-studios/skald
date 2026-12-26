@@ -3,7 +3,7 @@
 #include "scene_access.slang"
 
 #ifdef RASTER
-static const float WHOLE = 4096, DENSEST = 3, LEAST = .125, FADE = 4;
+static const float WHOLE = 4096, DENSEST = 1.6, LEAST = .125, FADE = 4;
 
 struct Cover {
     float2 lo;
@@ -40,6 +40,20 @@ void lay_on(Cover s, float weight) {
         for (uint x = a.x; x <= b.x; x++)
             InterlockedAdd(pc.count->tiles[y * FIELDS.x + x], uint(within(s, x, y) * weight * s.good * WHOLE + .5));
 }
+void even_out() {
+    float room = float(pc.n) * WHOLE * FIELDS.x * FIELDS.y, most = float(pc.n) * WHOLE;
+    for (uint turn = 0; turn < 8; turn++) {
+        float used = 0, full = 0;
+        for (uint k = 0; k < FIELDS.x * FIELDS.y; k++) {
+            float lies = float(pc.count->tiles[k]);
+            used += min(lies, most);
+            full += lies > most ? 1 : 0;
+        }
+        if (full < 1) break;
+        most += max(room - used, 0) / full;
+    }
+    pc.count->most = uint(min(most, 4e9));
+}
 float share_of(Cover s) {
     uint2 a = first_of(s), b = last_of(s);
     float all = 0, sum = 0;
@@ -47,7 +61,7 @@ float share_of(Cover s) {
         for (uint x = a.x; x <= b.x; x++) {
             float part = within(s, x, y), lies = max(float(pc.count->tiles[y * FIELDS.x + x]), 1);
             all += part;
-            sum += part * min(1, s.good * float(pc.n) * WHOLE / lies);
+            sum += part * min(1, s.good * float(pc.count->most) / lies);
         }
     }
     return all > 0 ? sum / all : 1;
