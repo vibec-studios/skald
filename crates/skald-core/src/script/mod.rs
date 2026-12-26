@@ -65,6 +65,7 @@ mod seek;
 mod settings;
 mod shade;
 mod shoot;
+mod shown;
 mod sim;
 mod sim_ask;
 mod sim_build;

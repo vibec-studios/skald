@@ -193,7 +193,11 @@ fn a_new_screen_begins_with_something_to_look_at() {
         let script = p.act("screen.script", &json!({ "name": format!("own_{like}") }).into()).unwrap();
         assert!(script.more["script"].as_str().unwrap().contains(&format!("U.screen(\"own_{like}\"")), "{like}");
     }
-    assert!(new(&mut p, json!({ "name": "x", "like": "men" })).unwrap_err().contains("--like takes empty, menu"));
+    assert!(
+        new(&mut p, json!({ "name": "x", "like": "men" }))
+            .unwrap_err()
+            .contains("--like takes empty, menu, pause, counter")
+    );
     assert!(new(&mut p, json!({ "name": "stall" })).unwrap_err().contains("already exists"));
     assert!(new(&mut p, json!({ "name": "../out" })).unwrap_err().contains("is no name"));
 }
