@@ -24,7 +24,7 @@ bool drawer(uint i, out uint b) {
 void fx_sort() {
     pc.count->show_args = uint3((pc.count->alive[pc.at] + 63) / 64, 1, 1);
 #ifdef RASTER
-    pc.count->layers = 0;
+    for (uint k = 0; k < FIELDS.x * FIELDS.y; k++) pc.count->tiles[k] = 0;
 #endif
 }
 [shader("compute")] [numthreads(64, 1, 1)]
@@ -37,10 +37,7 @@ void fx_count(uint3 id: SV_DispatchThreadID) {
     Part p = pc.parts[i];
     FxKind* k = kind_of(p);
     uint w = weight_of(k);
-    if (pc.n == 0 || w == 0) return;
-    float r = p.size * size_over(k, p.age / p.life), d = distance(p.pos, pc.f->cam);
-    float4 q = mul(pc.f->vp, float4(p.pos, 1));
-    InterlockedAdd(pc.count->layers, uint(w * covered(pc.f, q, r, d) * worth(p, k, r, d, q.w) + .5));
+    if (pc.n > 0 && w > 0) lay_on(cover_of(p, k), w);
 #endif
 }
 [shader("compute")] [numthreads(32, 1, 1)]
@@ -71,12 +68,18 @@ void fx_place(uint3 id: SV_DispatchThreadID) {
     uint i = pc.lists[pc.cap * (1 + pc.at) + id.x], b, at;
     if (!drawer(i, b)) return;
     InterlockedAdd(pc.count->bins[b], 1, at);
+#ifdef RASTER
+    Part p = pc.parts[i];
+    FxKind* k = kind_of(p);
+    float share = pc.n > 0 && weight_of(k) > 0 ? share_of(cover_of(p, k)) : 1;
+    i |= uint(max(share * SHARES, 1)) << 18;
+#endif
     pc.lists[pc.cap * 3 + at] = i;
 }
 [shader("compute")] [numthreads(64, 1, 1)]
 void fx_light(uint3 id: SV_DispatchThreadID) {
     if (id.x >= pc.count->shown) return;
-    uint i = pc.lists[pc.cap * 3 + id.x];
+    uint i = WHO(pc.lists[pc.cap * 3 + id.x]);
     Part p = pc.parts[i];
     FxKind* k = kind_of(p);
     bool first = (p.flags & P_LIT) == 0;

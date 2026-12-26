@@ -112,6 +112,7 @@ struct FxEvent {
 };
 static const uint EVENTS = 4096;
 static const uint BINS = 1024;
+static const uint2 FIELDS = uint2(8, 5);
 struct FxCount {
     int free_n;
     uint alive[2];
@@ -122,10 +123,13 @@ struct FxCount {
     uint trail_next;
     uint4 draw;
     uint3 show_args;
-    uint layers;
+    uint pad1;
     uint trail_verts;
     uint3 trail_rest;
     uint bins[BINS];
+#ifdef RASTER
+    uint tiles[40];
+#endif
 };
 
 struct Push {
@@ -149,10 +153,12 @@ struct Push {
 [[vk::push_constant]] Push pc;
 
 #ifdef RASTER
+#define WHO(v) ((v) & 0x3ffff)
 float half_of(uint v) { return unpackHalf2x16ToFloat(v & 0xffff).x; }
 float4 half4_of(uint2 p) { return float4(unpackHalf2x16ToFloat(p.x), unpackHalf2x16ToFloat(p.y)); }
 uint2 to_half4(float4 v) { return uint2(packHalf2x16(v.xy), packHalf2x16(v.zw)); }
 #else
+#define WHO(v) v
 float half_of(uint v) { return f16tof32(v); }
 float4 half4_of(uint2 p) { return float4(f16tof32(p.x), f16tof32(p.x >> 16), f16tof32(p.y), f16tof32(p.y >> 16)); }
 uint2 to_half4(float4 v) {

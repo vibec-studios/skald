@@ -18,6 +18,9 @@ struct Bank {
     float2 uv;
     float3 normal;
     float turb;
+    float rim;
+    float pad0;
+    float2 pad1;
 };
 struct Piece {
     float2 at;
