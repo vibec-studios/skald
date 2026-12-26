@@ -65,9 +65,11 @@ Choose *Object* › *3D object* › *Cylinder* and call it `coin`. Click the cha
 
 | Position | Rotation | Scale |
 |---|---|---|
-| -3, 0.8, 0 | 90, 0, 0 | 0.5, 0.08, 0.5 |
+| -3, 0.8, 0 | 0, 90, 0 | 0.5, 0.08, 0.5 |
 
-It shall not stop anybody: press the bin at the right of the section *Collider* in the *Inspector*.
+It stands upright now. Make it golden the way you made the bricks: *New material from stock …*, this time `gold_hammered`, then the bucket of paint. Go back to the tab *Inspector*.
+
+The coin shall not stop anybody: press the bin at the right of the section *Collider* in the *Inspector*.
 
 What a thing does is said by its components, and you can write your own. Press *+ Component* at the bottom of the *Inspector*, then *New script*, write `coin` and press Enter. The panel *Scripts* opens with an almost empty script. Click into it, press Ctrl+A and put this in its place:
 
@@ -122,7 +124,7 @@ For many things you need no script. Select `door`, press *+ Component*, write `d
 
 ## 9. Show how many
 
-Open *Window* › *Screens*. Click the list *Screen* at the top, choose *Health …* and call it `hud`. It has a heart, a bar for the health and a number of coins. This game has no health: click `heart` in the list of blocks and press Delete, then `health` and Delete. Click `coins` and write `{coins} of 3` as its *text*. What stands in braces is filled in by the game. Press Ctrl+S.
+Open *Window* › *Screens*. Click the list *Screen* at the top, choose *Health …* and call it `hud`. It has a heart, a bar for the health and a number of coins. This game has no health: click `health` in the list of blocks and press Delete, then `heart` and Delete. Click `coins` and write `{coins} of 3` as its *text*. What stands in braces is filled in by the game. Press Ctrl+S.
 
 The scene has to show it. *File* › *Open the script of the scene* opens `scripts/start.luau`. Put this above the line `local function again()`, and save:
 

@@ -464,8 +464,10 @@
   {"key": "F5"},
   {"wait": 60},
   {"wait": 60},
+  {"panel": "game"},
+  {"wait": 10},
   {"run": "window.full"},
-  {"wait": 60},
+  {"wait": 240},
   {"shot": "cache/editor/test/first_end.png"},
   {"run": "window.full"},
   {"wait": 30},
@@ -506,7 +508,7 @@
   {"click": {"element": "2 errors", "kind": "text"}},
   {"wait": 20},
   {"click": "scripts/components/coin.luau:12"},
-  {"wait": 20},
+  {"wait": 300},
   {"shot": "cache/editor/test/first_error.png"},
   {"wait": 20},
   {"key": "Shift+End"},
@@ -553,5 +555,6 @@
   {"await": "What to build"},
   {"click": {"element": "Only check", "kind": "button", "inside": "Build"}},
   {"await": "Everything is fine"},
+  {"wait": 300},
   {"shot": "cache/editor/test/first_build.png"}
 ]
