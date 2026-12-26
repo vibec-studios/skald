@@ -37,7 +37,7 @@ float2 spun(float2 e, float angle) {
 }
 Look put(uint vi, bool haze) {
     Frame* f = pc.f;
-    Part p = pc.parts[pc.lists[pc.cap * 3 + vi / 6]];
+    Part p = pc.parts[WHO(pc.lists[pc.cap * 3 + vi / 6])];
     FxKind* k = kind_of(p);
     float life = p.age / p.life;
     float2 e = Q[vi % 6];
@@ -50,16 +50,15 @@ Look put(uint vi, bool haze) {
     float size = max(p.size * size_over(k, life), 1e-5);
     float4 c = half4_of(p.tint) * color_over(k, life);
 #ifdef RASTER
-    float4 heart = mul(f->vp, float4(p.pos, 1));
-    float share = weight_of(k) > 0 ? share_of_layers() * worth(p, k, size, d, heart.w) : 1;
+    uint held = pc.lists[pc.cap * 3 + vi / 6] >> 18;
+    float share = float(held & 127) / 127, stay = float(held >> 7) / 127;
     o.dense = 1;
+    if (stay <= 0) return o;
     if (share < 1) {
-        float stay = stays(frac(p.turn * 7.193), share);
-        if (stay <= 0) return o;
         if (k->look == L_SMOKE) o.dense = min(1 / share, DENSEST);
         else c.a = closer(c.a, share);
-        c.a *= stay;
     }
+    c.a *= stay;
 #endif
     float px = size / (pixel_size(f) * d);
     bool streak = k->stretch > 0;

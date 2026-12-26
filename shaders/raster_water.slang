@@ -68,6 +68,7 @@ struct Sheet {
     [[vk::location(2)]] float3 normal: NORMAL;
     [[vk::location(3)]] float2 uv: UV;
     [[vk::location(4)]] nointerpolation uint pool: POOL;
+    [[vk::location(5)]] float rim: RIM;
 };
 
 [shader("vertex")]
@@ -84,12 +85,14 @@ Sheet face_vs(uint vi: SV_VertexID, uint ii: SV_InstanceID) {
         o.flow = 0;
         o.normal = float3(0, 1, 0);
         o.uv = p;
+        o.rim = 1;
     } else {
         Bank b = bank_at(min(a.first + c.y * a.rows * (SIDE + 1), a.last) + c.x);
         o.world = b.pos;
         o.flow = float4(b.flow, b.steep, b.turb);
         o.normal = b.normal;
         o.uv = b.uv;
+        o.rim = b.rim;
     }
     o.pos = PLACED(mul(f.vp, float4(o.world, 1)));
     return o;
@@ -130,13 +133,15 @@ float4 face_fs(Sheet v): SV_Target {
     } else {
         r = ripples(v.world.xz - float2(.62, .21) * t, AHEAD, v.world.xz + float2(.17, .43) * t, ASIDE, wide);
     }
+    if (v.rim < min(r.z, 1) * .55) discard;
     float2 slope = r.xy * strong * (1 - steep * .7);
     float3 n = normalize(normalize(v.normal) + float3(-slope.x, 0, -slope.y));
     float way = bed > 0 ? f.near / bed - f.near / v.pos.z : 1e3;
     float shore = smoothstep(.16, 0, way * dist * v.pos.z / f.near * down) * smoothstep(.3, .55, r.z);
     shore *= .1 + min(speed, 2) * .34 + w.waves * .3;
     float fast = smoothstep(.06, .45, steep + (r.z - .5) * .2) * 1.15 + smoothstep(1.2, 3.5, speed) * .35;
-    float foam = froth(saturate((shore + fast + v.flow.w * 1.1) * w.foam), r.z, wide);
+    fast = (fast + v.flow.w * 1.1) * smoothstep(.1, 1, v.rim);
+    float foam = froth(saturate((shore + fast) * w.foam), r.z, wide);
     return float4(oct_enc(n), foam, float(v.pool) + 1);
 }
 
