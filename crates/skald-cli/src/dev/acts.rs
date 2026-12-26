@@ -25,8 +25,11 @@ impl Dev {
     pub(super) fn others(&mut self) -> Vec<Request> {
         std::mem::take(&mut self.held)
     }
-    pub fn refuse(&mut self, why: &str) {
-        for r in self.others() {
+    pub fn is_asked(&self) -> bool {
+        !self.held.is_empty()
+    }
+    pub fn refuse(&mut self, names: &[&str], why: &str) {
+        for r in if names.is_empty() { self.others() } else { self.asked_live(names) } {
             let e = anyhow!("'{}' {why}", r.cmd);
             r.answer(Err(e), Instant::now());
         }
