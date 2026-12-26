@@ -21,6 +21,7 @@ mod stage;
 mod state;
 mod submit;
 mod table;
+#[cfg(test)]
 mod weak;
 
 use anyhow::Result;
