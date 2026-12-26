@@ -77,3 +77,10 @@ impl RayImages {
         all.into_iter().for_each(|i| g.destroy_image(i));
     }
 }
+
+#[test]
+fn a_picture_that_is_missing_is_none() {
+    let r = Read::plain(7);
+    assert_eq!(r.normal, 7);
+    assert_eq!([r.albedo, r.material, r.emissive, r.around, r.mirror, r.sun], [u32::MAX; 6]);
+}

@@ -19,8 +19,6 @@ use trace::{From, Place, Reach, Turn, Value};
 const MANY: usize = 4096;
 const NONE: u32 = u32::MAX;
 const MADE: u32 = 1;
-const GUARDS: [(&str, &str); 5] =
-    [("glass_mask", "glass_depth"), ("trail_tex", "trail_size"), ("aux", "mode"), ("extra", "mode"), ("dst2", "mode")];
 
 pub(super) struct Shader {
     pub name: String,
@@ -47,15 +45,6 @@ impl Shader {
             Value::Addr(_) | Value::Lost(_) => true,
         };
         [self.all.len(), self.all.iter().filter(|r| is_lost(&r.value)).count()]
-    }
-}
-impl Reach {
-    fn is_none(&self, n: u32) -> bool {
-        n == NONE || n == 0 && self.binding == 0 && !self.solid
-    }
-    fn is_guarded(&self) -> bool {
-        let name = self.value.place().map_or("", |p| &p.name);
-        GUARDS.iter().any(|(what, by)| *what == name && self.near.iter().any(|n| n == by))
     }
 }
 impl Display for Value {
@@ -85,8 +74,7 @@ impl Display for Place {
             From::Lost(_) => write!(f, "?")?,
         }
         write!(f, "+{}", self.add)?;
-        self.each.iter().try_for_each(|n| write!(f, "+{}k", n.0))?;
-        if self.name.is_empty() { Ok(()) } else { write!(f, " {}", self.name) }
+        self.each.iter().try_for_each(|n| write!(f, "+{}k", n.0))
     }
 }
 
@@ -110,13 +98,10 @@ pub(super) fn check(s: &mut State, c: vk::CommandBuffer) {
             }
         }
     }
-    for (shader, r, n, _) in found.iter().filter(|f| f.3 && f.1.is_none(f.2) && !f.1.asked) {
-        s.doubts.insert(format!("{} {} is {}", shader.name, r.value, if *n == NONE { "NONE" } else { "0" }));
-    }
     let right: HashSet<_> =
         found.iter().filter(|f| s.shown(f.1, f.2, f.3).is_none()).map(|f| (&f.0.name, &f.1.value, f.2)).collect();
     for (shader, r, n, many) in &found {
-        let unused = *n == 0 && (r.asked || r.is_guarded()) || right.contains(&(&shader.name, &r.value, *n));
+        let unused = *n == 0 && r.asked || right.contains(&(&shader.name, &r.value, *n));
         if let Some(why) = s.shown(r, *n, *many).filter(|_| !unused) {
             let (name, table) = (&shader.name, r.binding);
             wrong.push(format!("{name} reaches for picture {n} of table {table} at {}: {why}", r.value));
@@ -125,7 +110,7 @@ pub(super) fn check(s: &mut State, c: vk::CommandBuffer) {
     if games {
         let image = |table, n| Some(s.views.get(&s.shown.get(&(table, n))?.0)?.image);
         let made: Vec<_> = found.iter().filter(|f| f.1.binding == MADE).filter_map(|f| image(MADE, f.2)).collect();
-        let read = Reach { binding: 0, solid: false, whole: false, value: Value::Fixed(0), asked: true, near: vec![] };
+        let read = Reach { binding: 0, solid: false, whole: false, value: Value::Fixed(0), asked: true };
         let others = s.offered.iter().chain(&s.finished).filter(|n| image(0, **n).is_none_or(|i| !made.contains(&i)));
         for (n, why) in others.filter_map(|n| Some((n, s.shown(&read, *n, true)?))) {
             wrong.push(format!("a shader of the game can reach for picture {n}: {why}"));
@@ -166,9 +151,9 @@ impl State {
         }
     }
     fn shown(&self, r: &Reach, n: u32, many: bool) -> Option<String> {
-        if r.is_none(n) {
-            let why = || format!("that means there is none, and the shader only asks for {}", r.near.join(", "));
-            return (!r.asked && !many && !r.is_guarded()).then(why);
+        let none = n == NONE || n == 0 && r.binding == 0 && !r.solid;
+        if none {
+            return (!r.asked && !many).then(|| "that means there is none, and the shader does not ask".into());
         }
         let Some((view, want)) = self.shown.get(&(r.binding, n)) else {
             return Some("nothing was ever put there".into());

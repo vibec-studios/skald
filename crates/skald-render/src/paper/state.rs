@@ -4,7 +4,7 @@ use super::{
 };
 use skald_gpu::{Gpu, vk};
 use std::{
-    collections::{BTreeMap, BTreeSet, HashMap, HashSet},
+    collections::{BTreeMap, HashMap, HashSet},
     sync::{
         Arc, LazyLock, Mutex, MutexGuard, PoisonError, Weak,
         atomic::{AtomicU64, Ordering},
@@ -91,7 +91,6 @@ pub(super) struct State {
     pub shaders: HashMap<u64, Vec<Arc<Shader>>>,
     pub tried: usize,
     pub given: usize,
-    pub doubts: BTreeSet<String>,
     pub offered: Vec<u32>,
     pub finished: Vec<u32>,
     pub store: Store,
