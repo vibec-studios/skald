@@ -44,7 +44,7 @@ if (engine / "player").is_dir():
 else:
     skald = engine / "target/fast/skald.exe"
     run("skald", skald, "--version")
-    env["PATH"] += ";" + os.environ["PATH"]
+    env["PATH"] += f";{temp / 'runtime'};" + os.environ["PATH"]
 run("new", skald, "new", "meadow", "--kind", "topdown2d", at=work)
 game = work / "meadow"
 run("build", skald, "build", at=game, limit=3400)
