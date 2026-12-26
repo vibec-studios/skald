@@ -197,9 +197,6 @@ impl Editor {
                     self.toasts.add(Tone::Good, format!("Saved {}", s.files.join(", ")));
                     log::info!("Saved {}", s.files.join(", "));
                 }
-                if s.files.iter().any(|f| !f.starts_with("scenes/")) {
-                    self.library.again();
-                }
             }
             Err(e) => {
                 log::error!("{e:#}");
