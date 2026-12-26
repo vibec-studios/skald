@@ -37,7 +37,8 @@ $plan | ConvertTo-Json | Set-Content "$place\plan.json" -Encoding utf8
 
 New-Item -ItemType Directory -Force "$place\runtime" | Out-Null
 foreach ($folder in 'System32', 'SysWOW64') {
-    foreach ($file in Get-ChildItem "$env:SystemRoot\$folder\*" -Include 'vcruntime140*.dll', 'msvcp140*.dll') {
+    $found = Get-ChildItem "$env:SystemRoot\$folder\*" -Include 'vcruntime140*.dll', 'msvcp140*.dll' -Exclude '*_clr*'
+    foreach ($file in $found) {
         takeown /F $file.FullName /A | Out-Null
         icacls $file.FullName /grant '*S-1-5-32-544:F' /Q | Out-Null
         if ($folder -eq 'System32') { Copy-Item $file.FullName "$place\runtime" }
