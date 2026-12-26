@@ -14,9 +14,11 @@ jobs:
   picture:
     name: Displays on light and dark
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - id: tools
         uses: ./.github/actions/setup
       - id: engine
