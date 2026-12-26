@@ -92,7 +92,9 @@ pub(super) fn make(shelf: &Shelf, own: &mut Own) -> Result<()> {
     if any(|d| d.screen || d.draw) {
         let step = "[shader(\"compute\")] [numthreads(8, 8, 1)]\nvoid own_screens(uint3 id: SV_DispatchThreadID) { \
                     screen_step(id.xy); }\n";
-        own.made.insert("own_screens.slang".into(), twin("own_screen_step.slang") + step);
+        let text = twin("own_screen_step.slang") + step;
+        own.made.insert("own_screens_blind.slang".into(), format!("#define OWN_BLIND\n{text}"));
+        own.made.insert("own_screens.slang".into(), text);
     }
     if any(|d| d.light) {
         let of = "#define OWN_LIGHT\n#include \"composite.slang\"\n";

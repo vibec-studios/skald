@@ -8,6 +8,7 @@ use super::{
     Counts, effects,
     geometry::Geometry,
     raster::{Raster, Smooth},
+    screens::Screens,
     volumes,
 };
 use crate::{Quality, Resources, View};
@@ -53,6 +54,7 @@ impl Passes {
             |_| true,
             |pl| {
                 smoke(pl, true);
+                Screens::new(pl, false);
                 Raster::steps(pl).and(Smooth::new(pl)).map(drop)
             },
         )?;
@@ -63,6 +65,7 @@ impl Passes {
             |_| true,
             |pl| {
                 smoke(pl, false);
+                Screens::new(pl, true);
                 let geometry = Geometry::new(gpu, pl)?;
                 RayPasses::new(gpu, pl, geometry).map(drop)
             },
@@ -124,7 +127,7 @@ const LIGHT: [&str; 17] = [
     "framegen.slang",
     "hzb.slang",
     "morph.slang",
-    "own_screens.slang",
+    "own_screens_blind.slang",
     "post.slang",
     "post_debug.slang",
     "skin.slang",

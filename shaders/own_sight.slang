@@ -29,6 +29,7 @@ own::Hit own_look(Frame* f, float3 from, float3 dir, float far) {
     if (!own_aimed(from, dir, far)) return h;
     h.distance = far;
     h.world = from + dir * far;
+#ifndef OWN_BLIND
     RayQuery<RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES> q;
     RayDesc r;
     r.Origin = from;
@@ -61,13 +62,18 @@ own::Hit own_look(Frame* f, float3 from, float3 dir, float far) {
     h.normal = dot(n, dir) > 0 ? -n : n;
     float3 c = f->materials[i->materials[slot]].mean;
     h.color = land ? c : lerp(c, c * i->tint.rgb, i->tint.a);
+#endif
     return h;
 }
 bool own_free(Frame* f, float3 from, float3 to) {
     float3 d = to - from;
     float far = length(d);
     if (!own_aimed(from, d, far)) return true;
+#ifdef OWN_BLIND
+    return true;
+#else
     return !shadowed(f, from, d, .0005, far - .001, 1);
+#endif
 }
 float own_feel(float3 from, float3 dir, float far) {
     if (!own_aimed(from, dir, far)) return -1;

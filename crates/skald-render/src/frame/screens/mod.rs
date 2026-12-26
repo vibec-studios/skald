@@ -45,22 +45,23 @@ fn known(i: &Instance) -> u32 {
     i.id & 0xff_ffff | (i.mark as u32) << 24
 }
 pub struct Screens {
+    rays: bool,
     pipe: Option<Pipe>,
     was: [Option<Image>; 2],
     pictures: Pictures,
     watch: Watch,
 }
-fn pipe(pl: &mut Pipelines) -> Option<Pipe> {
-    let file = "own_screens.slang";
+fn pipe(pl: &mut Pipelines, rays: bool) -> Option<Pipe> {
+    let file = if rays { "own_screens.slang" } else { "own_screens_blind.slang" };
     pl.own().made.contains_key(file).then(|| pl.compute(file, "own_screens"))
 }
 impl Screens {
-    pub fn new(pl: &mut Pipelines) -> Self {
-        Self { pipe: pipe(pl), was: [None, None], pictures: Pictures::default(), watch: Watch::default() }
+    pub fn new(pl: &mut Pipelines, rays: bool) -> Self {
+        Self { rays, pipe: pipe(pl, rays), was: [None, None], pictures: Pictures::default(), watch: Watch::default() }
     }
     pub fn want(&mut self, pl: &mut Pipelines) -> Result<()> {
         if self.pipe.is_none() {
-            self.pipe = pipe(pl);
+            self.pipe = pipe(pl, self.rays);
             if self.pipe.is_some() {
                 pl.refresh()?;
             }
@@ -89,10 +90,12 @@ impl Screens {
         }
         let after = at == ScreenAt::After;
         let ldr = &x.t.full.ldr;
-        let (img, to) = if after { (&**ldr, ldr.compute()) } else { (&x.t.hdr[x.cur], &x.t.hdr[x.cur]) };
+        let hdr = &x.t.hdr[x.cur];
+        let apart = x.t.made.as_ref().filter(|_| !after);
+        let (img, to) = if after { (&**ldr, ldr.compute()) } else { (hdr, apart.unwrap_or(hdr)) };
         let [w, h] = [img.w(), img.h()];
         let was = &mut self.was[after as usize];
-        let draws = mine().any(|s| s.1.picture.is_none());
+        let draws = apart.is_none() && mine().any(|s| s.1.picture.is_none());
         if draws && was.as_ref().is_none_or(|i| [i.w(), i.h()] != [w, h] || i.format != img.format) {
             *was = Some(cmd.gpu.image(&ImageDesc::d2("before screen", img.format, w, h).storage())?);
         }
@@ -149,14 +152,18 @@ impl Screens {
                 });
                 continue;
             }
-            let Some(was) = self.was[after as usize].as_ref() else { continue };
+            let Some(was) = apart.map(|_| img).or(self.was[after as usize].as_ref()) else { continue };
             cmd.scope_as(&title("screen", &s.name), |cmd| {
                 for turn in 0..turns {
-                    cmd.blit(img, was);
+                    if apart.is_none() {
+                        cmd.blit(img, was);
+                    }
                     cmd.sampled(&[was]).storage(&[to]);
                     cmd.dispatch_px(x.pl.get(pipe), &Push { image: was.tex, turn, ..all }, w, h);
                     if after {
                         ldr.done(cmd);
+                    } else if apart.is_some() {
+                        cmd.blit(to, img);
                     }
                 }
             });

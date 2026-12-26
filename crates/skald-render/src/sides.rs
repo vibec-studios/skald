@@ -142,6 +142,9 @@ impl Renderer {
             pl.refresh()?;
             return Err(e);
         }
+        if !self.gpu.draws_with_rays() {
+            shelf.left_out(&old).into_iter().for_each(|said| log::warn!("{said}"));
+        }
         self.res.set_shaders(shelf);
         Ok(())
     }

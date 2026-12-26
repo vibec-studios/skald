@@ -1,6 +1,6 @@
 use super::With;
 use crate::{
-    AIR_CLOUDS, AIR_SKY,
+    AIR_CLOUDS, AIR_SKY, ScreenAt,
     frame::{Common, Ctx, figures, raster::Raster},
 };
 use anyhow::Result;
@@ -24,6 +24,8 @@ impl Raster {
         self.near(w.gpu, cmd, x)?;
         self.lamps(cmd, x, &mut p.lamps);
         self.shade(cmd, x, w.quality, w.task.far.at)?;
+        let visible = self.lists.visible.addr;
+        p.screens.record(cmd, x, ScreenAt::Solid, visible)?;
         if let Some((stars, n)) = p.weather.night(x) {
             self.stars(cmd, x, stars, n);
         }
@@ -33,7 +35,7 @@ impl Raster {
         p.volumes.record(cmd, x, &w.res.volumes)?;
         self.veils(cmd, x, (&p.volumes, &*w.fx), (&p.lamps, w.quality.fog));
         p.haze.record(cmd, x, w.fx, &p.glass, false)?;
-        Ok(())
+        p.screens.record(cmd, x, ScreenAt::Before, visible)
     }
     fn above(&self, cmd: &mut Cmd, x: &Ctx, p: &mut Common, w: &With) {
         let on = x.v.air.gpu.on;

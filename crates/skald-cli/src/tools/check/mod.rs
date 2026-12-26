@@ -91,6 +91,16 @@ fn shaders(root: &Workspace, a: &Assets, err: &mut Errors) -> Result<()> {
     err.extend(all.into_iter().filter_map(Result::err).map(|e| format!("{e:#}")));
     Ok(())
 }
+fn plain(shelf: &Shelf) -> Option<String> {
+    let all = shelf.needs_rays();
+    (!all.is_empty()).then(|| {
+        format!(
+            "Hint: graphics cards without ray tracing, like the chip in many laptops, draw without these shaders of the \
+             game: {}. What they belong to looks plain there. SKALD_AS=uhd skald play shows it",
+            all.join(", ")
+        )
+    })
+}
 pub fn hints(root: &Workspace, game: &str) -> Result<Vec<String>> {
     let a = Assets::open(root, game)?;
     let mut v = length::long_files(&a, game);
@@ -101,6 +111,7 @@ pub fn hints(root: &Workspace, game: &str) -> Result<Vec<String>> {
     v.extend(cars::hints(&a));
     v.extend(marks::hints(&a));
     v.extend(effects::hints(&a));
+    v.extend(plain(&Shelf::load(&a.shaders())));
     v.extend(modules::hints(&a, &Sounds::find(&a)));
     let smoke = a.volumes()?.into_iter().map(|n| format!("volumes/{n}.vol"));
     v.extend(

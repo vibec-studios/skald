@@ -57,7 +57,7 @@ impl Common {
             editor: editor::Editor::new(gpu, pl)?,
             snap: Default::default(),
             compute: compute::Compute::new(pl),
-            screens: screens::Screens::new(pl),
+            screens: screens::Screens::new(pl, rays),
         })
     }
 }

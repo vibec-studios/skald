@@ -688,7 +688,7 @@ Each of these takes a place in the picture, `p.uv` for this pixel:
 
 Glass, water and particles are in the picture, but not in these: they belong to what is solid behind them.
 
-A card without ray tracing keeps less about each pixel. `base_at` is then the finished picture at that place, `metal_at` is 0, `lit_at` is 1, `around_at` and `mirror_at` are the light of the sky from that side. All others are the same.
+A card without ray tracing keeps less about each pixel. `base_at` is then the finished picture at that place, `metal_at` is 0, `lit_at` is 1, `around_at` and `mirror_at` are the light of the sky from that side. All others are the same. `p.ray` finds nothing there, and `p.free` is always true. [What such a card leaves out](#on-a-card-without-ray-tracing) is more than that.
 
 `mark` is how the game tells the picture what a thing means. It costs nothing until a shader asks:
 
@@ -859,6 +859,12 @@ A plain surface is `l.color * (l.sun * l.lit * saturate(dot(l.normal, l.sun_dir)
 Fog and fire come afterwards and lie on top. Sky, water, glass, particles and what a mirror shows keep the light of the engine: a shader with [`water`](#water), [`particle`](#particles) or a [`veil`](#shields-ghosts-and-light) brings them to the same look, and a `[[screen]]` with `at = "before"` covers all of it at once. A scene without such a step runs the engine's own light, with nothing added.
 
 `skald recipe toon --save` is a drawn film with bands, highlights and a rim, `skald recipe hatch --save` a pen drawing with strokes that lie on the surfaces. For large pixels take `skald recipe retro`, it works on the finished picture.
+
+## On a card without ray tracing
+
+The chip in many laptops draws 3D scenes in a [simple way](architecture.md#drawing-without-mesh-shaders). It draws the steps over the whole picture, `[[screen]]` with `at` as `"solid"`, `"before"` or `"after"`, and pictures of their own with `draw`. Everything else keeps the look it has without a shader: materials, decals, water, particles, ribbons and light. A `[[compute]]` stays empty.
+
+`skald check` gives a hint with the names of those shaders, and on such a card the log says it once when the game starts. `SKALD_AS=uhd skald play` [plays such a card](graphics-cards.md#play-an-old-card), so you see the difference on yours. Give each material with a shader a fitting `a`, and let nothing the player has to know depend on a shader alone.
 
 ## Mistakes
 

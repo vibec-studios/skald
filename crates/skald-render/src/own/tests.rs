@@ -212,6 +212,11 @@ fn a_shader_over_the_picture_is_compiled_on_its_own() {
     let s = Shelf::read(vec![file("ink", "float3 screen(Pixel p, Values v) { return p.at(p.uv); }\n")]);
     let o = s.own().unwrap();
     assert!(o.twins.is_empty() && o.made.contains_key("own_screens.slang"));
+    assert!(o.made["own_screens_blind.slang"].starts_with("#define OWN_BLIND\n"));
+    assert_eq!((s.needs_rays().len(), s.left_out(&Shelf::default())), (0, None));
+    let moss = Shelf::read(vec![file("moss", "void surface(inout Surface s, Point p, Values v) {}\n")]);
+    assert_eq!(moss.needs_rays(), ["moss"]);
+    assert!(moss.left_out(&s).unwrap().contains(": moss. What") && moss.left_out(&moss).is_none());
     assert!(o.made["own_check.slang"].contains("own_screen_of") && !o.made["own_check.slang"].contains("own_cell_of"));
     s.fits(Hook::Screen, "ink", &Shade::new()).unwrap();
     let all = |t: &str| ScreenDesc::check_all(&serde_json::from_str::<Vec<ScreenDesc>>(t).unwrap());
