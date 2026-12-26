@@ -24,8 +24,9 @@
 </header>
 <div class="page">
   <nav class="side" aria-label="Documentation">
-    <details open><summary>Contents</summary>{{nav}}</details>
-    <script>if (matchMedia("(max-width: 60rem)").matches) document.querySelector(".side details").open = false;</script>
+    <details open><summary>Contents<script>
+      if (matchMedia("(max-width: 60rem)").matches) document.currentScript.closest("details").open = false;
+    </script></summary>{{nav}}</details>
   </nav>
   <main id="main" tabindex="-1">
     <article>
