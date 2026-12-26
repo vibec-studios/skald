@@ -1,0 +1,1 @@
+scripts/yard.luau:3: scripts of this game read the markers of clips themselves, here at a place where it is not clear which marker is meant. So every clip has the old names and the new ones now, an and on, aus and off, frei and free, drehen_aus and turn_off, and the game goes on as before. To tidy up, use the new names in the scripts, then delete the old markers

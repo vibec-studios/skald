@@ -7,3 +7,4 @@
 - `skald model` makes a coin, a key and a heart to collect, and a lever and a plate to switch something.
 - [From 0.2 to 0.3](https://github.com/{repo}/blob/{commit}/docs/en/upgrade-to-0-3.md) is a new guide for games of an older version. The website and the guides show the editor as it looks today.
 - Repaired: `skald package add` waits up to 30 seconds for a virus scanner. The crowns of trees stay on their trunks in a gust, and shadows of single trees no longer go missing. The figures of all new games can be hit. The window for menus fits on small monitors.
+- `skald upgrade` leaves the markers of clips alone where only your own scripts read them, and puts equal notes together. `skald check` gives a hint where a script waits for a marker that no clip has.

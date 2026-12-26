@@ -48,6 +48,14 @@ pub struct Look {
     pub file: String,
     pub line: u32,
     pub why: String,
+    #[serde(default)]
+    pub also: Vec<String>,
+}
+impl Look {
+    fn text(&self) -> String {
+        let also = if self.also.is_empty() { String::new() } else { format!(" (also {})", self.also.join("; ")) };
+        format!("{}:{}: {}{also}", self.file, self.line, self.why)
+    }
 }
 #[derive(Deserialize, Default)]
 #[serde(default)]
@@ -237,7 +245,7 @@ fn good(order: &Order, told: Told) -> Ended {
         "fetch" => format!("Loaded: {}", told.loaded.join(", ")),
         "upgrade" => {
             lines.extend(told.added.iter().map(|n| format!("Added: the package {n}")));
-            lines.extend(told.look_at.iter().map(|l| format!("{}:{}: {}", l.file, l.line, l.why)));
+            lines.extend(told.look_at.iter().map(Look::text));
             lines.extend((!told.old_files.is_empty()).then(|| format!("As it was before: {}", told.old_files)));
             let open = if told.look_at.is_empty() { "" } else { ", only a few places need you" };
             format!("The game is up to date{open}")

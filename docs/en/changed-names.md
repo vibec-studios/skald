@@ -10,7 +10,7 @@ skald upgrade
 
 In the editor the button *Bring the game up to date* does the same when it opens such a game. If the game also uses something that is a [package](packages.md) now, `skald upgrade --packages` adds that too, and so does the button.
 
-It changes only places where the word has the meaning below, and renames files in `effects/` and `sounds/`. Lines it is not sure about are in `look_at` of the answer. Every file as it was goes to `cache/upgrade/`. Look at the difference, then run `skald check` and `skald test`. Until a game is converted, `skald check`, `skald play`, `skald dev` and `skald build` say so.
+It changes only places where the word has the meaning below, and renames files in `effects/` and `sounds/`. What it is not sure about is in `look_at` of the answer. Every file as it was goes to `cache/upgrade/`. Look at the difference, then run `skald check` and `skald test`. Until a game is converted, `skald check`, `skald play`, `skald dev` and `skald build` say so.
 
 | Where | Old | New |
 |---|---|---|
@@ -28,7 +28,13 @@ It changes only places where the word has the meaning below, and renames files i
 | `skald look --side` | `drei` | `oblique` |
 | File with the saved game of a player | `spielstand.json` | `save.json` |
 
-A mistake shows itself: an unknown `ease` or `side` is an error that lists the allowed words, and `skald check` names effects and sounds that do not exist. Only a marker is a free word. If blows stop hurting after the change, look for `name = "an"` in `anims/`.
+A mistake shows itself: an unknown `ease` or `side` is an error that lists the allowed words, and `skald check` names effects and sounds that do not exist. Only a marker is a free word, and `skald check` gives a hint where a script waits for one that no clip has.
+
+## Markers that your scripts read
+
+The engine reads markers only for the fighters of `skald/combat`, `skald/ai`, `skald/ability` and `skald/shooter`. A game that uses none of these keeps all its markers as they are, they are words of its own.
+
+In the other games `skald upgrade` renames all markers or none. It renames them if it finds every place in the scripts that asks for one: `ev.name == "an"`, `local n = ev.name` and then `n == "an"`, `on("clip:an", …)`, `["until"] = "an"`. If a script takes the name elsewhere, for example into a function of yours or as the key of a table, the scripts stay as they are, and each clip gets the new marker beside the old one, at the same time. The game goes on as before, and one line in `look_at` says so. To tidy up, use the new names in the scripts, then delete the old markers. `skald check` names what you missed.
 
 ## The main figure
 

@@ -8,7 +8,7 @@ use skald_core::{
     script::all_std,
 };
 use skald_packages::lacks::{Thing, lacks};
-use skald_upgrade::{Back, Look, Plan, Start, files, plan, recover, write};
+use skald_upgrade::{Back, Look, Plan, Start, files, heaps, plan, recover, write};
 use std::{
     cell::RefCell,
     path::{Path, PathBuf},
@@ -146,7 +146,7 @@ fn keep(root: &Workspace, dir: &Path) -> PathBuf {
 }
 fn answer(plan: &Plan, look_at: Vec<Look>, mut more: Value) -> Value {
     more["changed"] = plan.changes.iter().map(|c| c.new.as_str()).collect();
-    more["look_at"] = json!([&plan.look_at[..], &look_at[..]].concat());
+    more["look_at"] = json!(heaps(&[&plan.look_at[..], &look_at[..]].concat()));
     more
 }
 

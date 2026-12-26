@@ -1,4 +1,4 @@
-use super::{Told, list::*, note};
+use super::{Told, list::*, marks, note};
 use crate::text::{Edits, Entry, Page, Span, each, elements};
 use anyhow::Result;
 
@@ -35,6 +35,9 @@ pub fn words(page: &mut Page, told: &Told) -> Result<()> {
             None => notes.extend(note(said, told).filter(|_| !known(key, above)).map(|why| (at.start, why))),
         }
     });
+    if told.both {
+        marks::doubled(page, &mut edits);
+    }
     if told.fights {
         sounds(page).into_iter().for_each(|(at, new)| edits.put(at, new));
     }
@@ -64,7 +67,7 @@ fn turned(key: &str, above: &str, said: &str, told: &Told) -> Option<String> {
     if key == "ease" {
         new = new.or(self::new(EASE, said));
     }
-    if (above, key) == ("event", "name") && told.fights {
+    if (above, key) == ("event", "name") && told.fights && !told.both {
         new = new.or(self::new(MARKS, said));
     }
     if effect {
@@ -84,6 +87,6 @@ fn turned(key: &str, above: &str, said: &str, told: &Told) -> Option<String> {
     let own = told.names.contains(name) || !told.names.contains(front);
     (!own).then(|| format!("{front}{}{}", WEAPON.1, &said[name.len()..]))
 }
-fn known(key: &str, above: &str) -> bool {
+pub fn known(key: &str, above: &str) -> bool {
     OTHER_KEYS.contains(&key) || key == "name" && above != "event"
 }
