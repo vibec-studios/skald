@@ -40,6 +40,9 @@ impl Phys {
         }
     }
     pub fn car_trip(&self, id: u32, d: &CarDesc, t: &Trip, soft: &dyn Fn(u32) -> bool) -> Option<Stopped> {
+        if crate::FLAT {
+            return None;
+        }
         if t.dt < 1e-5 {
             return None;
         }

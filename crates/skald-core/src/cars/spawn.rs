@@ -65,6 +65,7 @@ impl World {
         self.open_streets()
     }
     pub(crate) fn motorize(&mut self, id: u32, d: &EntityDesc) -> Result<()> {
+        ensure!(!crate::FLAT, "cars are 3D, and this program plays 2D scenes only");
         let name = d.car.as_deref().unwrap_or_default();
         let make = self
             .scene

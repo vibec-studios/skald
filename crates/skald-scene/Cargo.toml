@@ -4,6 +4,8 @@ version.workspace = true
 license.workspace = true
 repository.workspace = true
 edition.workspace = true
+[features]
+flat = []
 [dependencies]
 skald-2d.workspace = true
 skald-drive.workspace = true
