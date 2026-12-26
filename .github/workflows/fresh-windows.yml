@@ -1,0 +1,44 @@
+name: Fresh Windows
+run-name: Fresh Windows, ${{ inputs.old || 'v0.2.2' }} beside ${{ inputs.new || 'nightly' }}
+on:
+  workflow_dispatch:
+    inputs:
+      hub:
+        description: Release of the Hub
+        default: v0.1.1
+      old:
+        description: Release of Skald the user already has
+        default: v0.2.2
+      new:
+        description: Release of Skald that comes beside it
+        default: nightly
+  push:
+    branches: [try-fresh-windows]
+permissions:
+  contents: read
+concurrency:
+  group: fresh-windows-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  HUB: ${{ inputs.hub || 'v0.1.1' }}
+  OLD: ${{ inputs.old || 'v0.2.2' }}
+  NEW: ${{ inputs.new || 'nightly' }}
+jobs:
+  story:
+    name: A new user with the published files
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: From the first download to the last uninstaller
+        shell: pwsh
+        run: ./scripts/ci/fresh/start.ps1
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fresh-windows
+          path: C:\Users\Public\fresh\out
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,0 +1,36 @@
+import json
+import sys
+import traceback
+from pathlib import Path
+
+import drawn
+import hub
+import leaving
+import lifting
+import making
+from tell import HERE, Report
+
+plan = json.loads((HERE / "plan.json").read_text("utf8"))
+r = Report()
+trip = hub.Trip(r, plan, Path.home())
+PARTS = [
+    ("1. The Hub is loaded and installed", hub.setup),
+    (f"2. Skald {plan['old']} and the first games", making.old_games),
+    (f"3. Skald {plan['new']} beside it", lifting.beside),
+    ("4. The old game in the new editor", lifting.in_the_editor),
+    ("5. The old game through the Hub", lifting.through_the_hub),
+    ("6. A new game, a few clicks, a finished game", making.new_game),
+    ("7. The same with a card drawn by the processor", drawn.windows),
+    ("8. Everything is removed", leaving.leave),
+]
+for name, part in PARTS:
+    r.part(name)
+    try:
+        part(trip)
+    except Exception as e:
+        traceback.print_exc()
+        r.check(False, "This part could not go on", f"{type(e).__name__}: {e}")
+    r.write()
+    sys.stdout.flush()
+print(f"\n{r.bad} wrong")
+sys.exit(min(r.bad, 1))
