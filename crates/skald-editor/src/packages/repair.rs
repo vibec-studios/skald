@@ -9,7 +9,7 @@ use crate::{
     theme::{self, icons},
     toast::Tone,
 };
-use egui::{Align, Button, Layout, Rect, RichText, Ui, UiBuilder, pos2, vec2};
+use egui::{Align, Button, Frame, Label, Layout, Rect, RichText, Sense, Stroke, Ui, UiBuilder, pos2, vec2};
 use skald_packages::{lacks::named, moved};
 use std::{
     collections::BTreeSet,
@@ -95,6 +95,20 @@ pub fn below(ui: &mut Ui, cx: &mut Cx, message: &str, all: Rect, y: f32) {
         }
         _ => {}
     }
+}
+pub fn note(ui: &mut Ui, cx: &mut Cx) {
+    let packages = &cx.ed.projects.packages;
+    let Some(text) = cx.ed.problem.clone().or(packages.hint().cloned()) else { return };
+    let (Some(repair), is_hint) = (packages.repair(&text), cx.ed.problem.is_none()) else { return };
+    let line = Stroke::new(1.0, theme::BAD);
+    Frame::new().fill(theme::POPUP).stroke(line).corner_radius(6).inner_margin(12).show(ui, |ui| {
+        ui.add(Label::new(RichText::new(format!("{}  {text}", icons::WARNING)).color(theme::BRIGHT)).wrap());
+        ui.add_space(8.0);
+        let size = vec2(ui.available_width().min(WIDE), HIGH);
+        let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
+        banner(ui, cx, &repair, rect, is_hint);
+    });
+    ui.add_space(22.0);
 }
 pub fn banner(ui: &mut Ui, cx: &mut Cx, repair: &Repair, rect: Rect, is_hint: bool) {
     let line = UiBuilder::new().max_rect(rect).id_salt("repair").layout(Layout::left_to_right(Align::Center));

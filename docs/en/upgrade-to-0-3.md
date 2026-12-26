@@ -8,7 +8,7 @@ Make a copy of the folder of the game first, or commit it. Skald keeps the old f
 
 ## With the editor
 
-Open the game in the new editor. If it needs something, it says so in the picture:
+Open the game in the new editor. If it needs something, it says so on the page *Start* and in the picture of the scene:
 
 - *Bring the game up to date* does everything of the next section.
 - *Add the package platformer*, or another name, appears if the game only lacks a [package](packages.md).
