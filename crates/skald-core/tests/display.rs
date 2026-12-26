@@ -78,3 +78,27 @@ fn a_part_that_scrolls_does_not_cut_the_strokes_of_its_first_line() {
     let [left, top, right, bottom] = clips[0];
     assert!(left <= 98.0 && top <= 98.0 && right >= 402.0 && bottom >= 302.0, "{clips:?}");
 }
+#[test]
+fn letters_have_the_edge_the_game_asks_for() {
+    let script = "function draw()
+            ui:text(100, 100, 'Coins')
+            ui:text(100, 300, 'None', { outline = 0 })
+            ui:text(100, 500, 'Strong', { outline = 0.1 })
+        end";
+    let edges = |name: &str, look: &str| {
+        let font = ("../../cache/cooked/font.json", include_str!("../../../assets/font.json"));
+        let a = game(name, &[font, ("scenes/s.toml", ""), ("scripts/s.luau", script), ("ui.toml", look)]);
+        let mut g = Game::new(&a, "s", Default::default()).unwrap();
+        g.tick(&a, frame(), [1920, 1080]).unwrap();
+        let w = g.world.borrow();
+        let all = |from: f32| {
+            let row = w.ui.items.iter().filter(|i| (from..from + 200.0).contains(&i.rect[1]));
+            row.map(|i| i.edge).fold(0.0, f32::max)
+        };
+        [all(0.0), all(200.0), all(400.0)]
+    };
+    let old = edges("letters_old", "");
+    assert!(old[0] == 0.0 && old[1] == 0.0 && old[2] > 0.0, "{old:?}");
+    let new = edges("letters_new", "text_outline = 0.04");
+    assert!(new[0] > 0.0 && new[1] == 0.0 && new[0] < new[2], "{new:?}");
+}

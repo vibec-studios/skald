@@ -1,3 +1,4 @@
+use crate::gpu_types::MeshGpu;
 use std::collections::BTreeMap;
 
 pub const NONE: u32 = u32::MAX;
@@ -33,6 +34,17 @@ pub struct Book {
 impl Book {
     pub fn new() -> Self {
         Self { gaps: [(0, PAGES as u32)].into(), ..Default::default() }
+    }
+    pub fn take_in(&mut self, m: &mut MeshGpu, spans: Vec<[u32; 2]>, needs: Vec<u32>) -> Option<u32> {
+        let first = self.add(spans, needs);
+        match first {
+            Some(first) => m.page_first = first,
+            None => (m.node_count, m.page_count) = (0, 0),
+        }
+        first
+    }
+    pub fn let_go(&mut self, m: &MeshGpu) {
+        self.remove(m.page_first, m.page_count);
     }
     pub fn add(&mut self, spans: Vec<[u32; 2]>, needs: Vec<u32>) -> Option<u32> {
         let n = spans.len() as u32;
@@ -222,6 +234,23 @@ mod tests {
         assert_eq!(chain(&mut b, 3), f);
         b.touch(f + 2, 2.0, 2, &mut want);
         assert_eq!(want.len(), 3);
+    }
+
+    #[test]
+    fn a_mesh_without_room_takes_no_pages_of_others_with_it() {
+        let mut b = Book::new();
+        b.grow();
+        let first = chain(&mut b, 5);
+        let mut large = MeshGpu { page_count: PAGES as u32, node_count: 9, ..bytemuck::Zeroable::zeroed() };
+        assert_eq!(b.take_in(&mut large, vec![[0; 2]; PAGES], vec![]), None);
+        assert_eq!(large.node_count, 0);
+        b.let_go(&large);
+        assert_eq!(b.owner(first + 4), Some(first));
+        assert_eq!(chain(&mut b, 3), first + 5);
+        let mut small = MeshGpu { page_count: 2, node_count: 1, ..bytemuck::Zeroable::zeroed() };
+        assert_eq!(b.take_in(&mut small, vec![[0; 2]; 2], vec![]), Some(first + 8));
+        b.let_go(&small);
+        assert_eq!((b.owner(first + 8), b.owner(first + 7)), (None, Some(first + 5)));
     }
 
     #[test]

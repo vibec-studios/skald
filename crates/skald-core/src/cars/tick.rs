@@ -152,6 +152,9 @@ impl Garage {
         }
     }
     pub(super) fn show(&mut self, w: &mut World) {
+        if crate::FLAT {
+            return;
+        }
         for (id, v) in &mut self.cars {
             let (real, (pos, rot)) = ((v.car.s.pos, v.car.s.rot), v.pose());
             let Some(e) = w.get(*id) else { continue };

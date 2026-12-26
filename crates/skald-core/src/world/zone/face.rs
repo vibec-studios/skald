@@ -30,6 +30,9 @@ pub struct ZoneCount {
 
 impl World {
     pub(in crate::world) fn plan_zones(&mut self, a: &Assets) {
+        if crate::FLAT {
+            return;
+        }
         let names = a.outlooks(&self.scene, self.height.as_ref());
         let mut need = Needs::default();
         for (desc, far) in self.scene.zone.clone().into_iter().zip(names) {

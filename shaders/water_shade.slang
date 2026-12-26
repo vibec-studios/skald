@@ -39,7 +39,7 @@ void drown(Frame* f, int2 px, float2 uv, float3 d) {
         Spot s = {};
         s.p = p;
         s.pxm = length(p - f->cam) * pixel_size(f) * 2.2;
-        s.fine = pc.s->tide != nullptr && pc.s->above == pc.s->tide->main && covers(pc.s->tide, p.xz);
+        s.fine = pc.s->moves != 0 && pc.s->above == pc.s->tide->main && covers(pc.s->tide, p.xz);
         float deep = pc.s->eye_level - p.y;
         if (z > 0 && deep > .02) c *= caustics_live(f, s, p, deep, uv, w->waves) * exp(-w->absorb * deep * .7);
         c = murky(f, w, c, d, length(p - f->cam), px, z <= 0);

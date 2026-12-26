@@ -115,7 +115,8 @@ pub fn tools(ui: &mut Ui, cx: &mut Cx, all: &[Entry], e: &Entry, i: &Info) {
     if !e.list {
         if widgets::mini(ui, icons::TEXTBOX, "Rename this table").clicked() {
             let hint = "Files and scripts that use the old name have to change too";
-            cx.ed.prompt = Some(Prompt::new("Rename the table", hint, &e.title, rename));
+            let (id, at) = (e.id, e.at.clone());
+            cx.ed.prompt = Some(Prompt::new("Rename the table", hint, &e.title, move |cx, to| rename(cx, id, &at, to)));
         }
         return;
     }
@@ -159,14 +160,13 @@ fn values(p: &Project, e: &Entry) -> Value {
     let v = if e.at.is_empty() { p.values(e.id).cloned() } else { p.get(e.id, &e.at) };
     v.unwrap_or_default()
 }
-fn rename(cx: &mut Cx, to: &str) {
-    let Some((id, at)) = cx.ed.data.pick.clone() else { return };
+fn rename(cx: &mut Cx, id: ThingId, at: &str, to: &str) {
     let to = quoted(to.trim());
     let done = cx.ed.edit("Rename a table", |p| {
         let i = p.info(id).context("the table is gone")?;
         let whole = at.is_empty();
         let name = |k: &str| if whole { k.to_string() } else { full(&i.key, k) };
-        let (old, new) = (name(if whole { &i.key } else { &at }), name(&to));
+        let (old, new) = (name(if whole { &i.key } else { at }), name(&to));
         if old == new {
             return Ok(());
         }
@@ -174,13 +174,14 @@ fn rename(cx: &mut Cx, to: &str) {
         ensure!(!taken, "{to} already exists");
         headers(p, id, &old, &new)?;
         if !whole && p.get(id, &to).is_none() {
-            let v = p.get(id, &at).context("the table is gone")?;
+            let v = p.get(id, at).context("the table is gone")?;
             p.set(id, &to, v)?;
-            p.unset(id, &at)?;
+            p.unset(id, at)?;
         }
         Ok(())
     });
-    if done.is_some() && !at.is_empty() {
+    let picked = cx.ed.data.pick.as_ref().is_some_and(|p| p.0 == id && p.1 == at);
+    if done.is_some() && !at.is_empty() && picked {
         cx.ed.data.pick = Some((id, to));
     }
 }

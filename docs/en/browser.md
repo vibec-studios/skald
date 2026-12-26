@@ -44,6 +44,10 @@ A game that lists none gets `jump`, `attack`, `dodge` and `use`. A game without 
 
 Hints from [`board.keys` and `board.press`](building-blocks.md) name these buttons, and they and the menus are larger. In a script `input.touch` is true. To see that without a phone, press F12 in Chrome and turn on the view for devices.
 
+## Settings
+
+The [settings of the game](settings.md) show only what does something on a page. The window, the choice of the speakers and the microphone, the gamepad and the mouse are missing there, and so is everything about 3D graphics, which no 2D game shows on a computer either. A page without a single option disappears. Keys can be changed as on a computer.
+
 ## The finished page
 
 `skald build --web` runs `check` and writes two things:
@@ -101,7 +105,20 @@ The browser keeps the saved games, for this page and on this computer only. Unde
 
 ## What a player needs
 
-A browser with WebGPU, such as a current Chrome or Edge on a computer or a phone with Android. Who has none reads on the page what to do, with a button to the address of `download`. The same goes for a page without `https://`, for a file opened by a double click and for a page that was not uploaded completely.
+A browser with WebGPU, such as a current Chrome or Edge on a computer or a phone with Android. Who has none reads on the page what to do, with a button to the address of `download`, and before anything large is loaded. The same goes for a page without `https://`, for a file opened by a double click and for a page that was not uploaded completely.
+
+| | Needs at least |
+|---|---|
+| Chrome and Edge on a computer | 137 |
+| Chrome on Android | 137, on Android 12 or newer |
+| Safari on a Mac | macOS 26 |
+| iPhone and iPad, in every browser | iOS 26 or iPadOS 26. All browsers there draw with the parts of the system, so another one does not help |
+| Firefox | 141 on Windows, 145 on a Mac with a processor from Apple. Not on Android |
+
+These numbers are from the [tables of the browser makers](https://github.com/mdn/browser-compat-data), only Chrome was tried. An iPhone and an iPad have two rules of their own:
+
+- **No full screen.** Safari on an iPhone does not offer it to games, and on an iPad a swipe ends it, so the page does not ask for it there. Who wants the bars gone puts the page on the home screen: *Share*, *Add to Home Screen*, and starts it from there. Saved games there are separate from those in Safari, *Save to a file* carries them over.
+- **The switch for silence counts.** When the ring switch is off, a page makes no sound.
 
 What was tried, and what was not:
 
@@ -109,7 +126,7 @@ What was tried, and what was not:
 |---|---|
 | Chrome on a computer | Tested by a machine on GitHub: playing, saving, full storage, packs that come late, WebGPU turned off |
 | Chrome on a phone | Only its view for phones, on a computer and with imitated fingers: stick, buttons, menus, upright and sideways. No real phone yet |
-| Firefox and Safari, so also iPhones | Never tried. A version with WebGPU may play the game, an older one shows the sentence above. We know that sentence from Chrome without WebGPU only |
+| Firefox and Safari, so also iPhones | Never tried. A version from the table above may play the game, an older one shows a sentence that says what to update. We know these sentences from Chrome without WebGPU only |
 | itch.io | Never tried. `index.html` is at the top of the zip file as itch.io asks for it. A page there runs in a frame of another site, so check for yourself that your game is saved and that *Save to a file* works |
 
 ## What does not work

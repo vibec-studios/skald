@@ -3,13 +3,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-import licences
+import brotli, licences
 
 PAGE = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "cache/web/page")
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else ROOT / "cache/web/player")
-PROGRAM = "web_draw_bg.wasm"
+PROGRAM, TOOL = "web_draw_bg.wasm", "unpack.wasm"
 NEEDS = ["start.js", "web_draw.js", PROGRAM, "wasi.js", "shaders.json", "home.js", "packs.js", "saves.js",
-         "needs.js", "thumbs.js"]
+         "needs.js", "thumbs.js", "unpack.js", TOOL]
 WASI = "wasi_snapshot_preview1"
 HEAD = """This page runs with Skald, a game engine: https://github.com/skaldengine/skald
 Skald is under the Apache License 2.0. This file holds its text and the licences of everything the engine for browsers
@@ -35,7 +35,8 @@ def script(path):
 def texts():
     own = (licences.section([name], (ROOT / f).read_text("utf8").strip()) for name, f in TEXTS.items())
     crates = licences.crates(ROOT / "tests/web/draw", "web-draw", "wasm32-unknown-unknown", locked=False)
-    return (HEAD + crates + "".join(own)).encode("utf-8-sig")
+    tool = licences.crates(ROOT / "tests/web/unpack", "web-unpack", "wasm32-unknown-unknown", locked=False)
+    return (HEAD + crates + "".join(own) + "\n" + tool).encode("utf-8-sig")
 
 
 def main():
@@ -47,7 +48,8 @@ def main():
     OUT.mkdir(parents=True)
     files = {f.name: script(f) for f in sorted(PAGE.glob("*.js"))}
     for name, to in ((PROGRAM, "program.bin"), ("shaders.json", "shaders.bin")):
-        files[to] = gzip.compress((PAGE / name).read_bytes(), 9, mtime=0)
+        files[to] = brotli.pack((PAGE / name).read_bytes())
+    files["unpack.bin"] = gzip.compress((PAGE / TOOL).read_bytes(), 9, mtime=0)
     files["licences.txt"] = texts()
     for name, data in files.items():
         (OUT / name).write_bytes(data)

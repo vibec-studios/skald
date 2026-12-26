@@ -7,7 +7,7 @@ use super::{
     },
     WaterPush,
     lake::{Lake, RING_SIZE},
-    swash::Swash,
+    swash::{self, Swash},
     tiles::{self, QUADS},
 };
 use crate::gpu_types::WaterSetGpu;
@@ -46,7 +46,7 @@ impl Surface {
     ) {
         let (t, hdr, [wd, wf, wn, wu, dry]) = (x.t, &x.t.hdr[x.cur], wt);
         cmd.anew(&wt.each_ref());
-        let base = WaterPush { s: cmd.data(&[images(x, lake, wt, fog, moving)]), ..*base };
+        let base = WaterPush { s: cmd.data(&[images(cmd, x, lake, wt, fog, moving)]), ..*base };
         cmd.sampled(&[&t.depth[x.cur]]);
         let zero = Some([0.0; 4]);
         cmd.render(
@@ -95,7 +95,14 @@ impl Surface {
     }
 }
 
-fn images(x: &Ctx, lake: &Lake, [wd, wf, wn, wu, dry]: &[Image; 5], fog: &Fog, moving: Option<&Swash>) -> WaterSetGpu {
+fn images(
+    cmd: &Cmd,
+    x: &Ctx,
+    lake: &Lake,
+    [wd, wf, wn, wu, dry]: &[Image; 5],
+    fog: &Fog,
+    moving: Option<&Swash>,
+) -> WaterSetGpu {
     let eye = match (&x.v.tide, moving) {
         (Some(t), Some(_)) => t.eye,
         _ => lake.set.at(x.v.cam.pos.x, x.v.cam.pos.z).map(|l| (lake.set.who_at(x.v.cam.pos), l.y)),
@@ -130,8 +137,10 @@ fn images(x: &Ctx, lake: &Lake, [wd, wf, wn, wu, dry]: &[Image; 5], fog: &Fog, m
         mask_out: t.mask.rw[0],
         above: eye.map_or(0, |e| e.0 as u32),
         own: x.looks[4],
-        tide: moving.map_or(0, |s| s.tide),
+        tide: moving.map_or_else(|| swash::none(cmd), |s| s.tide),
         lace: moving.map_or(0, |s| s.lace.tex),
         eye_level: eye.map_or(-1e4, |e| e.1),
+        moves: moving.is_some() as u32,
+        pad: 0,
     }
 }

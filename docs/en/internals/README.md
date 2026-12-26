@@ -13,6 +13,7 @@ The code of the engine has no comments. What a reader could not find out from th
 | [Luau and the engine](luau.md) | What a script pays for. `skald-core/src/script` |
 | [Physics and figures](physics.md) | Rapier, breaking, water, feet, hands |
 | [Networking and worlds](network.md) | What a server believes, what is saved in which order. `skald-net`, `skald-core/src/net` |
+| [The program for browsers](browser.md) | What keeps it small, what was tried. `skald-core` with `flat`, `tests/web` |
 | [Processor, window, tools](host.md) | Threads, frame pacing, Windows and Linux, crash reports, saving files |
 | [Stopping scripts](debugger.md) | A tick on a stack of its own, breakpoints and errors in Luau. `skald-core/src/script/debug` |
 | [Completion of scripts](completion.md) | Where the names and their help come from, what luau-lsp wants. `skald-core/src/script/types` |

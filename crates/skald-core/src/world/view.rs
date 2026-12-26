@@ -8,6 +8,9 @@ use std::{collections::HashMap, iter::once};
 
 impl World {
     pub fn view(&self, mesh: &HashMap<String, u32>, slot: &HashMap<u32, u32>) -> View {
+        if crate::FLAT {
+            return self.dressed(self.plain());
+        }
         let cam = self.shaken(self.panes.now);
         let (mut lights, fires) = {
             part!("lights");
@@ -23,14 +26,10 @@ impl World {
             part!("things");
             self.instances(mesh, slot)
         };
-        let mut v = View {
+        self.dressed(View {
             cam,
             env,
             air,
-            time: self.clock(),
-            dt: self.dt.max(1e-4),
-            fade: self.fade,
-            cut: self.cut,
             fields: self.fields.clone(),
             shades: self.shades.all.clone(),
             waters: self.shades.waters.clone(),
@@ -58,8 +57,6 @@ impl World {
             stamps: self.stamps.clone(),
             marks: Some(self.marks(snowfall)),
             decals: self.decals.all.clone(),
-            ui: self.ui.items.clone(),
-            ui_looks: self.ui.looks.clone(),
             water: self.water.clone(),
             tide: self.tide(self.seen_from.unwrap_or(cam.pos)),
             drops: self.drops.clone(),
@@ -68,11 +65,25 @@ impl World {
             treads: self.treads(),
             rubber: self.garage.as_ref().and_then(|g| g.marks.rubber.clone()),
             drying: self.garage.as_ref().and_then(|g| g.damp.as_ref()?.seen.clone()),
-            backdrop: self.desk.backdrop,
             probe: self.probe(),
             plan: self.sim.as_ref().and_then(|l| l.ground_plan()),
+            ..self.plain()
+        })
+    }
+    fn plain(&self) -> View {
+        View {
+            cam: self.shaken(self.panes.now),
+            time: self.clock(),
+            dt: self.dt.max(1e-4),
+            fade: self.fade,
+            cut: self.cut,
+            ui: self.ui.items.clone(),
+            ui_looks: self.ui.looks.clone(),
+            backdrop: self.desk.backdrop,
             ..Default::default()
-        };
+        }
+    }
+    fn dressed(&self, mut v: View) -> View {
         if self.panes.is_mirror(self.panes.now) {
             v.ui.clear();
         } else {

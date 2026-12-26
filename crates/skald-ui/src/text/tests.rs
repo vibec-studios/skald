@@ -77,3 +77,18 @@ fn words_too_long_break_in_the_middle() {
     let l = k.layout("AAAAAAAAAAAAAAAAAAAA", &k.style("").unwrap(), Flow { max: 100.0, ..Default::default() });
     assert!(l.lines.len() > 1 && l.lines.iter().all(|w| *w <= 100.01), "{:?}", l.lines);
 }
+#[test]
+fn an_edge_as_thick_as_the_letters_is_refused() {
+    let root = std::env::temp_dir().join(format!("skald_edge_{}", std::process::id()));
+    let game = root.join("games/t");
+    std::fs::create_dir_all(&game).unwrap();
+    std::fs::write(game.join("game.toml"), "title = \"T\"\nstart = \"s\"\n").unwrap();
+    let a = Folder::open(&files::Workspace::flat(&root), "t").unwrap();
+    let with = |look: &str| {
+        std::fs::write(game.join("ui.toml"), look).unwrap();
+        Kit::load(&a, bare().old.clone()).map(|k| k.desc.text_outline).map_err(|e| format!("{e:#}"))
+    };
+    assert_eq!((with(""), with("text_outline = 0.04")), (Ok(0.0), Ok(0.04)));
+    assert!(with("text_outline = 4").is_err_and(|e| e.contains("use 0 to 0.12")));
+    std::fs::remove_dir_all(root).unwrap();
+}

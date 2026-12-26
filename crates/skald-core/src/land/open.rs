@@ -83,6 +83,7 @@ impl Assets {
         v
     }
     pub fn land_desc(&self, name: &str) -> Result<LandDesc> {
+        ensure!(!crate::FLAT, "the land '{name}' is 3D, and this program plays 2D scenes only");
         self.packs.allows(&format!("lands/{name}.toml"))?;
         ensure!(
             self.has(&format!("lands/{name}.toml")),

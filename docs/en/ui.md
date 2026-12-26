@@ -320,6 +320,8 @@ flame = "M12 2 C15 8 …"     # SVG path in a square of 24 × 24. Or { d = "…"
 throw = "T"          # what <key:throw> shows if no key is bound to it
 ```
 
+One key stands above all tables, because it belongs to [`ui:text`](scripting.md) and not to a style: `text_outline`, the dark edge of letters that name no `outline` themselves, as a share of their size, 0 to 0.12. `skald new` writes `text_outline = 0.04`, so white letters can be read in front of snow and a bright sky. In a game without the key there is no edge.
+
 | Key of `[style.<name>]` | Default | Meaning |
 |---|---|---|
 | `font` | `"text"` | One of the [fonts](texts.md#fonts) |

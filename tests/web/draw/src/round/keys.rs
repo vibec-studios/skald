@@ -1,6 +1,6 @@
 use skald_core::{
     input::{Bits, Device, Finger, Input, Touch},
-    settings::Settings,
+    settings::{Desk, Settings},
 };
 use std::collections::BTreeSet;
 
@@ -14,11 +14,22 @@ pub struct Keys {
     at: [f32; 2],
     wheel: f32,
     finger: Option<Finger>,
+    listens: bool,
+    heard: Option<String>,
     pub touch: Touch,
 }
 impl Keys {
+    pub fn serve(&mut self, d: &mut Desk) {
+        if let Some(name) = self.heard.take() {
+            (d.heard, d.listen) = (Some(name), None);
+        }
+        self.listens = d.listen == Some(Device::Keys);
+    }
     pub fn press(&mut self, name: &str, down: bool) {
-        if down {
+        if down && self.listens {
+            self.listens = false;
+            self.heard = Some(if name == "Escape" { String::new() } else { name.into() });
+        } else if down {
             self.taps.insert(name.into());
             self.held.insert(name.into());
         } else {
@@ -54,7 +65,7 @@ impl Keys {
     pub fn clear(&mut self) {
         let mut touch = std::mem::take(&mut self.touch);
         touch.let_go();
-        *self = Self { at: self.at, touch, ..Default::default() };
+        *self = Self { at: self.at, touch, listens: self.listens, ..Default::default() };
     }
     pub fn take(&mut self, dt: f32, s: &Settings, cursor: bool) -> Input {
         let mut i = Input { dt, wheel: std::mem::take(&mut self.wheel), ..Default::default() };

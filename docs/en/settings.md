@@ -109,6 +109,8 @@ They show what the player really has to press: the key of their keyboard layout,
 | Sound | Overall, music, effects, ambience, voices, interface, output device, microphone, sound in the background |
 | Language & access | Language, subtitles with size, background and speaker names, text size, colour vision filters, camera shake, flashes, aim assist, colours of the teams, signs for sounds |
 
+The menu shows only what does something. When every scene of a game is 2D, the page *Graphics* is gone, and so are field of view, motion blur, depth of field and sharpness. In a [browser](browser.md) *Display* and *Controls* are gone too, with HDR, the output device, the microphone and the buttons of gamepads. A script reads and sets all of them as before.
+
 A display setting that could leave the screen black has to be confirmed within 15 seconds, otherwise the old one returns.
 
 ### All keys
@@ -272,6 +274,7 @@ default = 100
 | `presets` | Five values, one for each quality from `low` to `cinematic` |
 | `gpu`, `memory` | Cost as 0 to 3 bars |
 | `when` | `{ "game.hints" = true }`: greyed out otherwise. A list means one of these values. |
+| `part` | `"3d"`: gone from the menu when every scene of the game is 2D. `"desktop"`: gone from the menu in a [browser](browser.md) |
 | `plain` | Value for pictures and tests without a player, if it is not `default` |
 
 The value of a slider always lies on a step: 73 becomes 70 with `step = 10`. Without `step` it is 1.
@@ -374,7 +377,8 @@ When a player gives an action a key that another one uses, the menu asks: swap, 
 | `settings:reset(what)` | An option, a page, or nothing for everything. The quality stays, and the keys come back with `controls` or everything |
 | `settings.language` | `"en"`, `"de"` … |
 | `settings.playstation` | True if buttons should look like those of a PlayStation gamepad |
-| `settings:groups()`, `settings:list(page)` | Everything a menu of your own needs: label, help, value, range, cost, reason for being blocked |
+| `settings.pads` | False in a browser, where gamepads do nothing yet |
+| `settings:groups()`, `settings:list(page)` | Everything a menu of your own needs: label, help, value, range, cost, reason for being blocked. A page with `empty = true` has nothing to show |
 
 An entry of `settings:list(page)` has `key`, `group`, `kind` (`"slider"`, `"choice"`, `"toggle"`, `"text"`), `label`, `help`, `unit`, `default`, `value`. Sliders also have `min`, `max`, `step`, `sign`, `zero`, choices have `values`, a list of `{ value, label, missing }`. `gpu` and `memory` are the bars, `blocked` is `"when"` or `"needs"` if the option cannot be used now.
 

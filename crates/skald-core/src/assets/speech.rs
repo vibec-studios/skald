@@ -17,6 +17,9 @@ pub(super) type Cache = Arc<Mutex<Option<(Vec<Option<String>>, Speech)>>>;
 
 impl Assets {
     pub fn speech(&self) -> Result<Speech> {
+        if crate::FLAT {
+            return Ok(Speech::default());
+        }
         let all = self.takes()?;
         let keys: Vec<_> = all.iter().flat_map(|t| [Some(t.name.clone()), self.cook.lips_key(t)]).collect();
         if let Some((k, s)) = &*self.speech.lock().unwrap()

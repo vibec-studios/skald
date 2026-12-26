@@ -93,7 +93,7 @@ pub fn files(a: &Assets, name: &str) -> Result<Vec<(String, String)>> {
     all.map(|f| Ok((f.clone(), a.text(&f)?))).collect()
 }
 pub(crate) fn sim_materials(d: &SceneDesc, a: &Assets, mats: &[(String, MaterialDesc)]) -> Result<Vec<String>> {
-    let Some(n) = &d.sim else { return Ok(vec![]) };
+    let Some(n) = d.sim.as_ref().filter(|_| !crate::FLAT) else { return Ok(vec![]) };
     let d = SimDesc::read(&files(a, n)?, &[])?;
     let mut all = d.materials();
     let lacks = |m: &&String| !mats.iter().any(|x| x.0 == **m);
@@ -107,7 +107,7 @@ pub(crate) fn sim_materials(d: &SceneDesc, a: &Assets, mats: &[(String, Material
     Ok(all)
 }
 pub(crate) fn sim_models(d: &SceneDesc, a: &Assets) -> Result<Vec<String>> {
-    d.sim.as_ref().map_or(Ok(vec![]), |n| models(a, n))
+    d.sim.as_ref().filter(|_| !crate::FLAT).map_or(Ok(vec![]), |n| models(a, n))
 }
 pub fn land(a: &Assets, name: &str) -> Result<Box<dyn Land>> {
     for s in a.list("scenes", "toml") {
@@ -178,6 +178,9 @@ fn soil(w: &World) -> Soil {
 }
 impl World {
     pub(crate) fn plan_sim(&mut self, a: &Assets) -> Result<()> {
+        if crate::FLAT {
+            return Ok(());
+        }
         if let Some(mut old) = self.sim.take() {
             old.solid.clear(self);
         }

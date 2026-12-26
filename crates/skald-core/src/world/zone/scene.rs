@@ -66,6 +66,9 @@ impl World {
             .chain(self.scape.iter().map(|s| &s.scene))
     }
     pub(in crate::world) fn tend_water(&mut self, wet: bool, now: bool) -> Result<()> {
+        if crate::FLAT {
+            return Ok(());
+        }
         if wet {
             let list: Vec<_> = self.places().flat_map(|s| s.water.clone()).collect();
             let set = Arc::new(OnceLock::new());

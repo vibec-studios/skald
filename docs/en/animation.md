@@ -166,6 +166,8 @@ end)
 event = [{ t = 0.30, name = "dust", value = 0.4 }, { t = 0.90, name = "dust", value = 1.0 }]
 ```
 
+If a script waits for a marker that no clip of the game has, `skald check` gives a hint and names the nearest one.
+
 A marker has to lie within the clip. In a clip that repeats it comes again in every round. If two clips fade into each other, only the newer one sends markers. With `skald/combat` the marker is also sent as `clip:<name>` with the fighter: `on("clip:on", function(ev) … ev.f … end)`.
 
 Feet that touch the ground while somebody walks need no marker, they send the event [`step`](scripting.md#events) by themselves. In the [editor](editor.md#markers-and-hits), markers are dragged on a time line.
