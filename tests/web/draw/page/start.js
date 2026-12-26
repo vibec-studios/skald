@@ -119,16 +119,6 @@ const game = () => {
     if (seen.error || gone) return;
     const past = now - last;
     last = now;
-    const begun = performance.now();
-    stage.step(Math.min(Math.max(past / 1000, 0.001), LONGEST));
-    seen.step_ms = performance.now() - begun;
-    if (stage.draw(0)) seen.pictures += 1;
-    home?.tend(canvas);
-    thumbs.tend();
-    seen.draw_ms = performance.now() - begun - seen.step_ms;
-    speaker?.feed(stage);
-    seen.sound_ms = performance.now() - begun - seen.step_ms - seen.draw_ms;
-    check();
     times.push(past);
     if (times.length === 60) {
       const middle = times.splice(0).sort((a, b) => a - b)[30];
@@ -139,6 +129,16 @@ const game = () => {
       }
       seen.note = stage.note();
     }
+    const begun = performance.now();
+    stage.step(Math.min(Math.max(past / 1000, 0.001), LONGEST));
+    seen.step_ms = performance.now() - begun;
+    if (stage.draw(0)) seen.pictures += 1;
+    home?.tend(canvas);
+    thumbs.tend();
+    seen.draw_ms = performance.now() - begun - seen.step_ms;
+    speaker?.feed(stage);
+    seen.sound_ms = performance.now() - begun - seen.step_ms - seen.draw_ms;
+    check();
     seen.heard = speaker?.heard;
     requestAnimationFrame((t) => guarded(() => again(t)));
   };

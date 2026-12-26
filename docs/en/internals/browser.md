@@ -29,3 +29,7 @@ Tried and dropped:
 ## Pictures of a page as a phone
 
 - ChromeDriver gives a screenshot 10 seconds and then asks for the next one, while the first still runs. With a phone imitated, the screen stays wrong after that: the page is drawn four times, or fingers miss every button until the phone is turned. `tests/web/thumb.py` therefore asks Chrome itself, once. `0 button down` in the test of the phone means that a finger did not arrive, not that the game ignored it.
+
+## A smaller picture on a slow device
+
+- Change the size of the canvas before drawing, never after: a new size empties it, and the page showed black until the next picture came.
