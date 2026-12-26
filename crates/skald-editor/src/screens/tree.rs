@@ -1,5 +1,6 @@
 use super::{deeds, head};
 use crate::{
+    buttons::targets,
     editor::Cx,
     named::Named,
     theme::{self, icons, widgets},
@@ -64,21 +65,20 @@ fn row(ui: &mut Ui, sign: &str, name: &str, more: &str, level: usize, chosen: bo
 pub fn menu(ui: &mut Ui, cx: &mut Cx) {
     ui.set_min_width(170.0);
     ui.menu_button(format!("{}  Add a block", icons::PLUS), |ui| head::kinds(ui, cx));
-    if deeds::picked(cx).is_none() {
-        return;
-    }
     ui.separator();
-    if ui.button(format!("{}  Rename …", icons::TEXTBOX)).clicked() {
-        deeds::ask_name(cx);
-        ui.close();
-    }
     let all = [
+        (icons::SCISSORS, "Cut", "screens.cut"),
+        (icons::COPY, "Copy", "screens.copy"),
+        (icons::CLIPBOARD, "Paste", "screens.paste"),
+        (icons::TEXTBOX, "Rename …", "screens.rename"),
         (icons::COPY_SIMPLE, "Duplicate", "screens.twice"),
         (icons::ARROW_UP, "Move forward", "screens.earlier"),
         (icons::ARROW_DOWN, "Move back", "screens.later"),
         (icons::TRASH, "Delete", "screens.delete"),
     ];
-    for (sign, title, id) in all {
+    let own = targets().filter(|t| t.id().starts_with("screens."));
+    let ready: Vec<&str> = own.filter(|t| t.is_ready(cx)).map(|t| t.id()).collect();
+    for (sign, title, id) in all.into_iter().filter(|a| ready.contains(&a.2)) {
         if ui.button(format!("{sign}  {title}")).clicked() {
             cx.ed.run(id);
             ui.close();

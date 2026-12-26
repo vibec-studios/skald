@@ -1,4 +1,4 @@
-use super::desc::{EmitterDesc, Hit, InFlow, InWater, LookName, When};
+use super::desc::{EffectDesc, EmitterDesc, Hit, InFlow, InWater, LookName, When};
 use skald_render::{self as r, EffectBatch, EffectKind, STEPS, Shade};
 
 fn along<const N: usize>(keys: &[[f32; N]], q: f32) -> [f32; N] {
@@ -20,15 +20,22 @@ fn two(a: f32, b: f32) -> u32 {
     half(a) | half(b) << 16
 }
 
+impl EffectDesc {
+    pub fn burns_without_flow(&self) -> bool {
+        self.flow.is_none() || !self.volume.is_empty() || self.emitter.iter().any(EmitterDesc::puffs)
+    }
+}
 impl EmitterDesc {
+    fn puffs(&self) -> bool {
+        self.model.is_empty() && matches!(self.look, LookName::Smoke | LookName::Flame)
+    }
     pub fn is_lit(&self) -> f32 {
         use LookName::*;
         let own = !matches!(self.look, Smoke | Chunk | Drop | Leaf | Mote | Shard | Paper | Bubble | Coin | Stain);
         self.lit.unwrap_or(if own { 0.0 } else { 1.0 })
     }
     pub fn beside_flow(&self) -> InFlow {
-        let puffs = self.model.is_empty() && matches!(self.look, LookName::Smoke | LookName::Flame);
-        self.in_flow.unwrap_or(if puffs { InFlow::Hide } else { InFlow::Keep })
+        self.in_flow.unwrap_or(if self.puffs() { InFlow::Hide } else { InFlow::Keep })
     }
     pub fn shaded(&self, more: &Shade) -> Self {
         let mut e = self.clone();
@@ -164,6 +171,17 @@ mod tests {
     fn half_numbers() {
         assert_eq!([half(1.0), half(0.5), half(-2.0), half(0.0)], [0x3c00, 0x3800, 0xc000, 0]);
         assert_eq!(half(1e9), half(60000.0));
+    }
+    #[test]
+    fn fire_that_flows_needs_something_for_cards_that_cannot_compute_it() {
+        let sparks = EmitterDesc { look: LookName::Spark, ..Default::default() };
+        let d = EffectDesc { emitter: vec![sparks], ..Default::default() };
+        assert!(d.burns_without_flow());
+        let d = EffectDesc { flow: Some(Default::default()), ..d };
+        assert!(!d.burns_without_flow());
+        assert!(EffectDesc { emitter: vec![EmitterDesc::default()], ..d }.burns_without_flow());
+        let all = super::super::Library::plain();
+        assert!(all.0.iter().all(|(_, d)| d.burns_without_flow()));
     }
     #[test]
     fn curves_hold_their_ends() {

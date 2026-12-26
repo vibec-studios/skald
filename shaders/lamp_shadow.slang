@@ -13,7 +13,7 @@ float half_shadow(MapSpot s, float wide, float most) {
     for (uint k = 0; k < 8; k++) open += one_texel(s, on_map(s, s.at + around_spot(k, 8, LAMP_TURN) * soft));
     return open / 8;
 }
-float lamp_open(Scene f, uint lamp, float3 p, float3 n) {
+float lamp_open(Scene f, uint lamp, float3 p, float3 n, bool sharp = false) {
     if (!given(f.shades)) return 1;
     View<Shades> all = view(f.shades);
     uint at = all.of_lamp[lamp];
@@ -58,5 +58,5 @@ float lamp_open(Scene f, uint lamp, float3 p, float3 n) {
     s.still = seen.map;
     s.moving = NONE;
     float most = min(m.wide * s.z * LAMP_SEARCH, LAMP_WIDEST);
-    return most > LAMP_SOFT ? half_shadow(s, m.wide, most) : even_edge(s);
+    return !sharp && most > LAMP_SOFT ? half_shadow(s, m.wide, most) : even_edge(s);
 }

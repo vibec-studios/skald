@@ -59,13 +59,13 @@ return function(dt)
     if lay == 0 and g.lies then
         lay = #g.lies
         if lay < 100 then fail(`only {lay} things lie around`) end
-        -- For a person the circle takes its time, here it hurries. The first one most of all: with five or six in every
-        -- field and guns beside them, most have fallen before it would close
+        -- For a person the circle takes its time, here it hurries. The first one closes fastest: with five or six in
+        -- every field and guns beside them, only two or three are left by then
         for _, x in g.cfg.ring do
             x.wait, x.close = x.wait * 0.45, x.close * 0.6
         end
-        g.cfg.ring[1].close = 9
-        g.s.ring.left, g.s.ring.close = 6, 9
+        g.cfg.ring[1].close, g.s.ring.close = 10, 10
+        g.s.ring.left *= 0.45
     end
     if g.phase == "live" and beat % 30 == 0 then look(g) end
     if since > 20 and #g.players < 32 then fail(`only {#g.players} of 32 play`) end

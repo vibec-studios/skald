@@ -108,3 +108,10 @@ fn what_ui_toml_lacks_is_named() {
     assert!(look.contains("no [box.wood]"), "{look}");
     assert!(Plain::look().style("title").is_some());
 }
+#[test]
+fn a_screen_that_shows_itself_has_no_script() {
+    let go = "[screen]\nstart = true\n\n[[block]]\nname = \"a\"\nkind = \"button\"\ntext = \"Go\"\non = \"go\"\n";
+    wrong(go, 8, "on = \"go\" needs a script");
+    assert!(faults(&go.replace("\"go\"", "\"close\"")).is_empty());
+    assert!(faults(&go.replace("true", "false")).is_empty());
+}

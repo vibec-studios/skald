@@ -1,5 +1,5 @@
 use crate::{
-    Kind, Screen, What,
+    Fault, Kind, Screen, What,
     check::color,
     key,
     keys::{Is, Key},
@@ -70,6 +70,19 @@ impl Screen {
             }
         }
         out
+    }
+    pub(crate) fn unheard(&self) -> Vec<Fault> {
+        let starts = self.head.get("start").and_then(Value::as_bool) == Some(true);
+        let all = self.uses().into_iter().filter(|u| starts && u.what == What::Function && u.name != "close");
+        let one = |u: Use| {
+            let text = format!(
+                "{} = \"{}\" needs a script, and start = true shows the screen without one. Take start away and open \
+                 it with U.show",
+                u.key, u.name
+            );
+            Fault { file: self.file.clone(), line: u.line, text }
+        };
+        all.map(one).collect()
     }
     pub fn named(&self, what: What) -> BTreeSet<String> {
         self.uses().into_iter().filter(|u| u.what == what).map(|u| u.name).collect()

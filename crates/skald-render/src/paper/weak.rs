@@ -2,7 +2,7 @@ use super::{
     scenes::{ribbon, stain},
     stage::Stage,
 };
-use crate::{EffectBatch, EffectKind, EffectsView, LOOK_GLOW, Quality, WaterDesc, WaterSet};
+use crate::{EffectBatch, EffectKind, EffectsView, LOOK_GLOW, Lamp, Quality, WaterDesc, WaterSet};
 use anyhow::Result;
 use bytemuck::Zeroable;
 use glam::Vec3;
@@ -43,6 +43,20 @@ fn decals_without_rays_change_only_how_surfaces_are_shaded() -> Result<()> {
     s.view().decals = Arc::new(vec![stain()]);
     s.frames(2)?;
     assert_eq!((s.does("shade_plain"), s.does("shade_marked")), (0, 1));
+    Ok(())
+}
+#[test]
+fn lamps_shine_in_the_air_and_falls_throw_spray_but_not_at_low() -> Result<()> {
+    let mut s = Stage::weak()?;
+    let path = vec![[0.0, 4.0, -30.0, 3.0], [0.0, 4.0, -4.0, 3.0], [0.0, 0.0, -3.5, 3.0], [0.0, 0.0, 20.0, 3.0]];
+    s.view().water = Arc::new(WaterSet::new(&[WaterDesc { path, flow: 2.0, ..Default::default() }]));
+    let lamp = |id, cone| Lamp { id, cone, pos: Vec3::Y * 2.0, ..Default::default() };
+    s.view().lights = vec![lamp(1, None), lamp(2, Some([20.0, 30.0]))];
+    s.frames(2)?;
+    assert_eq!((s.does("shine_vs"), s.does("spray_vs")), (1, 1));
+    s.r.quality = Quality::preset("low").unwrap();
+    s.frames(2)?;
+    assert_eq!((s.does("shine_vs"), s.does("spray_vs")), (0, 0));
     Ok(())
 }
 #[test]

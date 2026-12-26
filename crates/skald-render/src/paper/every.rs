@@ -58,7 +58,9 @@ fn every_thing(v: &mut View) {
     every_effect(v);
     let lake = WaterDesc { pos: Vec3::new(0.0, 0.05, 4.0), size: [4.0, 4.0], ..Default::default() };
     let sea = WaterDesc { pos: Vec3::NEG_Y, size: [900.0; 2], sea: Some(Default::default()), ..Default::default() };
-    v.water = Arc::new(WaterSet::new(&[lake, sea]));
+    let path = vec![[0.0, 4.0, -30.0, 3.0], [0.0, 4.0, -4.0, 3.0], [0.0, 0.0, -3.5, 3.0], [0.0, 0.0, 20.0, 3.0]];
+    let river = WaterDesc { path, flow: 2.0, ..Default::default() };
+    v.water = Arc::new(WaterSet::new(&[lake, sea, river]));
     let a = &mut v.air.gpu;
     (a.stars, a.snow, a.hail, a.sand, a.drip) = (1.0, 0.5, 0.5, 0.5, 0.5);
     v.cards = Some(Box::new(cards()));
