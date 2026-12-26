@@ -67,7 +67,7 @@ on_draw(function()
         local w = math.min(ui.width * 0.34, 620)
         local x, y = (ui.width - w) / 2, 1080 - 34
         local k = M.spring("level.share", V.share(), 7)
-        ui:rect(x, y, w, 5, { 0, 0, 0, 0.5 * a }, 2.5)
+        ui:rect(x, y, w, 5, { 0.3, 0.32, 0.36, 0.7 * a }, 2.5)
         if k > 0.005 then ui:rect(x, y, math.max(w * k, 5), 5, { C.accent[1], C.accent[2], C.accent[3], a }, 2.5) end
         local o = { style = "small", align = 1, color = C.accent, alpha = a, outline = EDGE }
         ui:label(x - 14, y - 7, tostring(V.now()), o)
