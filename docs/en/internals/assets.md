@@ -52,6 +52,7 @@ The simplifier is good at closed surfaces and bad at everything else. Each of th
 - **Temporary names are unique.** With a fixed name two games that cook the same thing take the file away from each other. `crates/skald-files/src/lib.rs`
 - **The mark of a build is written first, the table of contents last.** A build that was interrupted is recognised by the next one and cannot be read by mistake. `crates/skald-files/src/write.rs`
 - **Asking for all drives must not touch them.** A missing network drive answers after seconds. `crates/skald-files/src/personal.rs`
+- **A model may be there before its materials.** *Object › Figure to play* puts the figure into the scene as soon as its files are written, a moment before the materials are read again. An error there ended the whole editor. Now the model waits and is asked for again with every new list of materials. Whoever opens a scene still gets the error at once. `crates/skald-cli/src/engine/lacking.rs`
 - **The films of the website are not in Git.** They are too large for it and lie next to the release `v0.0.1`. Without them the page shows stills. `.github/workflows/pages.yml`
 
 ## Examples of packages
