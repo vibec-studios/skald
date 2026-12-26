@@ -103,6 +103,8 @@ With *Ask first* a card says what would change, with the old and the new value. 
 
 The eye on a card shows the scene as it would be, before anything has happened. The eye beside the name of a task does so for everything that waits in it. A bar above the scene switches between *Before* and *After*, and has *Accept* and *Reject*. Handles and symbols are there in *Before* only. The cross ends the preview, and the card still waits. If you change something yourself meanwhile, the preview takes it along; while you drag, it goes back to *Before*. It ends when you play or open another scene. *Compare before and after a proposal* in Ctrl+K does the same, and takes a key of your own under *Settings*. Whole files that are moved, copied or deleted cannot be looked at this way.
 
+*Ask first* and the list hold for every command that changes the game, not only for objects: a new model, a landscape, a scene in the old form. What counts only in the running game, such as `skald set` and `skald eval`, goes without a question, because a reload takes it away.
+
 In the hierarchy an object somebody asks about has an empty violet ring. The cards wait in `cache/editor/<game>/proposals/`, also while the editor is closed. If you change something meanwhile and a card no longer fits, it stays there and says why. Whoever switches the review off while something waits is asked whether it is applied or dropped.
 
 One thing asks in all three ways: an agent that deletes more than 20 objects in one task, or any file. A bar above the scene then says what, with *Show*, *Delete* and *Refuse*. `ask_before_large_delete = false` or another number for `large_delete` in `agents.toml` change that. The file lies in the folder of your settings, not in the project.
@@ -111,7 +113,7 @@ What reaches beyond the scenes asks as well, unless you chose *Off*: an agent th
 
 While an agent works, the top bar has a violet button with its name, and with a number if something waits for you. A click opens *Review*. A right click opens a menu: *Pause agents* refuses every change until you let them go on, the three ways from above, and *End the connection* for a single one. Agents see what you select and what you change, and are told about it with their next command. If you changed a value an agent has not seen yet, its command does not overwrite it. It can also select something for you or show it to you, but not while you type or drag: then you get a note.
 
-Every step in *History* that is not yours carries a name, in all three ways: that of the agent, *Another program* for a file that was changed without a command, *An agent* for a command that named nobody. A right click takes back this step or its whole task, and leaves alone what came after it. [Agents](agents.md#who-did-it) says how an agent gets its name.
+Every step in *History* that is not yours carries a name, in all three ways: that of the agent, *Another program* for a file that was changed without a command (not for what you start in the editor yourself, such as going back to a version), *An agent* for a command that named nobody. A right click takes back this step or its whole task, and leaves alone what came after it. [Agents](agents.md#who-did-it) says how an agent gets its name.
 
 **Ctrl+Z takes back what you did last**, not what an agent did last. The steps of the agent stay and stand before yours in *History*. Ctrl+Y does yours again, also if an agent changed something meanwhile. If somebody changed the same value after you, the editor asks: *Take back anyway* returns to the value from before your step, *Leave that alone* takes back only the rest of the step. What an agent did you take back in *Review* or in *History*, where a click still goes to any moment, with everything that came after it.
 
@@ -233,6 +235,7 @@ A scene made of objects shows them as a tree, each below its parent. Scenes in t
 | switch it off | the check mark at the right end of the row: not drawn, no light, no sound, no script, the same for everything below |
 | hide or lock it only in the editor | the eye and the lock, also for a single part of a prefab |
 | make a prefab | *Make a prefab …* in its menu, a copy of the new prefab takes its place |
+| make a variant of a prefab | *Make a variant …* in the menu of a copy, or of the prefab in the library. The new prefab starts the same, follows the first one, and keeps only what you change in it |
 | put something from the library below an object | drag it onto the row |
 | fold | the arrow in front, or the left and right arrow keys |
 
