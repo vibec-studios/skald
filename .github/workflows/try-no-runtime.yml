@@ -3,38 +3,28 @@ on:
   push:
     branches: [try-no-runtime]
 permissions:
+  actions: read
   contents: read
-env:
-  CARGO_INCREMENTAL: 0
-  CARGO_TERM_COLOR: never
 jobs:
-  packed:
+  start:
+    name: ${{ matrix.what }}
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [programs, engine]
     runs-on: windows-2025
-    timeout-minutes: 90
+    timeout-minutes: 30
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-      - run: python scripts/pack_engine.py "$RUNNER_TEMP/engine" --draft
-      - run: gh release download v0.2.2 -p '*windows*.zip' -D "$RUNNER_TEMP/old" && cd "$RUNNER_TEMP/old" && 7z x *.zip >/dev/null
+      - run: gh run download 51982313159 -n engine-draft -D "$RUNNER_TEMP/engine" && ls "$RUNNER_TEMP"/engine/*
         env: { GH_TOKEN: "${{ github.token }}" }
       - shell: pwsh
         run: ./trial/bare.ps1
-      - run: python trial/bare.py "$RUNNER_TEMP"/engine/skald-* "$(ls "$RUNNER_TEMP"/old/*/skald.exe)"
-      - if: ${{ !cancelled() }}
-        run: python scripts/try_engine.py "$RUNNER_TEMP"/engine/skald-* --no-gpu
+      - if: matrix.what == 'programs'
+        run: python trial/bare.py "$(ls -d "$RUNNER_TEMP"/engine/skald-*/)"
+      - if: matrix.what == 'engine'
+        run: python scripts/try_engine.py "$(ls -d "$RUNNER_TEMP"/engine/skald-*/)" --no-gpu
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: engine-draft, path: "${{ runner.temp }}/engine", retention-days: 3 }
-  sources:
-    runs-on: windows-2025
-    timeout-minutes: 120
-    defaults: { run: { shell: bash } }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-      - run: cargo build --locked --profile fast -p skald-cli
-        env: { RUSTFLAGS: "-Ctarget-feature=+crt-static" }
-      - shell: pwsh
-        run: ./trial/bare.ps1
-      - run: python trial/bare.py .
+        with: { name: "said-${{ matrix.what }}", path: "${{ runner.temp }}/said", retention-days: 3, if-no-files-found: ignore }
