@@ -7,11 +7,12 @@ on:
         description: Release of the Hub
         default: v0.1.1
       new:
-        description: Release of Skald
+        description: Release of Skald, or the number of a run of Packages
         default: nightly
   push:
     branches: [try-fresh-linux]
 permissions:
+  actions: read
   contents: read
 concurrency:
   group: fresh-linux-${{ github.ref }}

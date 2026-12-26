@@ -13,6 +13,10 @@ READY = {
 }
 
 
+def quiet(text):
+    return "\n".join(x for x in text.splitlines() if not x.startswith(("bash: cannot set term", "bash: no job")))
+
+
 class Box:
     def __init__(self, name, image, tool="apt"):
         self.name, self.image = name, image
@@ -34,7 +38,9 @@ class Box:
         return ["docker", "exec", "-u", "ada", "-w", at, *given, self.name, *inside]
 
     def ada(self, line, at="/home/ada", more=None, limit=900):
-        return run(*self.call(line, at, more, limit), limit=limit + 30)
+        said = run(*self.call(line, at, more, limit), limit=limit + 30)
+        said.err = quiet(said.err)
+        return said
 
     def begin(self, line, at="/home/ada", more=None, limit=600):
         print(f"$ {line} &")

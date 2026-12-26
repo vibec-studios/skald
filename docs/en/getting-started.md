@@ -66,14 +66,14 @@ Open a new terminal, those that are open already do not know it yet. Then ask wh
 skald doctor
 ```
 
-An Ubuntu with a desktop has everything Skald needs. If the answer is `error while loading shared libraries` or `Vulkan is not installed`, one command brings what is missing:
+An Ubuntu with a desktop has everything Skald needs. If the answer is `error while loading shared libraries` or `Vulkan is not installed`, or the editor says `A library for windows is missing`, one command brings what is missing:
 
 | System | |
 |---|---|
-| Ubuntu 24.04 or newer, Debian 13 | `sudo apt install libvulkan1 mesa-vulkan-drivers libasound2t64 libudev1 libxkbcommon-x11-0` |
-| Ubuntu 22.04, Debian 12 | `sudo apt install libvulkan1 mesa-vulkan-drivers libasound2 libudev1 libxkbcommon-x11-0` |
-| Fedora | `sudo dnf install vulkan-loader mesa-vulkan-drivers alsa-lib systemd-libs libxkbcommon-x11` |
-| Arch | `sudo pacman -S vulkan-icd-loader vulkan-swrast alsa-lib libxkbcommon-x11` |
+| Ubuntu 24.04 or newer, Debian 13 | `sudo apt install libvulkan1 mesa-vulkan-drivers libasound2t64 libudev1 libwayland-client0 libx11-6 libx11-xcb1 libxcursor1 libxi6 libxkbcommon-x11-0` |
+| Ubuntu 22.04, Debian 12 | `sudo apt install libvulkan1 mesa-vulkan-drivers libasound2 libudev1 libwayland-client0 libx11-6 libx11-xcb1 libxcursor1 libxi6 libxkbcommon-x11-0` |
+| Fedora | `sudo dnf install vulkan-loader mesa-vulkan-drivers alsa-lib systemd-libs libwayland-client libX11 libX11-xcb libXcursor libXi libxkbcommon-x11` |
+| Arch | `sudo pacman -S vulkan-icd-loader vulkan-swrast alsa-lib wayland libx11 libxcursor libxi libxkbcommon-x11` |
 
 `mesa-vulkan-drivers` is the driver for cards from Intel and AMD. An NVIDIA card needs the driver of NVIDIA. On Arch take `vulkan-intel`, `vulkan-radeon` or `nvidia-utils` for your card.
 

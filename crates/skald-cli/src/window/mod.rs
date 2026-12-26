@@ -1,5 +1,6 @@
 mod app;
 mod backdrop;
+pub mod begin;
 mod bench;
 mod canvas;
 mod desk;
@@ -16,10 +17,7 @@ use app::{App, State};
 use screen::{Progress, Screen};
 use skald_core::{assets::Assets, files::Workspace, settings::Val};
 use std::path::{Path, PathBuf};
-use winit::{
-    event_loop::{ControlFlow, EventLoop},
-    window::WindowAttributes,
-};
+use winit::{event_loop::ControlFlow, window::WindowAttributes};
 
 pub fn loading_screen(root: &Workspace, game: &str, size: [u32; 2], share: f32, set: &[String]) -> Result<Img> {
     let mut a = Assets::open(root, game)?;
@@ -75,7 +73,7 @@ pub struct Opts {
 
 pub fn run(o: Opts) -> Result<()> {
     crash::watch(&boot::notes_dir(&o.root).join("crash"));
-    let ev = EventLoop::new()?;
+    let ev = begin::begin::<()>()?;
     ev.set_control_flow(ControlFlow::Poll);
     let mut app = App::new(o)?;
     ev.run_app(&mut app)?;

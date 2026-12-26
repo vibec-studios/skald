@@ -37,6 +37,7 @@ def without_a_card(t):
         r.check(dev.poll() == 0, "The dev mode ends by itself", str(dev.poll()))
     finally:
         t.box.end("skald")
+        print(dev.communicate(timeout=60)[0].decode("utf8", "replace")[-3000:])
     clicks = json.dumps(CLICKS).replace("'", "'\\''")
     t.box.ada(f"mkdir -p cache && printf '%s' '{clicks}' > cache/clicks.json", at=f"{t.home}/games/meadow")
     said = t.box.ada("skald edit --no-gpu --script cache/clicks.json", at=f"{t.home}/games/meadow")
@@ -58,7 +59,7 @@ def finished(t):
         return
     t.finished = f'cd "{PLACE}" && "{names}"'
     said = t.box.ada(f"{t.finished} --mute", limit=60)
-    r.check(not said.good and said.code != 124, "Without a screen the game says why it does not begin", said.last)
+    r.check("no desktop" in said.last, "Without a screen the game says why it does not begin", said.last)
     r.find("It says", f"{said.code}: {said.last}")
     said = t.box.ada(f"{t.finished} --report", limit=600)
     r.find("`--report` of the finished game", f"{said.code}: {said.last}")

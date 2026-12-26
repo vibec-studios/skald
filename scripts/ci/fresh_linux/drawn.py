@@ -2,6 +2,7 @@ import re
 import subprocess
 import time
 
+from box import quiet
 from tell import OUT
 
 SHOW = {"DISPLAY": ":7"}
@@ -41,7 +42,7 @@ def watch(t, name, line, at, patience):
     t.box.end("skald", "Meadow", "meadow", "zenity")
     if alive:
         t.box.root("pkill -KILL -u ada || true")
-    said = process.communicate(timeout=60)[0].decode("utf8", "replace")
+    said = quiet(process.communicate(timeout=60)[0].decode("utf8", "replace"))
     (OUT / f"{name}.txt").write_text(said, "utf8")
     print(said[-3000:])
     last = " / ".join(x.strip() for x in said.splitlines()[-3:])[:500]
@@ -55,7 +56,8 @@ def windows(t):
         print("The screen is empty, as it should be")
     games = f"{t.home}/games"
     said = t.box.ada("LD_DEBUG=libs LD_DEBUG_OUTPUT=/tmp/libs timeout 40 skald play; "
-                     "grep -h 'cannot open shared object' /tmp/libs.* | sed 's/^ *[0-9]*:\\s*//' | sort -u",
+                     "for l in $(sed -n 's/.*find library=\\([^ ]*\\) .*/\\1/p' /tmp/libs.* | sort -u); do "
+                     "/sbin/ldconfig -p | grep -q \"$l \" || echo \"$l\"; done",
                      at=f"{games}/meadow", more=SHOW, limit=90)
     t.r.find("Libraries that a window looks for and does not find", said.out[-900:] or "none")
     watch(t, "play_2d", "skald play", f"{games}/meadow", 240)

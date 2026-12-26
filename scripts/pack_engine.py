@@ -22,9 +22,8 @@ WEB = [Path(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--web=")]
 SLANG = ["slangc.exe", "slang-compiler.dll", "slang-glslang.dll"]
 SLANG_LINUX = ["bin/slangc", "lib/libslang-compiler.so*", "lib/libslang-glslang*.so*"]
 LINUX = "" if EXE else """On Linux nobody has run it with a graphics card yet. It needs a system from 2022 or later,
-such as Ubuntu 22.04 or Debian 12, with libvulkan.so.1, libasound.so.2 and libudev.so.1. On Debian and Ubuntu those are
-the packages libvulkan1, libasound2 (libasound2t64 since Ubuntu 24.04) and libudev1. If a program is not allowed to
-start, then:
+such as Ubuntu 22.04 or Debian 12. A desktop has every library it needs. If one is missing, "On Linux" in
+docs/en/getting-started.md has the command for your system. If a program is not allowed to start, then:
 chmod +x skald player/skald-* tools/slang/bin/slangc
 
 """
