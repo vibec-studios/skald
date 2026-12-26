@@ -35,6 +35,7 @@ const START: u64 = 1 << 10;
 const TURNED: f32 = 0.0026;
 const TURNED_FAR: f32 = 0.05;
 const LATE: u64 = 15;
+const GROWN: u64 = 60;
 const REST: u64 = 8;
 const PAGES_REST: u64 = 20;
 const OLD: u64 = 600;
@@ -188,7 +189,7 @@ impl Shadows {
         let why = |nr: usize| {
             let c = self.all[nr].as_ref()?;
             let age = self.turn - c.drawn;
-            let late = age >= REST && (seen.waits[nr] >= LATE || self.wood.differs(c));
+            let late = age >= REST && seen.waits[nr] >= LATE || age >= GROWN && (seen.land[nr] || self.wood.differs(c));
             let finer = arrived != c.arrived && age >= PAGES_REST;
             let must = seen.gone[nr] || self.short[nr];
             (must || late || finer || age > OLD).then_some((must, age, nr))

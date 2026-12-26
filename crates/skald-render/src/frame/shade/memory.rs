@@ -31,17 +31,18 @@ pub struct Memory {
     known: HashMap<u64, Known, BuildHasherDefault<Same>>,
     turn: u64,
     fresh: bool,
-    size: [u32; MOST],
+    size: [[u32; MOST]; 2],
 }
 #[derive(Clone, Copy, Default, PartialEq, Debug)]
 pub struct Seen {
     pub gone: [bool; MOST],
     pub waits: [u64; MOST],
+    pub land: [bool; MOST],
 }
 impl Memory {
     pub fn forget(&mut self) {
         self.known.clear();
-        self.size = [0; MOST];
+        self.size = [[0; MOST]; 2];
         self.fresh = true;
     }
     pub fn look(&mut self, turn: u64, all: &[Caster]) -> Seen {
@@ -51,8 +52,9 @@ impl Memory {
         }
         let old = std::mem::replace(&mut self.turn, turn);
         let fresh = std::mem::take(&mut self.fresh);
-        let mut hits = [0; MOST];
+        let mut hits = [[0; MOST]; 2];
         let mut waits = [0; MOST];
+        let mut land = [false; MOST];
         for c in all.iter().filter(|c| c.stamp != 0) {
             let start = if fresh { turn - CALM } else { turn };
             let k = self.known.entry(c.stamp).or_insert(Known { drawn: 0, since: start, last: old });
@@ -63,28 +65,36 @@ impl Memory {
                 k.since = turn;
             }
             k.last = turn;
-            for (nr, (hits, waits)) in hits.iter_mut().zip(&mut waits).enumerate() {
+            for (nr, (waits, land)) in waits.iter_mut().zip(&mut land).enumerate() {
                 if k.drawn >> nr & 1 != 0 {
-                    *hits += 1;
+                    hits[c.land as usize][nr] += 1;
+                } else if c.near >> nr & 1 != 0 && c.land {
+                    *land = true;
                 } else if c.near >> nr & 1 != 0 {
                     *waits = (*waits).max(turn - k.since);
                 }
             }
         }
-        Seen { gone: std::array::from_fn(|nr| hits[nr] < self.size[nr]), waits }
+        let fewer = |land: usize, nr: usize| hits[land][nr] < self.size[land][nr];
+        let land = std::array::from_fn(|nr| land[nr] || fewer(1, nr));
+        Seen { gone: std::array::from_fn(|nr| fewer(0, nr)), waits, land }
     }
     pub fn draw(&mut self, nr: usize, all: &[Caster]) {
         self.known.values_mut().for_each(|k| k.drawn &= !(1 << nr));
-        self.size[nr] = 0;
+        self.size.iter_mut().for_each(|s| s[nr] = 0);
         for c in all.iter().filter(|c| c.stamp != 0 && c.near >> nr & 1 != 0) {
             let Some(k) = self.known.get_mut(&c.stamp) else { continue };
-            if self.turn - k.since >= CALM && k.drawn >> nr & 1 == 0 {
+            if (c.land || self.turn - k.since >= CALM) && k.drawn >> nr & 1 == 0 {
                 k.drawn |= 1 << nr;
-                self.size[nr] += 1;
+                self.size[c.land as usize][nr] += 1;
             }
         }
     }
     pub fn drawn(&self, c: &Caster) -> u8 {
-        if c.stamp == 0 { 0 } else { self.known.get(&c.stamp).map_or(0, |k| k.drawn) }
+        match c.stamp {
+            _ if c.land => c.near,
+            0 => 0,
+            stamp => self.known.get(&stamp).map_or(0, |k| k.drawn),
+        }
     }
 }

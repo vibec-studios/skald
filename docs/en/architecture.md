@@ -495,6 +495,7 @@ Smoke that is computed and flows around walls (`[flow]` of an effect) is not the
 | Only the finest one moves forward by its own reach when the camera looks down by more than 27 to 49 degrees (`heart` in `cascades.rs`) | Seen from 14 m above, it would otherwise hang in the air, and the shadow of the hero would be four times as coarse and half washed out |
 | A map stands still until the camera leaves its margin, and moves by whole texels | Edges do not crawl |
 | Each map has two images, one for what stands still, one for what moves. The shader takes the higher of both | What stands still is drawn once. `memory.rs` knows which things are in the image and has it drawn again when one is gone or has come to rest |
+| A tile of a landscape that becomes finer or coarser may wait for a second (`GROWN`) before its map is drawn again | Nothing moves when tiles change, so the old image still fits. On a walk every sixth frame drew a whole map anew only for that |
 | At most one image of still things per frame, the far maps take turns with what moves | No frame has to pay for all |
 | Pictures without a running game draw everything anew each time | The same picture every time |
 
@@ -509,7 +510,7 @@ Trees from a `[[scatter]]` or a biome are too many for the choice of clusters, s
 | Rule | Why |
 |---|---|
 | Cards lie only in the image of what stands still, and do not sway | The wood is drawn with the map, not in every frame |
-| `fields/tall.rs` gives each block of 64 trees a stamp. When the sum of the stamps within a map is another one than when it was drawn, the map is drawn anew, one per frame, each at most every 8 frames | New ground arrives while you walk |
+| `fields/tall.rs` gives each block of 64 trees a stamp. When the sum of the stamps within a map is another one than when it was drawn, the map is drawn anew, one per frame, each at most once per second | New ground arrives while you walk |
 | They are drawn after the pictures of the trees are taken | A single picture has its shadows at once |
 | A card moves the shadow back by 2% of the width of its tree | The leaves you see are not those of the picture, and would darken each other |
 
