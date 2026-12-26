@@ -4,6 +4,8 @@
 - An agent reaches nearly every command over MCP now, begins a game itself, changes every text file of it with `skald data`, and plays, pauses and stops the game in the open editor. [A small game only with commands](https://github.com/{repo}/blob/{commit}/docs/en/game-by-commands.md) shows the way.
 - *Ask first* in the editor holds for every command that changes the game, not only for objects. A new model or a landscape waits for your yes as well.
 - 2D games in a browser have a stick and buttons on a phone. `touch` in `input.toml` names a button.
+- Land: where two roads cross, the one named first in the file goes through and the other meets it at its height, without a dent or a second surface. So [name the main road first](https://github.com/{repo}/blob/{commit}/docs/en/land.md#splines).
+- A shut [door](https://github.com/{repo}/blob/{commit}/docs/en/sound.md#soundportal-doors-and-windows) now dampens everything behind it, also echoes and ways around corners, by exactly its `loss`.
 - `skald model` makes a coin, a key and a heart to collect, and a lever and a plate to switch something.
 - [From 0.2 to 0.3](https://github.com/{repo}/blob/{commit}/docs/en/upgrade-to-0-3.md) is a new guide for games of an older version. The website and the guides show the editor as it looks today.
-- Repaired: `skald package add` waits up to 30 seconds for a virus scanner. The crowns of trees stay on their trunks in a gust, and shadows of single trees no longer go missing. The figures of all new games can be hit. The window for menus fits on small monitors.
+- Repaired: `skald package add` waits up to 30 seconds for a virus scanner. The crowns of trees stay on their trunks in a gust, and shadows of single trees no longer go missing. The figures of all new games can be hit. Whoever squeezes through a narrow gap no longer sinks a foot into the ground. The window for menus fits on small monitors.
