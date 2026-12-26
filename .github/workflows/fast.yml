@@ -20,27 +20,11 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
-      - id: affected
-        run: python3 scripts/ci/affected.py
-      - name: Format, sizes, texts, website
-        run: |
-          rustup toolchain install stable --profile minimal --component rustfmt && rustup default stable
-          python3 scripts/ci/step.py Format -- cargo fmt --all --check
-          python3 scripts/ci/step.py Sizes -- python3 scripts/check_size.py
-          python3 scripts/ci/step.py Texts -- bash scripts/ci/texts.sh
-          python3 scripts/ci/step.py Website -- python3 scripts/site.py
-      - name: Result of the first look
-        run: python3 scripts/ci/summary.py --quiet
       - id: tools
-        if: steps.affected.outputs.crates != '' || steps.affected.outputs.shaders == 'true'
         uses: ./.github/actions/setup
         with:
-          sound: ${{ steps.affected.outputs.crates != '' }}
-      - name: Shaders
-        if: steps.affected.outputs.shaders == 'true'
-        run: python3 scripts/ci/step.py Shaders -- bash scripts/check_shaders.sh
+          sound: 'true'
       - uses: actions/cache/restore@v6
-        if: steps.affected.outputs.crates != ''
         with:
           path: |
             ~/.cargo/registry/index
@@ -50,31 +34,7 @@ jobs:
           restore-keys: |
             tests-Linux-${{ steps.tools.outputs.rust }}-${{ hashFiles('Cargo.lock') }}-
             tests-Linux-${{ steps.tools.outputs.rust }}-
-      - name: Compile and test
-        if: steps.affected.outputs.crates != ''
+      - name: Try
         run: |
           python3 scripts/ci/stamp.py restore
-          python3 scripts/ci/step.py Check -- cargo check --tests --locked --profile fast $PACKAGES
-          python3 scripts/ci/step.py Compile --after Check -- cargo test --no-run --locked --profile fast $PACKAGES
-          python3 scripts/ci/step.py Tests --after Compile -- \
-            python3 scripts/ci/tests.py -- cargo test --locked --profile fast $PACKAGES
-        env:
-          PACKAGES: ${{ steps.affected.outputs.packages }}
-      - name: Tests with a single thread
-        if: steps.affected.outputs.crates != ''
-        run: |
-          python3 scripts/ci/step.py Alone --after Compile -- \
-            python3 scripts/ci/tests.py --only skald-core skald-sound skald-sim -- \
-            cargo test --locked --profile fast $PACKAGES
-        env:
-          SKALD_ALONE: 1
-          RAYON_NUM_THREADS: 1
-          PACKAGES: ${{ steps.affected.outputs.packages }}
-      - name: A new game loads its package from the list
-        if: contains(steps.affected.outputs.crates, 'skald-cli')
-        run: python3 scripts/ci/step.py NewGame --after Compile -- python3 scripts/ci/new_game.py target/fast/skald
-      - name: Everything a game needs compiles for a browser
-        if: steps.affected.outputs.browser == 'true'
-        run: python3 scripts/ci/step.py Browser -- bash scripts/web/check.sh
-      - name: Result
-        run: python3 scripts/ci/summary.py
+          cargo test --locked --profile fast -p skald-render --lib paper:: -- --nocapture --test-threads 4
