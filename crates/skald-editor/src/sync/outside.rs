@@ -63,6 +63,7 @@ impl Editor {
         let before = self.docs.p.newest_step();
         let read = self.docs.p.signed(by, |p| p.take_in(label, all))?;
         let changes = self.docs.p.take_changes();
+        noted(&read, &changes);
         let mut new = self.show_others(before);
         if counts {
             let is_new = |file: &str| all.iter().any(|(name, was)| was.is_none() && name == file);
@@ -111,11 +112,9 @@ impl Editor {
         if own.is_none() && !c.is_empty() {
             self.heed_others(before);
         }
-        if own.is_none() && !r.files.is_empty() && !c.is_empty() {
-            let n = [(c.added.len(), "added"), (c.changed.len(), "changed"), (c.removed.len(), "removed")];
-            let parts: Vec<String> = n.iter().filter(|n| n.0 > 0).map(|(n, t)| format!("{n} {t}")).collect();
-            let text = format!("{}: {}", r.files.join(", "), parts.join(", "));
-            log::info!("Changed from outside: {text}");
+        if own.is_none()
+            && let Some(text) = noted(&r, &c)
+        {
             self.toasts.add(Tone::Agent, text);
         }
         self.after_reading(r, c);
@@ -137,6 +136,16 @@ impl Editor {
             self.sync.late.files.extend(c.files.into_iter().filter(drawn));
         }
     }
+}
+fn noted(r: &Refresh, c: &Changes) -> Option<String> {
+    if r.files.is_empty() || c.is_empty() {
+        return None;
+    }
+    let n = [(c.added.len(), "added"), (c.changed.len(), "changed"), (c.removed.len(), "removed")];
+    let parts: Vec<String> = n.iter().filter(|n| n.0 > 0).map(|(n, t)| format!("{n} {t}")).collect();
+    let text = format!("{}: {}", r.files.join(", "), parts.join(", "));
+    log::info!("Changed from outside: {text}");
+    Some(text)
 }
 
 #[cfg(test)]
