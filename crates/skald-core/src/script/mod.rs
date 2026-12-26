@@ -106,7 +106,7 @@ pub use object::{Found, declared, gather};
 pub use presses::{Press, end_presses, watch_presses};
 pub use require::aliases;
 pub use search::{Search, listen, searched};
-pub use types::{modules, plugin, types};
+pub use types::{library, modules, plugin, type_of_component, types};
 pub use vm::{Script, compile, syntax};
 pub use watch::Hot;
 pub use weather::readings;

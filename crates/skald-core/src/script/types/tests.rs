@@ -165,3 +165,15 @@ fn the_debugger_uses_the_same_names() {
     let told: BTreeSet<&str> = KINDS.iter().map(|k| k.1).collect();
     assert_eq!(shown, told);
 }
+#[test]
+fn the_library_of_luau_is_listed() {
+    let all = library();
+    assert!(all["math"].iter().any(|n| n == "floor") && all["ipairs"].is_empty());
+}
+#[test]
+fn a_component_says_its_type_before_it_is_saved() {
+    let text = "local Coin = component({ worth = 1 }) -- a coin\nreturn Coin\n";
+    let kind = type_of_component("scripts/components/coin.luau", text).unwrap();
+    assert!(kind.contains("export type Own = {") && kind.contains("    worth: number,"));
+    assert!(type_of_component("scripts/components/coin.luau", "local Coin = component({").is_none());
+}

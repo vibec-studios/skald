@@ -1,6 +1,6 @@
 # Completion in your editor
 
-Type `world:` and see everything the world can do, with a sentence about each. Point at a name and read what it means. That works in VS Code, and in other editors with the same helper.
+Type `world:` and see everything the world can do, with a sentence about each. Point at a name and read what it means. That works in VS Code, and in other editors with the same helper. The [editor of Skald](editor.md#scripts) completes words too, without setting anything up.
 
 ## Switching it on
 

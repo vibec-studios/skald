@@ -20,6 +20,7 @@ mod small;
 mod story;
 mod together;
 mod typing;
+mod words;
 
 use raster::Raster;
 use skald_edit::Item;

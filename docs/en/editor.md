@@ -302,7 +302,19 @@ Three things to know:
 
 ## Scripts
 
-The panel *Scripts* shows the scripts of the game: those of scenes, shared ones for `require`, [building blocks](building-blocks.md) in `scripts/parts/` and test players in `bots/`. It is meant for reading and for small changes: line numbers, colours, search in the text, a new line begins where the last one did. *Object* › *New file* › *New script …* asks for a name and begins with something that runs, `parts/lamp` with a building block.
+The panel *Scripts* shows the scripts of the game: those of scenes, shared ones for `require`, [building blocks](building-blocks.md) in `scripts/parts/` and test players in `bots/`. It is meant for reading and for small changes: line numbers, colours, words that are completed, search in the text, a new line begins where the last one did. *Object* › *New file* › *New script …* asks for a name and begins with something that runs, `parts/lamp` with a building block.
+
+While you type, a list shows what fits here, below it what the chosen word takes and one sentence about it:
+
+| Type this | And see |
+|---|---|
+| `world:`, `hero.`, `self.object.` | What the engine offers there. `hero` is known from `local hero = world:find("hero")`, `e` from `on("hit", function(e)` |
+| `self.` in a [component](objects.md) | Its fields with the comments behind them, and what the script itself puts into `self` |
+| the first two letters of a word | Names of this script that count here, then those of the engine |
+| `require("`, `on("`, `hero:get("` | Modules and scripts, events, components |
+| `health.` after `local health = require("skald/health")` | The functions of this module. The same for your own scripts and for packages |
+
+The up and down arrows choose, Tab or Enter takes the word, so does a click. Esc closes the list, Ctrl+Space opens it anywhere. If the word is already there as it should be, Enter begins a new line as always. Nothing opens in comments, in texts without a meaning and where you invent a name. Behind an opening bracket stands what the function takes, the argument you are at is bright.
 
 A mistake in writing is marked in red a moment after you stop typing. What the game reports while it plays is marked too, until you change the text. Everything that names a line of a script leads here: the console, the message in the picture, *Find*, a failed test. Undo is the one of the editor, so a change in a script and one in the scene come back in order.
 

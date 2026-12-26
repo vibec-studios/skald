@@ -4,6 +4,8 @@ mod place;
 mod sheet;
 mod shelf;
 mod slang;
+mod typing;
+mod words;
 
 pub use place::go;
 pub(crate) use sheet::Sheet;

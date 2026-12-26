@@ -17,6 +17,22 @@ The help for the modules (`skald/health`, …) comes from the tables in `docs/en
 
 **You have added a function for scripts?** Add a line to `members/<topic>.txt`. The tests in `types/tests.rs` and `types/agree.rs` fail and name it if the line is missing, has no sentence, describes something that is gone, or says another number of parameters or another type than the code. The same goes for an event that a module sends with `emit("…"`.
 
+## The panel for scripts
+
+The panel *Scripts* of the editor reads the same text that is written for luau-lsp: `types`, `plugin` and `modules`, in a thread when the panel opens and again when the library finds other files. `crates/skald-editor/src/code/words/`:
+
+| File | Does |
+|---|---|
+| `lore.rs`, `kinds.rs` | Take the text apart: kinds with their members, globals, events, modules. A new form of a line in `types` has to be read here too |
+| `bare.rs` | The script with empty comments and texts, in the same length. Finds the beginning of `world:find("a").pos` and the call around the cursor |
+| `names.rs` | Which names of the script count at a place, and what they were made from |
+| `ask.rs` | Follows a chain to its kind and says what fits |
+| `mod.rs`, `show.rs` | Keys, when the list opens, the list |
+
+- A component is asked for its fields by running it (`type_of_component`), with the line that is being typed left out, because `self.` alone is a mistake. If it cannot be run, the last answer counts.
+- Enter goes to the text if the word is already complete, or if letters arrive in the same frame. Otherwise fast typing loses a line.
+- A click on the list takes the focus from the text. It gets it back in the same frame, as long as the mouse is over the list.
+
 ## What luau-lsp wants
 
 Tried with luau-lsp 1.71.0.

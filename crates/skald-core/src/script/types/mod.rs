@@ -12,10 +12,11 @@ mod tests;
 mod told;
 mod words;
 
-use super::object::{Found, gather};
-use crate::scene::object::{Component, Field, Want};
+use super::object::{Found, declared, gather};
+use crate::scene::object::{Component, Field, Owner, Want};
 use engine::engine;
 use kinds::{KINDS, kinds};
+pub use live::library;
 pub use modules::modules;
 use skald_packages::Packages;
 use std::fmt::Write;
@@ -87,6 +88,11 @@ fn component(one: &Component, name: &str) -> String {
         out += "    [string]: any,\n";
     }
     out + close + "\n\n"
+}
+pub fn type_of_component(file: &str, text: &str) -> Option<String> {
+    let name = file.rsplit('/').next()?.strip_suffix(".luau")?;
+    let made = declared(name, Owner::Game, file, text).ok()?;
+    Some(component(&made, "Own"))
 }
 fn event(name: &str) -> String {
     camel(name) + "Event"
