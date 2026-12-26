@@ -229,3 +229,7 @@ fn everything_that_can_be_clicked_has_a_name() {
         assert!(bare.is_empty(), "{}:\n{}", p.display(), bare.join("\n"));
     }
 }
+#[test]
+fn a_small_game_is_made_by_clicks_from_the_first_window_to_the_last_check() {
+    Project::cellar("first_game").run("first_game.json", &["--projects", "--size", "1366x768"]);
+}
