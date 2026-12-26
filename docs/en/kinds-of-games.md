@@ -30,10 +30,9 @@ skald play
 | `football` | Three against three and two keepers in a cage under floodlights, a match of three minutes: alone, up to four people at one screen in one picture, or six over the network, together or against each other | [`net.toml`](networking.md) and [`net.person`](networking.md#two-people-at-one-computer), a ball in plain numbers |
 | `cards` | A deck of cards against four foes, one after the other: energy, guard, poison, a new card after every fight | `skald/deck`, `skald/hand`, `skald/phase` |
 | `rhythm` | Four keys, four lanes, two songs written in a text file: every key hit in time is a note of the melody | `skald/beat`, `skald/phase` |
-| `puzzle` | Stones, mirrors and beams of light on squares, with undo and six levels | `skald/grid` |
 | `empty` | Ground, sky, one cube. The beginning of [a 2D game of your own](2d.md#your-first-2d-game) too | |
 
-Whole games to look at and to change, loaded from the internet, are [examples](examples.md): `skald new mygame --example puzzle`.
+More whole games to look at and to change are [examples](examples.md#what-there-is), loaded from the internet: `skald new mygame --example puzzle`.
 
 Without `--kind` it is `thirdperson`. For anything that people play with each other over a network start with `arena`, or with `football`, where all rules stand in the scripts of the game: [two of you in five minutes](networking.md#two-of-you-in-five-minutes).
 
@@ -45,12 +44,12 @@ Whoever would rather build a small game file by file than read a finished one fo
 
 ```sh
 skald new mygame                        # thirdperson
-skald new mygame --kind puzzle
+skald new mygame --kind survival
 ```
 
 ```console
-Creating mygame (puzzle) …
-Done: stones, mirrors and light on squares, levels as text, undo
+Creating mygame (survival) …
+Done: wood, stone and mushrooms by day, walls around a fire, and three nights in which somebody comes for it
 Next steps:
   cd mygame
   skald play     play it
@@ -399,41 +398,6 @@ local hero = platformer.new(who, { jumps = 2, dashes = 1, height = 2.7, speed = 
 **Test.** The bot runs through the whole forest, collects lights and opens the gate.
 
 **Read on.** [2D games](2d.md), the package [`platformer`](2d.md#the-package-platformer), [your pictures and maps in a ready game](2d.md#your-pictures-and-maps-in-a-ready-game).
-
-### puzzle
-
-Push every stone into a socket and lead light to every crystal, on squares, with undo. After the last level the first one begins again.
-
-| | Keyboard and mouse | Gamepad |
-|---|---|---|
-| Walk, push | W A S D or arrows | Left stick or D-pad |
-| Take a step back | Z or Backspace | X |
-| Start the level again | R | Y |
-
-| File | What is in it |
-|---|---|
-| `levels.toml` | The levels as text. The signs are explained at the top |
-| `scripts/start.luau` | The rules: `try` for a step, `shine` for the light |
-| `scripts/components/` | How a stone, a socket and a crystal glow: [components](objects.md#your-own-components), which any object can have |
-| `scenes/start.toml` | The garden around it |
-
-**Change first.** A new level is a `[[level]]`. `way` is one solution, with R L U D for right, left, up and down:
-
-```toml
-[[level]]
-name = "Two steps"
-hint = "Push the stone to the right"
-map = '''
-#######
-#@$._.#
-#######
-'''
-way = "RR"
-```
-
-**Test.** The bot plays every level with its `way`. A level whose solution no longer works fails, and so does an undo that brings back something else.
-
-**Read on.** [`skald/grid`](building-blocks.md#skaldgrid), [`skald/phase`](building-blocks.md#skaldphase).
 
 ### racing
 

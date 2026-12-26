@@ -91,7 +91,7 @@ cd mygame
 
 The same with the mouse: double click `skald.exe`, choose *Third person* under *New project*, press *Create project*. If you did it that way, close the editor and open a terminal in the folder of the game. It is `Skald\mygame` in your documents, unless you chose another one.
 
-You get a meadow between mountains with trees, a gate and a stone circle, a character that walks, runs and jumps, a crystal that reacts when touched, and a place to climb. The models, textures and the height map are generated into the folder as ordinary files, about 30 MB. Replace them one by one. This is the kind `thirdperson`. [Which kind of game](kinds-of-games.md) shows the others: `--kind platformer`, `firstperson`, `topdown`, `strategy`, `puzzle`, `story` and more.
+You get a meadow between mountains with trees, a gate and a stone circle, a character that walks, runs and jumps, a crystal that reacts when touched, and a place to climb. The models, textures and the height map are generated into the folder as ordinary files, about 30 MB. Replace them one by one. This is the kind `thirdperson`. [Which kind of game](kinds-of-games.md) shows the others: `--kind platformer`, `firstperson`, `topdown`, `strategy`, `story` and more, and the games that are loaded from the internet: `skald new mygame --example puzzle`.
 
 ### 2. Play it
 

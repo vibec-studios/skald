@@ -72,6 +72,7 @@ If you come from another engine, look into [Coming from Unity](from-unity.md), [
 | **Entity** | A thing in the scene: a stone, a lamp, a hero. `[[entity]]` writes one, `world:find` gets it in a script. See [`[[entity]]`](scene-format.md#entity-a-thing) |
 | **Env** | `[env]`: light, fog, wind, snow and the look of the picture for one scene. See [`[env]`](scene-format.md#env-light-weather-look) |
 | **Event** | A name with values that one part of the game sends and others receive with `on`. See [Events](scripting.md#events) |
+| **Example** | A whole small game that `skald new --example` loads from the internet to begin with. See [Examples](examples.md) |
 
 ## F
 
@@ -111,7 +112,7 @@ If you come from another engine, look into [Coming from Unity](from-unity.md), [
 | **Inspector** | The panel of the editor with the keys of the chosen thing. See [The editor](editor.md) |
 | **Joint** | A connection between two bodies: hinge, rope, spring. See [Joints](physics.md#joints) |
 | **Key** | 1. A name on the left of `=` in a TOML file. 2. A moment in a clip or a cutscene with the values that hold there. 3. On the keyboard, always together with an *action* |
-| **Kind** | What `skald new --kind` starts from: one of 22 small finished games. See [Which kind of game](kinds-of-games.md) |
+| **Kind** | What `skald new --kind` starts from: one of the small finished games inside the program. See [Which kind of game](kinds-of-games.md) |
 
 ## L
 

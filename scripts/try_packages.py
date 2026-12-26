@@ -216,6 +216,17 @@ def at_once(p):
     expect("it was put there once", len(p.shelf()) == 1 and p.leftovers() == [], (p.shelf(), p.leftovers()))
 
 
+def begun(p):
+    p.works("new", "stones", "--example", "puzzle", at=p.game.parent)
+    p.works("check", at=p.game.parent / "stones")
+    text = p.works("test", at=p.game.parent / "stones")
+    expect("its bot plays it to the end", "all 6 levels solved" in text, text[-1500:])
+    p.env |= {name: "http://127.0.0.1:9" for name in ("HTTPS_PROXY", "ALL_PROXY")}
+    p.works("new", "again", "--example", "puzzle", at=p.game.parent)
+    same = [far(p.game.parent / name / "levels.toml").read_bytes() for name in ("stones", "again")]
+    expect("a second one comes without a network", same[0] == same[1])
+
+
 def padded(path, length):
     more = length - len(str(path)) - 1
     while more > 100:
@@ -241,6 +252,7 @@ def main():
         ("a virus scanner", scanned, plain("d")),
         ("the editor is open", edited, plain("e")),
         ("three games at once", at_once, plain("f")),
+        ("a game from an example", begun, plain("g")),
     ]
     last = None
     for name, trial, place in trials:

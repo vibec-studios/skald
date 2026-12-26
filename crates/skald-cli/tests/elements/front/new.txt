@@ -17,7 +17,6 @@ window
   tile "Metroidvania"
   tile "Platformer"
   tile "Platformer 2D"
-  tile "Puzzle"
   tile "Racing"
   tile "Rhythm"
   tile "Role-playing game 2D"

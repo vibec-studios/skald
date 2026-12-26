@@ -7,7 +7,7 @@ shift 3
 cd "$folder"
 n=1
 while [ -e "crystal$n" ]; do n=$((n + 1)); done
-"$skald" new "crystal$n" --kind puzzle > /dev/null
+"$skald" new "crystal$n" --example puzzle > /dev/null
 cp "$from/levels.toml" "crystal$n/"
 (cd "crystal$n" && "$skald" shot --size 1366x768 --at 6 -o "$out/crystal.png")
 bad=
