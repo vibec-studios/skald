@@ -57,7 +57,7 @@ jobs:
           open("plain.toml", "w").write(t)
           P
           cp shaders/lamp_grid.slang new.slang
-          curl -fsSL https://raw.githubusercontent.com/skaldengine/skald/fd2ac66d5/shaders/lamp_grid.slang > old.slang
+          cp scripts/ci/lamp_grid_old.slang old.slang
           one() {
             start=$SECONDS
             timeout 900 target/fast/skald --game lab shot --scene light --at 2 --size 480x270 $2 -o "target/lab/pictures/$1.png" > "target/lab/pictures/$1.log" 2>&1 || { echo "$1 FAILED"; tail -3 "target/lab/pictures/$1.log"; }
