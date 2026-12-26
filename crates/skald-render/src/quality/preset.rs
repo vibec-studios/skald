@@ -27,7 +27,6 @@ impl Quality {
                 particles: 0.4,
                 plants: 0.45,
                 grass: 6.0,
-                depth: 0.0,
                 masses_ms: 6.0,
                 textures: 0.5,
                 memory: 0.7,
@@ -50,7 +49,6 @@ impl Quality {
                 weather: 0.75,
                 particles: 0.7,
                 plants: 0.75,
-                depth: 0.5,
                 masses_ms: 7.0,
                 textures: 0.75,
                 memory: 0.8,
@@ -108,7 +106,6 @@ mod tests {
         assert!(!Quality::default().sparse() && all[0].sparse() && all[1].sparse() && all[4].sparse());
         assert!(!all[3].sparse(), "a longer reach alone must not leave the fast way");
         assert!(all[0].grass > 0.0 && all[1..].iter().all(|q| q.grass == 0.0), "only the lowest ends the grass early");
-        assert_eq!([0, 1, 2, 3, 4].map(|n: usize| all[n].depth), [0.0, 0.5, 1.0, 1.0, 1.0]);
         assert!(Quality::preset("extreme").is_none());
     }
 }

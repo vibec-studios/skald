@@ -19,7 +19,6 @@ const ENTRIES: [(&str, &str); 6] = [
 pub(super) struct ShadeValues {
     split: u32,
     mirror: u32,
-    deep: f32,
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Kinds {
@@ -55,14 +54,14 @@ impl Shade {
         x: &Ctx,
         (visible, portraits, close): (&Buffer, u64, &Image),
         k: Kinds,
-        (mirror, deep): (bool, f32),
+        mirror: bool,
     ) -> Result<()> {
         let t = x.t;
         let surface = t.surface.as_ref().context("the way without rays has no image for its surfaces")?;
         let color = t.made.as_ref().unwrap_or(&t.hdr[x.cur]);
         let images = [&t.vis, color, &t.motion, surface, close, &t.depth[x.cur], &t.full.taa[x.old]];
         let bound = Bound { buffers: &[x.f.into(), visible.into(), portraits.into()], images: &images };
-        self.0.record(cmd, x.pl, &bound, &jobs(k, (mirror && x.reset != 1, deep), t.res));
+        self.0.record(cmd, x.pl, &bound, &jobs(k, mirror && x.reset != 1, t.res));
         t.made.iter().for_each(|made| cmd.blit(made, &t.hdr[x.cur]));
         Ok(())
     }
@@ -84,19 +83,18 @@ pub(super) fn pass() -> Result<Pass> {
     }
     p.done()
 }
-pub(super) fn jobs(k: Kinds, (mirror, deep): (bool, f32), [w, h]: [u32; 2]) -> [(Go, ShadeValues); ENTRIES.len()] {
-    let values = ShadeValues { split: k.rich as u32, mirror: mirror as u32, deep };
+pub(super) fn jobs(k: Kinds, mirror: bool, [w, h]: [u32; 2]) -> [(Go, ShadeValues); ENTRIES.len()] {
+    let values = ShadeValues { split: k.rich as u32, mirror: mirror as u32 };
     k.used().map(|on| (if on { Go::Over([w, h, 1]) } else { Go::Skip }, values))
 }
 
 #[test]
 fn every_pixel_is_shaded_once() {
-    let on = |rich, marked, land, far| {
-        jobs(Kinds { rich, marked, land, far }, (false, 1.0), [64, 32]).map(|j| j.0 != Go::Skip)
-    };
+    let on =
+        |rich, marked, land, far| jobs(Kinds { rich, marked, land, far }, false, [64, 32]).map(|j| j.0 != Go::Skip);
     assert_eq!(on(false, false, false, false), [true, false, false, false, false, false]);
     assert_eq!(on(true, false, false, true), [true, false, true, false, false, true]);
     assert_eq!(on(true, true, true, false), [false, true, false, true, true, false]);
-    let first = jobs(Kinds::default(), (true, 0.5), [64, 32])[0];
-    assert_eq!(first, (Go::Over([64, 32, 1]), ShadeValues { split: 0, mirror: 1, deep: 0.5 }));
+    let first = jobs(Kinds::default(), true, [64, 32])[0];
+    assert_eq!(first, (Go::Over([64, 32, 1]), ShadeValues { split: 0, mirror: 1 }));
 }

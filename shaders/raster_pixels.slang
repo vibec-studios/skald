@@ -14,7 +14,6 @@ struct Push {
     Ref<Portrait> portraits;
     uint split;
     uint mirror;
-    float deep;
     uint numbers;
     uint color;
     uint motion;

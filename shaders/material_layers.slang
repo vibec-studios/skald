@@ -22,18 +22,10 @@ Surf fetch(Layer l, float2 uv, float2 dx, float2 dy) {
     return s;
 }
 
-#ifdef RASTER
-static float DEEP = 1;
-#endif
 float2 parallax(Layer l, float2 uv, float2 dx, float2 dy, float3 v, float dist) {
     float k = l.pom * l.tile * smoothstep(14, 5, dist);
     if (k <= 0) return uv;
-#ifdef RASTER
-    if (DEEP <= 0) return uv;
-    int n = int(lerp(20, 7, saturate(v.z)) * DEEP);
-#else
     int n = int(lerp(20, 7, saturate(v.z)));
-#endif
     float2 step = -v.xy / max(v.z, .22) * k / n;
     float h = 1, dh = 1.0 / n;
     float2 p = uv;
