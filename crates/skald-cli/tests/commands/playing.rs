@@ -43,6 +43,36 @@ fn an_agent_plays_in_the_editor_and_keeps_what_it_changed() {
 }
 
 #[test]
+fn the_editor_answers_about_the_running_game_without_a_graphics_card() {
+    let open = Project::pile("asked");
+    let mut editor = open.editor(&json!([{"settle": 60}, {"scene": "pile"}, {"await": "Claude: End"}]));
+    let says = |line: &str| open.works(&format!("--as Claude {line}"));
+    let refused = |line: &str| open.skald(&format!("--as Claude {line}")).unwrap_err();
+    let at = || says("query box")["entities"][0]["pos"][0].as_f64().unwrap();
+    editor.until("the scene", || says("editor state")["scene"] == "pile");
+    let state = says("state");
+    assert_eq!((&state["scene"], &state["paused"]), (&json!("pile"), &json!(true)), "{state}");
+    let seen = says("describe");
+    assert!(seen["visible"].to_string().contains("box: "), "{seen}");
+    assert_eq!(at(), 1.0);
+
+    says("editor play");
+    editor.until("the game", || says("state")["paused"] == false);
+    says("eval world:find('box').pos=v3(3,0,0)");
+    assert_eq!(at(), 3.0);
+    let heard = says("press use --frames 2")["keys"]["use"].to_string();
+    assert!(heard.contains("nobody took it: no script of the game asks for it"), "{heard}");
+    let picture = refused("look");
+    assert!(picture.contains("needs a graphics card") && picture.contains("skald describe"), "{picture}");
+    assert!(refused("quit").contains("--script"));
+    says("editor stop");
+    editor.until("the end", || says("editor state")["playing"] == "no");
+    assert_eq!(at(), 1.0);
+    says("edit begin End");
+    editor.ends_well();
+}
+
+#[test]
 fn who_wants_to_be_asked_is_asked_before_a_model_is_made() {
     let open = Project::cellar("gate");
     open.agents("review = \"ask\"\n");
