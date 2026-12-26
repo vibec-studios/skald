@@ -173,6 +173,17 @@ fn a_figure_that_dies_sends_what_opens_the_end() {
     p.sees("lost");
 }
 #[test]
+fn a_flag_at_the_end_of_a_2d_scene_opens_the_other_end() {
+    let scene = "[canvas]\n\n[[object]]\nname = \"hero\"\npos = [0, 0]\n\n\
+        [[object]]\nname = \"flag\"\npos = [8, 0]\ntrigger = { sends = \"won\" }\n";
+    let mut p = Play::new("menus_flag", &[("scenes/s.toml", scene)]);
+    p.press("menu_ok");
+    p.sees("none");
+    p.g.eval("world:find('hero'):teleport(v2(8, 0))").unwrap();
+    p.wait(40);
+    p.sees("won");
+}
+#[test]
 fn a_display_waits_until_the_first_menu_is_gone() {
     let mut p = Play::new("menus_display", &[]);
     let green = |p: &Play| p.g.world.borrow().ui.items.iter().any(|i| i.color == GREEN);

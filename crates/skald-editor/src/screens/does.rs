@@ -8,9 +8,7 @@ use egui::{Role, ScrollArea, Ui};
 use skald_edit::{Value, json};
 use skald_screen::{READY, Ready, What};
 
-const NAME: &str = "What it does";
-
-pub fn menu(ui: &mut Ui, cx: &Cx) -> Option<Value> {
+pub fn menu(ui: &mut Ui, cx: &Cx, key: &str) -> Option<Value> {
     let mut new = None;
     let sign = theme::icon(icons::LIST_CHECKS);
     let menu = ui.menu_button(sign, |ui| {
@@ -22,7 +20,7 @@ pub fn menu(ui: &mut Ui, cx: &Cx) -> Option<Value> {
             }
         }
     });
-    menu.response.named(Role::Button, NAME);
+    menu.response.named(Role::Button, &format!("Choose what {key} does"));
     menu.response.on_hover_text("What it does  (ready actions that need no script)");
     new
 }

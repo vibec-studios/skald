@@ -49,7 +49,9 @@ pub fn field(ui: &mut Ui, cx: &mut Cx, what: &str, name: &str, r: &Row) -> Optio
         Is::Word(words) if !bound => pick(ui, words.to_vec(), r),
         Is::Name(what) if !bound => names(ui, cx, what, r),
         Is::Color => color(ui, cx, r),
-        Is::Call | Is::Back => does::menu(ui, cx).or_else(|| text::line(ui, &written(now), true).map(|t| read(&t))),
+        Is::Call | Is::Back => {
+            does::menu(ui, cx, &r.key).or_else(|| text::line(ui, &written(now), true).map(|t| read(&t)))
+        }
         Is::Text | Is::Phrase => {
             let old = now.and_then(Value::as_str).unwrap_or_default();
             text::long(ui, old, true).map(|t| json!(t))
