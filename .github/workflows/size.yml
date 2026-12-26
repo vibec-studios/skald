@@ -1,0 +1,58 @@
+name: Size of the program
+on:
+  push:
+    branches: ["try-web-size"]
+permissions:
+  contents: read
+concurrency:
+  group: size
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+jobs:
+  size:
+    name: ${{ matrix.way }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        way: [s, z]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          sound: false
+      - run: rustup target add wasm32-unknown-unknown
+      - run: bash tests/web/tools.sh "$RUNNER_TEMP/web" bindgen
+      - run: |
+          url=https://github.com/WebAssembly/binaryen/releases/download/version_134.a/binaryen-version_134.a-x86_64-linux.tar.gz
+          curl -fsSL -o b.tgz $url
+          echo "1d36402f83ccef82f7d53ed5cc4a1f55b73b4e9e141e469397cdcdc33d46f6dd  b.tgz" | sha256sum -c -
+          tar -xzf b.tgz -C "$RUNNER_TEMP"
+      - if: matrix.way == 'z'
+        run: |
+          sed -i 's/^opt-level = "s"/opt-level = "z"/' tests/web/draw/Cargo.toml
+          for c in skald-core skald-render skald-wgpu skald-ui rapier3d parry2d glam wgpu wgpu-core naga rayon rayon-core skald-sound skald-asset; do
+            grep -q "^name = \"$c\"" tests/web/draw/Cargo.lock && printf '\n[profile.release.package.%s]\nopt-level = "s"\n' $c >> tests/web/draw/Cargo.toml
+          done
+          tail -40 tests/web/draw/Cargo.toml
+      - run: bash tests/web/draw.sh
+      - run: |
+          cat cache/web/weight.md >> "$GITHUB_STEP_SUMMARY"
+          cd cache/web/page
+          size() { node -e 'const z=require("zlib"),f=require("fs");const w=f.readFileSync(process.argv[1]),c=z.constants;console.log(process.argv[2],w.length,"gzip",z.gzipSync(w,{level:9}).length,"brotli",z.brotliCompressSync(w,{params:{[c.BROTLI_PARAM_LGWIN]:24,[c.BROTLI_PARAM_SIZE_HINT]:w.length}}).length)' "$1" "$2"; }
+          size web_draw_bg.wasm plain &
+          for o in Oz Os O2; do
+            (time "$RUNNER_TEMP"/binaryen-version_134.a/bin/wasm-opt -$o -all --disable-custom-descriptors web_draw_bg.wasm -o $o.wasm; size $o.wasm $o) &
+          done
+          wait
+      - run: gzip -c tests/web/draw/target/wasm32-unknown-unknown/release/web_draw.wasm > cache/web/named.wasm.gz
+      - uses: actions/upload-artifact@v7
+        with:
+          name: named-${{ matrix.way }}
+          path: |
+            cache/web/named.wasm.gz
+            cache/web/weight.*
+          retention-days: 3
