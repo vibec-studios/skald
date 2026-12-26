@@ -13,7 +13,7 @@ SCENES = {
     "dry": GROUND,
     "still": GROUND + "[[water]]\n" + POND,
     "under": GROUND + "[[water]]\npos = [0, 1, -11]\nsize = [27, 25]\nwaves = 0.4\nclear = 3\n",
-    "runs": GROUND + "[[water]]\n" + POND + "bottom = -1\nsim = { cell = 0.5 }\n",
+    "runs": GROUND + "[[water]]\n" + POND.replace("[0, 0, 0]", "[0, 0.4, 0]") + "sim = { cell = 0.5 }\n",
     "swell": GROUND + "[[water]]\npos = [0, 0, 0]\nsize = [400, 400]\nswell = { height = 1, length = 30 }\n",
     "sea": "[[water]]\nwaves = 1\nsea = { wind = 9 }\n",
 }
