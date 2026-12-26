@@ -3,10 +3,12 @@ mod bare;
 #[cfg(windows)]
 mod dump;
 mod frills;
+mod photo;
 mod trail;
 mod ways;
 
 pub use frills::{drawn_with, left_out};
+pub use photo::{Seen, seen};
 pub use trail::Trail;
 
 use crate::logger;
@@ -21,7 +23,7 @@ use std::{
 
 const KEEP: usize = 10;
 static DIR: OnceLock<PathBuf> = OnceLock::new();
-static CARD: Mutex<String> = Mutex::new(String::new());
+static LOST: AtomicBool = AtomicBool::new(false);
 static WROTE: Mutex<Option<String>> = Mutex::new(None);
 static DONE: AtomicBool = AtomicBool::new(false);
 
@@ -49,9 +51,7 @@ pub fn watch(dir: &Path) {
 pub fn card(gpu: &skald_gpu::Gpu, window: bool) {
     ways::choose(gpu);
     frills::choose(gpu, window);
-    if let Ok(mut c) = CARD.lock() {
-        *c = format!("{} ({}), menus: {:?}", gpu.limits.name, gpu.limits.driver, gpu.menus());
-    }
+    photo::card(format!("{} ({}), menus {}", gpu.limits.name, gpu.limits.driver, gpu.menus() as u8));
 }
 pub fn record(why: &str) -> Option<PathBuf> {
     let root = DIR.get()?;
@@ -60,8 +60,7 @@ pub fn record(why: &str) -> Option<PathBuf> {
     }
     let dir = root.join(name(SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())));
     std::fs::create_dir_all(&dir).ok()?;
-    let card = CARD.try_lock().map(|c| c.clone()).unwrap_or_default();
-    let text = format!("Skald {}\n{card}\n\n{why}\n\nLast messages\n{}", env!("CARGO_PKG_VERSION"), logger::last());
+    let text = format!("{}\n\n{why}\n\nLast messages\n{}", photo::line(), logger::last());
     let file = dir.join("crash.txt");
     std::fs::write(&file, bare::text(&text)).ok()?;
     if let Ok(mut w) = WROTE.try_lock() {
@@ -85,7 +84,8 @@ pub fn watch_next() {
 pub fn full(text: &str) -> String {
     let wrote = WROTE.try_lock().ok().and_then(|w| w.clone());
     let place = wrote.map_or(String::new(), |w| format!("\n\nMore about it is in {w}"));
-    bare::text(text) + &place
+    let about = if LOST.load(Relaxed) { format!("\n\n{}", photo::line()) } else { String::new() };
+    bare::text(text) + &place + &about
 }
 pub fn lost_card(e: &anyhow::Error) -> bool {
     let text = format!("{e:#}");
@@ -96,6 +96,7 @@ pub fn failed(e: &anyhow::Error) -> Option<String> {
     let signs = ["OUT_OF_DEVICE_MEMORY", "device memory allocation has failed", "does not fit into memory"];
     let lost = lost_card(e);
     if lost {
+        LOST.store(true, Relaxed);
         watch_next();
     }
     if lost || signs.iter().any(|s| text.contains(s)) {

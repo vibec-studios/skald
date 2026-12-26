@@ -374,7 +374,11 @@ A driver gives up when one step takes too long or reads where it must not. The g
 
 ```text
 The graphics card stopped working. Start it once more: if it happens again, the message then names the step
+
+Skald 0.3.0 (2504a2f26), Intel(R) UHD Graphics (101.7095), menus 1, 3D scene start, 1920 x 1080 at 67 %, quality low, without clouds, picture 1240
 ```
+
+The last line is for a [report](../../CONTRIBUTING.md), a photo of the message is enough: version and commit, card and driver, [how menus are drawn](#menus-in-a-simple-way) as the number of `SKALD_PLAIN`, what the last picture showed, its size and the part of it that is computed before upscaling, what was [left out](#what-lost-the-card-is-left-out), and how many pictures there were since the start. In an editor the size is that of its view.
 
 1. Play it again up to that point: `skald replay load cache/crash/<time>/last.replay`. If it happens again, you have a way to reproduce it.
 2. Start it once more, the finished game or `skald play`. After such an end the next three starts let every step wait for the one before, which is a little slower, and the message then names the culprit: `The graphics card stopped working in step 412 of 430: …`, with the names of the last steps. It also stands in `crash.txt`, and the message of a finished game says in which folder that file lies. Your own folders are shortened in it to `~` and `%APPDATA%`, so you can pass it on. For every other command, such as `skald shot`, set `SKALD_STEPS=1` in the environment.

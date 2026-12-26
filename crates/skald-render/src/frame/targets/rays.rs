@@ -14,7 +14,7 @@ pub struct RayImages {
     pub len: [Image; 2],
     pub pool: [Buffer; 2],
 }
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Copy)]
 pub struct Read {
     pub albedo: u32,
     pub normal: u32,
@@ -25,6 +25,12 @@ pub struct Read {
     pub sun: u32,
 }
 
+impl Read {
+    pub fn plain(normal: u32) -> Self {
+        let [albedo, material, emissive, around, mirror, sun] = [u32::MAX; 6];
+        Self { albedo, normal, material, emissive, around, mirror, sun }
+    }
+}
 impl RayImages {
     pub fn new(g: &Gpu, [w, h]: [u32; 2], noisy: Vec<Image>, first: Vec<Image>) -> Result<Self> {
         let sto = |n: &str, f| g.image(&ImageDesc::d2(n, f, w, h).storage());
@@ -70,4 +76,11 @@ impl RayImages {
         all.extend(self.len);
         all.into_iter().for_each(|i| g.destroy_image(i));
     }
+}
+
+#[test]
+fn a_picture_that_is_missing_is_none() {
+    let r = Read::plain(7);
+    assert_eq!(r.normal, 7);
+    assert_eq!([r.albedo, r.material, r.emissive, r.around, r.mirror, r.sun], [u32::MAX; 6]);
 }

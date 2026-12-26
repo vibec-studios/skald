@@ -21,7 +21,7 @@ impl App {
         let text = format!(
             "The graphics card stopped working. The editor opens again after this message and offers what was not \
              saved.\n\n{}",
-            help.unwrap_or_else(|| format!("{e:#}"))
+            help.map_or_else(|| format!("{e:#}"), |h| format!("{h}\n\n{e:#}"))
         );
         alert::show("The editor starts again", &crash::full(&text));
         again::start(Some(game), &words)

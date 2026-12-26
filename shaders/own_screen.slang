@@ -1,4 +1,5 @@
 #pragma once
+#include "ambient.slang"
 #include "math.slang"
 #include "own_api.slang"
 #include "own_sight.slang"
@@ -37,9 +38,15 @@ struct Pixel {
     float4 old_cell(int2 c) {
         return mine == NONE ? float4(0) : T2[mine].Load(int3(clamp(c, int2(0), int2(size) - 1), 0));
     }
-    float lit_at(float2 q) { return T2[shade].SampleLevel(S_LINEAR, saturate(q), 0).x; }
-    float3 around_at(float2 q) { return T2[near_light].SampleLevel(S_LINEAR, saturate(q), 0).rgb; }
-    float3 mirror_at(float2 q) { return T2[mirror].SampleLevel(S_LINEAR, saturate(q), 0).rgb; }
+    float lit_at(float2 q) { return shade == NONE ? 1 : T2[shade].SampleLevel(S_LINEAR, saturate(q), 0).x; }
+    float3 around_at(float2 q) {
+        if (near_light != NONE) return T2[near_light].SampleLevel(S_LINEAR, saturate(q), 0).rgb;
+        return depth_of(q) > 0 ? ambient_at(f, world_at(q), normal_at(q)) : float3(0);
+    }
+    float3 mirror_at(float2 q) {
+        if (mirror != NONE) return T2[mirror].SampleLevel(S_LINEAR, saturate(q), 0).rgb;
+        return around_at(q);
+    }
     Hit ray(float3 from, float3 dir, float far = 100) { return own_look(f, from, dir, far); }
     bool free(float3 a, float3 b) { return own_free(f, a, b); }
     float3 world_at(float2 q) { return world_of(f, saturate(q), depth_of(q)); }
@@ -55,10 +62,17 @@ struct Pixel {
         return o.w > 0 ? saturate(q) - (o.xy / o.w * .5 + .5) : float2(0);
     }
     float3 base_at(float2 q) {
-        return depth_of(q) > 0 ? T2[albedo].SampleLevel(S_POINT, saturate(q), 0).rgb : float3(0);
+        if (depth_of(q) <= 0) return 0;
+        if (albedo == NONE) return saturate(at(q) / max(white, 1e-6));
+        return T2[albedo].SampleLevel(S_POINT, saturate(q), 0).rgb;
     }
-    float rough_at(float2 q) { return T2[material].SampleLevel(S_POINT, saturate(q), 0).x; }
-    float metal_at(float2 q) { return T2[material].SampleLevel(S_POINT, saturate(q), 0).y; }
+    float rough_at(float2 q) {
+        if (material == NONE) return depth_of(q) > 0 ? T2[normals].SampleLevel(S_POINT, saturate(q), 0).z : 1;
+        return T2[material].SampleLevel(S_POINT, saturate(q), 0).x;
+    }
+    float metal_at(float2 q) {
+        return material == NONE ? 0 : T2[material].SampleLevel(S_POINT, saturate(q), 0).y;
+    }
     uint known_at(float2 q) {
         uint n = TU[vis].Load(int3(clamp(int2(saturate(q) * f->res), int2(0), int2(f->res) - 1), 0));
         if (n == 0) return 0;
