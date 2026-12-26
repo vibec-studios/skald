@@ -20,10 +20,10 @@ struct TextOpts {
     spacing: f32,
     shadow: Option<f32>,
     weight: f32,
-    outline: f32,
+    outline: Option<f32>,
 }
 impl TextOpts {
-    fn text(&self) -> Text {
+    fn text(&self, outline: f32) -> Text {
         let d = Text::default();
         Text {
             size: self.size.unwrap_or(d.size),
@@ -32,7 +32,7 @@ impl TextOpts {
             spacing: self.spacing,
             shadow: self.shadow.unwrap_or(d.shadow),
             weight: self.weight,
-            outline: self.outline.clamp(0.0, 0.12),
+            outline: self.outline.unwrap_or(outline).clamp(0.0, 0.12),
         }
     }
 }
@@ -92,7 +92,10 @@ impl UserData for UiU {
 fn texts<M: UserDataMethods<UiU>>(m: &mut M) {
     m.add_method("text", |lua, _, (x, y, s, o): (f32, f32, BorrowedStr, Option<Table>)| {
         let o: TextOpts = table_or(lua, o)?;
-        with(lua, |w| w.ui.text(x, y, &s, o.text()))
+        with(lua, |w| {
+            let o = o.text(w.ui.kit.desc.text_outline);
+            w.ui.text(x, y, &s, o)
+        })
     });
     m.add_method("measure", |lua, _, (s, size, sp): (BorrowedStr, f32, Option<f32>)| {
         ui_kit::measure(lua, &s, size, sp.unwrap_or(0.0))

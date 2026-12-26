@@ -50,3 +50,4 @@ panel "Files"
   tile "playtest.toml" hidden
   tile "README.md" hidden
   tile "terrain.hgt" hidden
+  tile "ui.toml" hidden

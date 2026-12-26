@@ -32,6 +32,8 @@ pub fn kind(name: &str) -> Result<&'static Kind> {
     let all = || KINDS.iter().map(|k| k.name).collect::<Vec<_>>().join(", ");
     KINDS.iter().find(|k| k.name == name).with_context(|| format!("There is no kind '{name}'. There are: {}", all()))
 }
+const LOOK: &str = "ui.toml";
+
 pub type Assets<'a> = &'a dyn Fn(&Path, &Kind) -> Result<()>;
 
 pub fn create(dir: &Path, name: &str, kind: &Kind) -> Result<()> {
@@ -70,6 +72,9 @@ fn fill(dir: &Path, name: &str, kind: &Kind, assets: Assets) -> Result<()> {
             }
             Err(_) => std::fs::write(p, t)?,
         }
+    }
+    if !kind.files.iter().any(|f| f.0 == LOOK) {
+        std::fs::write(dir.join(LOOK), include_str!("ui.toml").replace("\r\n", "\n"))?;
     }
     Ok(())
 }
@@ -120,6 +125,14 @@ mod tests {
             let t = k.files.iter().find(|x| x.0 == "game.toml").map(|x| String::from_utf8_lossy(x.1)).unwrap();
             let t: toml::Table = with_id(&t.replace("\r\n", "\n"), "duel").parse().unwrap();
             assert!(t["id"].as_str().is_some_and(|i| i.len() == 13), "{}", k.name);
+        }
+    }
+    #[test]
+    fn letters_of_a_new_game_can_be_read_on_bright_ground() {
+        let own = KINDS.iter().filter_map(|k| k.files.iter().find(|f| f.0 == LOOK));
+        for text in own.map(|f| std::str::from_utf8(f.1).unwrap()).chain([include_str!("ui.toml")]) {
+            let t: toml::Table = text.parse().unwrap();
+            assert!(t["text_outline"].as_float().is_some_and(|o| o > 0.0), "{text}");
         }
     }
     #[test]
