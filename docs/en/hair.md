@@ -174,6 +174,19 @@ The time is a limit, not a promise of what it costs: while the game runs in a wi
 
 To make it cheaper, lower `length` before `density`: long hairs have more pieces and cover each other. `density` above the budget only changes how wide hairs become.
 
+## Cards without ray tracing
+
+On a [card without ray tracing](graphics-cards.md#optional-features) hair consists of strips. They grow in the same places, with the same values of `groom` and in the same colours, but each one stands for many hairs and is one to three pixels wide. They are computed once, when a coat is seen for the first time, and then only follow the skin. That keeps them cheap:
+
+| `graphics.hair` | Strips drawn at most |
+|---|---|
+| `low` | 5,000 |
+| `medium` | 10,000 |
+| `high` | 16,000 |
+| `ultra` | 24,000 |
+
+One coat has at most 8,192 of them, and 16 different coats fit into memory. Wind and speed bend the strips, but they do not swing on afterwards, and long hair does not hang down when a head tilts: `stiff` only says how far it bends, `damp` and `weight` do nothing. How much sun gets into a coat is estimated from `density`, `length` and `width`, a fringe does not shade the forehead.
+
 ## Limits
 
 - Only figures. At most 200 hairy surfaces in a picture, the farthest stay smooth, and 500,000 hairs on one.

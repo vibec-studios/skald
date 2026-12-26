@@ -379,6 +379,7 @@ A card without mesh shaders or without rays draws the same clusters another way,
 | `raster_far_draw.slang` | [Distant trees](#pictures-of-distant-trees), one card of two triangles for each |
 | `raster_draw.slang` | One indirect draw for solid clusters, one for those with holes. Each copy is a cluster of 124 triangles, corners beyond its last triangle fall together into nothing. Solid clusters of at most 32 triangles have a draw of their own, so that a tuft in the distance does not cost the corners of a large one |
 | `hzb.slang` | The pyramid of depths, then both steps again for what was hidden last time and is not now |
+| `light_hair.slang`, `raster_hair_draw.slang` | Only with a coat near the camera: hair as strips of eight triangles, see below |
 | `raster_shade.slang` and others | Sky, material, light and smooth edges, see [Light without rays](#light-without-rays) |
 
 What it leaves behind for the steps that follow:
@@ -394,7 +395,9 @@ What it leaves behind for the steps that follow:
 
 Grass is the same grass as on other cards: the same seeds in the same places, the same models with their levels of detail, the same wind. `seed_shape.slang` decides for both ways how far a copy is seen, how many are left in the distance and what its row in the table of instances says. Only the choice before it is shorter. The processor looks which blocks of 64 copies are near enough and in the picture (`fields/low.rs`), and one compute step goes through these blocks. Copies behind something else are not sorted out there, that happens with their clusters like with everything else. At `low` grass ends 6 m from the camera (`quality.grass`), because its pixels cost more than its triangles: a meadow takes 0.11 ms more in `materials` on an Arc A750 at 1280x720, but only 0.03 ms more in `geometry` and `recheck`. That limit is for models up to 2.5 m high. Trees from a field are drawn like grass, and further away as [pictures of themselves](#pictures-of-distant-trees). They cast [shadows from the same pictures](#shadows-of-a-wood).
 
-Missing so far: relief, glass, hair.
+Hair and fur are strips, `frame/raster/hair/`. The first time a coat is seen, `plant_hair` in `light_hair.slang` puts up to 8192 of them on the skin, with the same seeds, the same places and the same shape as the hairs of [other cards](hair.md), and keeps four points of each in the frame of its triangle. There is room for 16 coats, a new one takes the place of the one that was not seen for longest. From then on nothing is computed for a hair but its corners: the vertex shader fetches the triangle as the figure moves it, turns the four points with it, and bends them by wind and speed as far as the springs of the full way would come to rest. So hair does not swing on after a step, and it does not hang to the ground when a head tilts. `rows.rs` decides how many strips a coat gets and how wide they are: fewer than there are hairs, but at least 1 to 1.5 pixels wide, so that they cover as much and need no transparent edges. A strip stands for many hairs, so it takes less part in the differences between them, and few strips gather less into clumps, otherwise there would be tufts with holes between them. The strips lie in the image of the numbers behind the distant trees, from `AT_HAIR` on: the slot is the number of the strip, `f.hairs` leads from there to its coat, and the triangle says which part of it. `shade_hair` in `raster_hair_shade.slang` gives such pixels the colour and the direction of their hair, the light is the one of everything else. There is no picture of the coat from the sun: `let_through` guesses from `density`, `width` and `length` how much hair lies between a point and the sun, and on the side away from the sun it is all of it.
+
+Missing so far: relief, glass.
 
 ### Light without rays
 
@@ -406,7 +409,7 @@ Material and light need nothing but what the [table above](#drawing-without-mesh
 | `raster sky` | `raster_sky.slang` | The colours of the sky as a small map with mips, for reflections and fog. With `[sky]` or `[weather]` only in every fourth frame |
 | `raster fog` | `raster_fog.slang` | Fog, mists and rooms, summed up along the view in a coarse grid |
 | `raster near` | `raster_near.slang` | How open a place is to the sky within 0.8 m, further away within more, and whether something right beside it takes the sun, both looked up in the depth image at half size and smoothed in two steps |
-| `raster shade` | `raster_shade.slang`, `raster_land.slang`, `raster_far.slang` | Material, sunlight, light of the sky, reflection of the sky, fog and air in one step. There is no G-buffer |
+| `raster shade` | `raster_shade.slang`, `raster_land.slang`, `raster_far.slang`, `raster_hair_shade.slang` | Material, sunlight, light of the sky, reflection of the sky, fog and air in one step. There is no G-buffer |
 | `shadows` | `raster_shadow_choose.slang`, `raster_shadow_draw.slang` | What the sun sees, see [Shadows of the sun](#shadows-of-the-sun) |
 | `raster stars` | `raster_stars.slang` | The stars of `[sky]` at night |
 | `raster waves` | `raster_waves.slang` | Only with water, once: a tile of 256² with waves and foam that every water uses |
