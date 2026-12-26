@@ -469,7 +469,9 @@ Lakes and rivers of `[[water]]` and of landscapes are drawn in two steps of the 
 
 The waves do not come from the simulation of the full way. One tile is computed when the first water appears and then moves over the surface twice, in two sizes and directions, along the current in rivers. The reflection is the map of the sky. From `graphics.reflections` at `half` on, the picture of the frame before lies on top of it, as on wet ground. A camera below the surface sees everything through the colour of the water.
 
-Missing so far: the swell of an open sea and water that runs, both stay level; waves around somebody who walks through; the ground shifted by refraction; light patterns on the ground; spray; lamps on the water; shaders of a game for water. Half a picture of water at `low` is estimated at 0.5 to 0.8 ms per frame on an HD 620. Nobody has measured it.
+Missing so far: the swell of an open sea and water that runs, both stay level; waves around somebody who walks through; the ground shifted by refraction; light patterns on the ground; drops that rocks throw up in rapids; lamps on the water; shaders of a game for water. **Spray** rises where a river falls more than 1.5 m, from `medium` on, for the six nearest falls within 70 m. `light_spray.slang` keeps nothing between frames: where a drop or a wisp is follows from its number and the time. So it flies through rocks, unlike on the full way. Nobody has measured it.
+
+Half a picture of water at `low` is estimated at 0.5 to 0.8 ms per frame on an HD 620. Nobody has measured it.
 
 #### Decals and effects without rays
 
@@ -487,7 +489,11 @@ Missing so far: the swell of an open sea and water that runs, both stay level; w
 
 **Fire** and the clouds of explosions are followed through their boxes in 18 steps at most, instead of 44 and 40. **Slashes** and other ribbons are the same.
 
-Smoke that is computed and flows around walls (`[flow]` of an effect) is not there: such effects show their particles and volumes, as with `graphics.smoke` at `off`. Missing are also dust in the light, and shaders of a game for particles, ribbons and decals. A few hundred particles that do not fill the picture are estimated at 0.3 ms per frame on an HD 620, a cloud of smoke in front of the whole camera at several. Nobody has measured either.
+**Light in the air** around a fire, a flash or an explosion is not gathered in the fog as on the full way, but reckoned for each lamp from the way of the eye past it, `light_shine.slang`. One look at the shadow of the lamp keeps it from shining through walls. The 6, 12 or 24 brightest lamps without a cone get it with `graphics.fog` at `medium`, `high` or `ultra`, none at `low`. How far it reaches follows from the density of the fog, so lamps in clear air cost next to nothing.
+
+**Smoke that fills the picture** has an upper limit. `fx_count` adds up how much of the picture all puffs and flames cover, each clipped to its edges. If that is more than 6, 14 or 28 pictures with `graphics.smoke` at `low`, `medium` or `high`, `effect_thin.slang` draws only a share of the puffs and makes them denser, so that the cloud stays closed, at `low` with a gap here and there. A puff counts by what is seen of it, so the faint ones right before the camera go first and the thick ones stay. Which of two equal ones goes depends on a number that each puff keeps, and they fade rather than vanish. `ultra` has no limit. At `low` each puff also computes one noise instead of four.
+
+Smoke that is computed and flows around walls (`[flow]` of an effect) is not there: such effects show their particles and volumes, as with `graphics.smoke` at `off`. Missing are also dust in the light, and shaders of a game for particles, ribbons and decals. A few hundred particles that do not fill the picture are estimated at 0.3 ms per frame on an HD 620, a cloud of smoke in front of the whole camera at 1 to 2 ms at `low`. Nobody has measured either.
 
 #### Shadows of the sun
 

@@ -1,6 +1,7 @@
 mod arms;
 mod cars;
 mod cutscenes;
+mod effects;
 mod folders;
 mod ground;
 mod hooks;
@@ -99,6 +100,7 @@ pub fn hints(root: &Workspace, game: &str) -> Result<Vec<String>> {
     v.extend(sims::hints(&a));
     v.extend(cars::hints(&a));
     v.extend(marks::hints(&a));
+    v.extend(effects::hints(&a));
     v.extend(modules::hints(&a, &Sounds::find(&a)));
     let smoke = a.volumes()?.into_iter().map(|n| format!("volumes/{n}.vol"));
     v.extend(
