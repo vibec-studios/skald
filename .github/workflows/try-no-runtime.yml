@@ -2,6 +2,8 @@ name: Try no runtime
 on:
   push:
     branches: [try-no-runtime]
+env:
+  PYTHONUTF8: "1"
 permissions:
   actions: read
   contents: read
