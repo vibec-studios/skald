@@ -48,6 +48,7 @@ None of them is needed. They count for one start of the program.
 | `SKALD_VRAM` | Pretend the graphics card has only so many MB, for example `SKALD_VRAM=6000`, at least 1024: to try a large scene as a small card sees it |
 | `SKALD_AS` | `hd620`, `gtx1060` or `uhd`: hide everything this [old card](graphics-cards.md#play-an-old-card) does not have, to see what a game does there |
 | `SKALD_PLAIN` | `0` to `3`: which of the [simple ways](graphics-cards.md#menus-in-a-simple-way) draws the menus and displays of a game. Without it the card decides |
+| `SKALD_LEAVE_OUT` | `clouds,water`: draw without these [parts](graphics-cards.md#what-lost-the-card-is-left-out), to find out which one loses the graphics card |
 | `SKALD_WITHOUT`, `SKALD_WITH` | Switch [optional features](graphics-cards.md#optional-features) of the card off or on, several with commas |
 | `SKALD_LOG` | `debug` writes more: the last line before a crash of the driver names the pipeline it was working on |
 | `SKALD_COLD` | `1`: start as if this graphics card had never seen the game, to measure [the first start](shipping.md#the-first-start-on-another-computer) |
@@ -850,7 +851,7 @@ A file is named by its path from the folder of the game or by what it is: `scene
 
 A new scene with its script comes from `skald scene new harbour`.
 
-### `skald object`, `component`, `prefab`, `edit`, `git`, `editor`
+### `skald object`, `component`, `prefab`, `data`, `edit`, `git`, `editor`
 
 Change a scene made of objects one by one, without touching comments, order or formatting. The table of these commands is in the program: `skald object` lists the commands of a group, `skald object move --help` the arguments of one, `skald docs commands` everything.
 
@@ -859,6 +860,8 @@ Change a scene made of objects one by one, without touching comments, order or f
 | `skald object` | `list`, `get`, `add`, `shape`, `set`, `unset`, `rename`, `move`, `copy`, `align`, `spread`, `ground`, `vary`, `group`, `delete`, `keep` |
 | `skald component` | `list`, `add`, `remove`, `new` |
 | `skald prefab` | `make`, `variant`, `changes`, `apply`, `revert`, `unpack` |
+| `skald data` | `get`, `set`, `unset`, `add`, `write`, `new`: every other [text file of the game](#skald-data) |
+| `skald editor` | `state`, `select`, `show`, `open`, `run`, `commands`, and [playing in the editor](#skald-editor): `play`, `pause`, `step`, `stop`, `changes`, `keep`, `discard` |
 | `skald edit` | `undo`, `redo`. Without one of these words it opens the [editor](#skald-edit) |
 | `skald scene` | `new`, `list`, `format`, `split` with the name of a scene. The other words belong to [the older form](#skald-scene) |
 | `skald screen` | `list`, `new`, `script`: [menus and displays](screens.md#commands). Their blocks are changed with `skald object … --in NAME` |
@@ -898,6 +901,38 @@ skald editor open scripts/start.luau:12
 These need the open editor. Whoever types or drags there is not disturbed and only gets a note.
 
 `skald component list` is short: with a name it shows one component with all its keys, with `--full` all of them.
+
+### `skald data`
+
+Reads and changes the text files of a game that have no command of their own, and leaves comments and order as they are:
+
+```sh
+skald data get game.toml
+skald data set game.toml title "Three lanterns"
+skald data set scenes/start.toml "camera.pos=0;8;9" env.fog=0.01
+skald data set input.toml action.jump.keys "['Space']"
+skald data add scenes/start.toml mist "pos=0;1;0"
+skald data new quest mill
+skald data write scripts/start.luau "function tick(dt) end"
+```
+
+One of several tables of the same name is meant by its `name` or its number: `action.jump`, `step.0`. `data new` begins with something that works, the same as *New …* in the editor. The kinds: `script`, `part`, `bot`, `talk`, `quest`, `fact`, `moves`, `anims`, `sprite`, `tiles`, `shader`, `action`, `option`, `bus`, `file`.
+
+### `skald editor`
+
+Drives the open editor. `skald editor commands` lists every button, key and window with the command that does the same, also without an open editor.
+
+```sh
+skald editor play                  # --from camera puts the hero where the view is
+skald editor pause
+skald editor step --seconds 1
+skald editor stop
+skald editor changes               # what was changed while the game ran
+skald editor keep 1,3              # or all of it without numbers, or: skald editor discard
+skald editor run view.top          # a button that only shows something
+```
+
+An agent does not take the game away from a human who plays.
 
 ### `skald merge-file`
 
