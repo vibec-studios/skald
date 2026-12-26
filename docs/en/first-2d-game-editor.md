@@ -35,7 +35,7 @@ Edges and corners of the earth come by themselves. The hero jumps through planks
 
 ## 4. Somebody to play
 
-Press W, which puts the tool for tiles away. In the panel *Files* at the bottom click *Prefabs*. A *prefab* is a ready thing that you can use as often as you like. Drag `hero` onto the ground at the left.
+Press W, which puts the tool for tiles away. Click the tab *Files* and there *Prefabs*. A *prefab* is a ready thing that you can use as often as you like. Drag `hero` onto the ground at the left.
 
 Press F5. Run with A and D or the arrow keys, jump with Space: a short press is a small jump. S lets you down through a plank. The view follows. Who falls into the gap begins again at the start. Shift+F5 stops the game, and everything stands where it stood before.
 
