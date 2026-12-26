@@ -58,8 +58,9 @@ Flown flown(Frame* f, Fall a, uint own, bool puff) {
     return o;
 }
 bool still(Frame* f, float2 a, float2 b, out float level) {
-    level = water_at(f, a);
-    return level > -9000 && abs(water_at(f, b) - level) < .12;
+    float there = water_at(f, b);
+    level = (water_at(f, a) + there) * .5;
+    return there > -9000 && abs(there - level) < .2;
 }
 Wet froth_at(Frame* f, Fall a, uint vi, uint who) {
     Wet o = {};
@@ -108,7 +109,7 @@ Wet spray_vs(uint vi: SV_VertexID, uint who: SV_InstanceID) {
     o.seed = puff ? frac(k * .618034 + who * .37) + 1 : 0;
     if (puff) {
         s.size = min(s.size, d * .25);
-        alpha = .26 * smoothstep(0, .25, s.age) * smoothstep(0, .9, s.life - s.age) / (1 + s.age * .7);
+        alpha = .21 * smoothstep(0, .25, s.age) * smoothstep(0, .9, s.life - s.age) / (1 + s.age * .7);
         alpha *= smoothstep(.4, 2, d);
     } else {
         float px = s.size / (pixel_size(f) * d), l = max(length(s.vel), .01);
