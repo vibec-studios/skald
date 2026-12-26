@@ -2,6 +2,8 @@
 
 `skald edit` opens an editor around the running game: the picture in full graphics in the middle, the hierarchy of the scene, an inspector, the files of the game with rendered previews, the environment, a console and the history around it.
 
+![The Skald editor: the objects of the scene on the left, a stone gate in a mountain valley in the middle, the components of the selected crystal on the right, the files of the game below](../media/site/editor.webp)
+
 ```sh
 skald edit                          # game and scene of last time
 skald edit --scene harbour
@@ -84,6 +86,8 @@ The editor reads and writes the same text files as everybody else. Comments, ord
 
 The panel *Review* lists what others changed, bundled by task: what an agent called its task, or what one of them did until it was silent for a minute. Each thing is a card with its keys, the old and the new value. A click shows it in the picture.
 
+![The panel Review beside the scene: Claude changed a lamp and a market stall, Codex moved a cart, each change has the old and the new value and buttons to accept or reject it](../media/site/editor-review.webp)
+
 | Button | |
 |---|---|
 | *Accept* | The change counts already, only the mark goes |
@@ -103,6 +107,8 @@ With *Ask first* a card says what would change, with the old and the new value. 
 
 The eye on a card shows the scene as it would be, before anything has happened. The eye beside the name of a task does so for everything that waits in it. A bar above the scene switches between *Before* and *After*, and has *Accept* and *Reject*. Handles and symbols are there in *Before* only. The cross ends the preview, and the card still waits. If you change something yourself meanwhile, the preview takes it along; while you drag, it goes back to *Before*. It ends when you play or open another scene. *Compare before and after a proposal* in Ctrl+K does the same, and takes a key of your own under *Settings*. Whole files that are moved, copied or deleted cannot be looked at this way.
 
+*Ask first* and the list hold for every command that changes the game, not only for objects: a new model, a landscape, a scene in the old form. What counts only in the running game, such as `skald set` and `skald eval`, goes without a question, because a reload takes it away.
+
 In the hierarchy an object somebody asks about has an empty violet ring. The cards wait in `cache/editor/<game>/proposals/`, also while the editor is closed. If you change something meanwhile and a card no longer fits, it stays there and says why. Whoever switches the review off while something waits is asked whether it is applied or dropped.
 
 One thing asks in all three ways: an agent that deletes more than 20 objects in one task, or any file. A bar above the scene then says what, with *Show*, *Delete* and *Refuse*. `ask_before_large_delete = false` or another number for `large_delete` in `agents.toml` change that. The file lies in the folder of your settings, not in the project.
@@ -111,7 +117,7 @@ What reaches beyond the scenes asks as well, unless you chose *Off*: an agent th
 
 While an agent works, the top bar has a violet button with its name, and with a number if something waits for you. A click opens *Review*. A right click opens a menu: *Pause agents* refuses every change until you let them go on, the three ways from above, and *End the connection* for a single one. Agents see what you select and what you change, and are told about it with their next command. If you changed a value an agent has not seen yet, its command does not overwrite it. It can also select something for you or show it to you, but not while you type or drag: then you get a note.
 
-Every step in *History* that is not yours carries a name, in all three ways: that of the agent, *Another program* for a file that was changed without a command, *An agent* for a command that named nobody. A right click takes back this step or its whole task, and leaves alone what came after it. [Agents](agents.md#who-did-it) says how an agent gets its name.
+Every step in *History* that is not yours carries a name, in all three ways: that of the agent, *Another program* for a file that was changed without a command (not for what you start in the editor yourself, such as going back to a version), *An agent* for a command that named nobody. A right click takes back this step or its whole task, and leaves alone what came after it. [Agents](agents.md#who-did-it) says how an agent gets its name.
 
 **Ctrl+Z takes back what you did last**, not what an agent did last. The steps of the agent stay and stand before yours in *History*. Ctrl+Y does yours again, also if an agent changed something meanwhile. If somebody changed the same value after you, the editor asks: *Take back anyway* returns to the value from before your step, *Leave that alone* takes back only the rest of the step. What an agent did you take back in *Review* or in *History*, where a click still goes to any moment, with everything that came after it.
 
@@ -219,6 +225,8 @@ A scene made of objects shows them as a tree, each below its parent. Scenes in t
 
 *Create*, *Blocks* and `skald place` make objects, also in an empty scene. Only a scene that already has things in the older form gets more of those, because one file cannot have both.
 
+![The editor with a cart selected: barrel, crate and lantern stand below it in the hierarchy, the inspector shows its components Place, Model, Look, Body and Collider](../media/site/editor-objects.webp)
+
 ### The tree
 
 | Do | With |
@@ -233,6 +241,7 @@ A scene made of objects shows them as a tree, each below its parent. Scenes in t
 | switch it off | the check mark at the right end of the row: not drawn, no light, no sound, no script, the same for everything below |
 | hide or lock it only in the editor | the eye and the lock, also for a single part of a prefab |
 | make a prefab | *Make a prefab …* in its menu, a copy of the new prefab takes its place |
+| make a variant of a prefab | *Make a variant …* in the menu of a copy, or of the prefab in the library. The new prefab starts the same, follows the first one, and keeps only what you change in it |
 | put something from the library below an object | drag it onto the row |
 | fold | the arrow in front, or the left and right arrow keys |
 
@@ -577,6 +586,8 @@ A running game keeps its keys and options until the next start.
 
 A double click on a file in `screens/` opens the window *Screens*, *Create → New screen …* makes a new one. On the left are the blocks of the [screen](screens.md), in the middle its picture, on the right the keys of the chosen block. The picture is made by the same code that draws it in the game, with the sample values of `[preview]`. It needs neither a running scene nor a graphics card.
 
+![The window Screens: the blocks of the menu The stall as a list, beside it the menu with the button Buy bread for 2 selected, then the text, the function and the size of this button](../media/site/editor-menu.webp)
+
 1. Choose the size at the top: a computer, a small laptop, a phone or two numbers of your own. The sun switches to a bright background. A small menu is shown from near, the button with the corners changes between that and the whole screen. The wheel zooms, the right mouse button moves the picture. On a small monitor the last button gives the window all the room, `Shift+Space` does the same.
 2. A click in the picture chooses a block, so does a click in the list. *Screen*, the first row of the list, holds what counts for the whole screen: where it stands, whether it takes the keys, whether the game waits.
 3. *Block* adds one: into the chosen block if it can hold others, otherwise behind it. A button with a text counts as full: take its text away to put an icon and words into it.
@@ -653,6 +664,8 @@ After a play the panel stays at *Last play*, until you play again or choose *Now
 ## 2D scenes
 
 A [2D scene](2d.md) is shown straight from the front, with a grid of 1 m and 10 m over the picture. The right or middle mouse button moves the view, the wheel zooms. Click a picture to select it: a line shows its edge, a green one its body, a circle the reach of its lamp. Moving, rotating, scaling, snapping, copying and the inspector work as in 3D, and prefabs and [sprites](2d.md) can be dragged in from the library: *Sprites* there are the pictures and figures in `sprites/`, and *Show it in motion* in the menu of one opens it in the panel [Sprites](#sprites). Pictures, bodies, layers, tiles, water and air follow every change at once.
+
+![A 2D forest in the editor: the hero is selected, squares at its edges give its body a size, a circle shows how far its lamp reaches](../media/site/editor-2d.webp)
 
 What is selected has squares to drag, all of them with the tool Select, and those that no other handle covers with the other tools:
 

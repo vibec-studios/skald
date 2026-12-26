@@ -114,7 +114,7 @@ impl Room {
             .map(|(k, (at, moves))| {
                 let i = Instance::new(k, Mat4::from_translation(*at));
                 let stamp = if *moves { 0 } else { stamp(&i) };
-                Caster { thing: k, stamp, near: 0, lamps: self.0.near(*at, 0.5), mid: *at, r: 0.5 }
+                Caster { thing: k, stamp, near: 0, lamps: self.0.near(*at, 0.5), mid: *at, r: 0.5, land: false }
             })
             .collect();
         self.0.due(&who, (turn, 0), room)

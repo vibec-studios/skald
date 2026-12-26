@@ -301,6 +301,8 @@ git diff crates/skald-render/tests/frames
 
 With `SKALD_FRAMES_FULL=FOLDER` the tests also write everything they saw there, with push constants, addresses and stages of the barriers. Two versions of the engine whose folders are equal give the card the same commands. After a change of the size two buffers of equal size may swap their addresses by chance, then record once more. The list says nothing about what a shader computes, for that there is `skald compare`.
 
+The paper card is also strict. It remembers for every image what it was made for, in which layout each of its mips is, which drawing is open and which pipeline is bound, and a test fails with one sentence for each thing that a real card would not take: an image that is to be written by a shader but has no view for it, a wrong layout, a pipeline made for other formats, a step whose pipeline still sleeps, something computed in the middle of a drawing. `every.rs` sends everything the renderer can draw through it, once as each card that `SKALD_AS` knows and once with every way to draw menus, in three qualities and with every [frill](graphics-cards.md#what-lost-the-card-is-left-out) left out. It also fails when a pipeline is made that it never uses, so a new effect has to be added there. What it cannot see: which image a shader reaches through a number in its data, shaders of a game, pictures in HDR and the window.
+
 The same card carries [`skald dev --headless` without a graphics card](cli.md#without-a-graphics-card) and lists the shaders for `skald build`. There it writes nothing down. `Gpu::is_paper` asks for it, and whoever wants to read a picture back has to: everything it hands out is empty.
 
 ### Rays
@@ -389,9 +391,9 @@ What it leaves behind for the steps that follow:
 
 `surface_seen` in `raster_surface.slang` turns the number of a pixel into what `geometry_resolve.slang` works with, a `VOut` with position, normal, texture coordinates and how fast they change. `v.ids.y` is the material. For a tile of a landscape, a thing with `I_LAND`, that place holds the grounds of the tile instead. `t.motion` is `Rgba16F` here, because a browser cannot write `Rg16F`.
 
-Grass is the same grass as on other cards: the same seeds in the same places, the same models with their levels of detail, the same wind. `seed_shape.slang` decides for both ways how far a copy is seen, how many are left in the distance and what its row in the table of instances says. Only the choice before it is shorter. The processor looks which blocks of 64 copies are near enough and in the picture (`fields/low.rs`), and one compute step goes through these blocks. Copies behind something else are not sorted out there, that happens with their clusters like with everything else. At `low` grass ends 6 m from the camera (`quality.grass`), because its pixels cost more than its triangles: a meadow takes 0.11 ms more in `materials` on an Arc A750 at 1280x720, but only 0.03 ms more in `geometry` and `recheck`. That limit is for models up to 2.5 m high. Trees from a field are drawn like grass, and further away as [pictures of themselves](#pictures-of-distant-trees). They cast no shadow of the sun yet, so a distant tree always darkens its own lower part, as others do beyond the reach of the rays.
+Grass is the same grass as on other cards: the same seeds in the same places, the same models with their levels of detail, the same wind. `seed_shape.slang` decides for both ways how far a copy is seen, how many are left in the distance and what its row in the table of instances says. Only the choice before it is shorter. The processor looks which blocks of 64 copies are near enough and in the picture (`fields/low.rs`), and one compute step goes through these blocks. Copies behind something else are not sorted out there, that happens with their clusters like with everything else. At `low` grass ends 6 m from the camera (`quality.grass`), because its pixels cost more than its triangles: a meadow takes 0.11 ms more in `materials` on an Arc A750 at 1280x720, but only 0.03 ms more in `geometry` and `recheck`. That limit is for models up to 2.5 m high. Trees from a field are drawn like grass, and further away as [pictures of themselves](#pictures-of-distant-trees). They cast [shadows from the same pictures](#shadows-of-a-wood).
 
-Missing so far: shadows of trees from fields, relief, glass, hair.
+Missing so far: relief, glass, hair.
 
 ### Light without rays
 
@@ -416,6 +418,8 @@ Material and light need nothing but what the [table above](#drawing-without-mesh
 `raster shade` writes the colour, the movement and `Inner::surface`: normal and roughness, for later passes. `put_motion` in `raster_pixels.slang` is the only place that knows the format of the movement.
 
 The shader of a material is large, so there are few variants, and a scene that needs only `shade_plain` never builds the others: `shade_rich` for paint, `fabric` and layers, `shade_marked` for the ground plan, `shade_land` for landscapes, `shade_far` for distant trees. If a scene has both kinds of materials, each variant leaves the pixels of the other one alone.
+
+Light that surfaces pass on to each other is missing on this way. Where it shows most, a plant gets a stand-in: beyond 20 to 25 m, blades and leaves seen from behind turn their normal over, and one that then looks down got 30% of the light of the sky and nothing else, so it was nearly black. `from_ground` in `raster_light.slang` adds what a sunlit meadow throws up. It counts only for things with `wind` and for distant trees, only outdoors, and does not ask whether the ground below lies in shadow. In a test with trees and grass, the darkest quarter of the distant grass went from (41, 56, 44) to (60, 79, 40), with rays it is (58, 83, 32).
 
 These shaders write `#define RASTER` before their first `#include`. In files that both ways share it leaves out what needs rays or images that this way does not fill. Missing so far: remembered light.
 
@@ -494,12 +498,26 @@ Smoke that is computed and flows around walls (`[flow]` of an effect) is not the
 | Only the finest one moves forward by its own reach when the camera looks down by more than 27 to 49 degrees (`heart` in `cascades.rs`) | Seen from 14 m above, it would otherwise hang in the air, and the shadow of the hero would be four times as coarse and half washed out |
 | A map stands still until the camera leaves its margin, and moves by whole texels | Edges do not crawl |
 | Each map has two images, one for what stands still, one for what moves. The shader takes the higher of both | What stands still is drawn once. `memory.rs` knows which things are in the image and has it drawn again when one is gone or has come to rest |
+| A tile of a landscape that becomes finer or coarser may wait before its map is drawn again: 60 frames in the finest map, twice as long in each map after it (`GROWN`) | Nothing moves when tiles change, so the old image still fits. On a walk through a wood 162 of 900 frames drew a whole map anew, most of them only for that |
 | At most one image of still things per frame, the far maps take turns with what moves | No frame has to pay for all |
 | Pictures without a running game draw everything anew each time | The same picture every time |
 
 The choice of clusters is that of the picture, with one difference: the error of a level of detail is measured in texels of the map, not in pixels. All maps go through one pass, a cluster remembers in four bits which map it is for. It asks for missing pages like the picture does and before it, so `reset` of the picture is left out in such a frame. The farther a thing stands from everything a map covers, the coarser it may be: its shadow is blurred there anyway, by the size of the sun (`spread` of a sight). When a map takes more triangles than its card has time for, `keep_to_the_budget` makes its levels coarser. When a list on the card was full, some clusters are missing, and by chance others in every run. Such a map gets coarser as well and is drawn again at once, in pictures without a running game too. `skald shot` prints how full the lists were.
 
 Weak cards smooth each shadow over six by six texels, so that an edge that runs almost along the texels shows no steps. They read the corners and the middle first, and the rest only where those disagree. In the finest map they look at five spots around the place before that, as near a lamp: where a crown 20 m away hides the sun, six looks spread as wide as its blurred edge, because hard edges of single twigs make every wall look dirty. Calculated for 5200 leaves at 25 m, the mean error against 64 rays falls from 0.16 to 0.06, for 20% more looks in the shadow of leaves and none in the open. Others look for what throws the shadow and make the edge wider with its distance, by the size of the sun.
+
+#### Shadows of a wood
+
+Trees from a `[[scatter]]` or a biome are too many for the choice of clusters, so each of them is one card in the maps of the sun (`frame/shade/wood.rs`, `raster_wood.slang`). The card faces the sun and shows the [picture](#pictures-of-distant-trees) of the tree that was taken from about there. Its shape gives the depth inside the crown, so the light sinks into a tree instead of ending at a wall. Near trees need their pictures too, which is why on this way a tree that casts shadows gets them even if none stands far away.
+
+| Rule | Why |
+|---|---|
+| Cards lie only in the image of what stands still, and do not sway | The wood is drawn with the map, not in every frame |
+| `fields/tall.rs` gives each block of 64 trees a stamp. When the sum of the stamps within a map is another one than when it was drawn, the map is drawn anew, one per frame, each at most once per second | New ground arrives while you walk |
+| They are drawn after the pictures of the trees are taken | A single picture has its shadows at once |
+| A card moves the shadow back by 2% of the width of its tree | The leaves you see are not those of the picture, and would darken each other |
+
+A shadow is as fine as the picture: 80 texels for a whole tree, about 12 cm for one 10 m high. One map holds up to 16384 trees. Within the last map a distant tree takes its shadow from there, beyond it still darkens its own lower part.
 
 ### Lamps without rays
 
