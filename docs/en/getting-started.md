@@ -44,7 +44,7 @@ What the folder contains:
 
 There are two ways to work, and you can change between them at any time, because both write the same files:
 
-- **The editor.** A double click on `skald.exe` opens it. [Your first game in the editor](first-game-editor.md) goes from there to a finished game without a single command, with a picture of every step.
+- **The editor.** A double click on `skald.exe` opens it. [Your first game in the editor](first-game-editor.md) goes from there to a finished game without a single command, with a picture of every step. [Your first 2D game in the editor](first-2d-game-editor.md) is the shorter one, without a script.
 - **Commands and a text editor.** The rest of this page shows this way. Any text editor will do, also Notepad.
 
 ### Commands in the terminal

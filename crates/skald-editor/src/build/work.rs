@@ -161,7 +161,7 @@ pub fn step(ctx: &Context, cx: &mut Cx) {
     }
     let builds = &mut cx.ed.projects.build;
     if let Some((_, out)) = builds.served.as_mut().and_then(Job::done) {
-        let err = builds.served.take().map(|job| job.err).unwrap_or_default();
+        let err = builds.served.take().map(|mut job| take(&mut job.err)).unwrap_or_default();
         let ended = wrong(&err, &out, "");
         tell(cx, &ended);
         cx.ed.projects.build.last = Some(ended);
