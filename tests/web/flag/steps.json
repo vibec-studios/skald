@@ -1,0 +1,21 @@
+[
+  {"settle": 60},
+  {"panel": "build"},
+  {"await": "What to build"},
+  {"click": {"element": "Result", "kind": "choice", "inside": "Build"}},
+  {"wait": 5},
+  {"click": {"element": "A web page", "kind": "button"}},
+  {"wait": 5},
+  {"patience": 600},
+  {"click": {"element": "Build the web page", "kind": "button", "inside": "Build"}},
+  {"await": "To see it here, use Try it in the browser"},
+  {"click": {"element": "Try it in the browser", "kind": "button", "inside": "Build"}},
+  {"await": "Your browser plays it at http://127.0.0.1:"},
+  {"check": {"element": "Stop the page", "kind": "button", "inside": "Build"}},
+  {"patience": 1200},
+  {"await": {"element": "Try it in the browser", "kind": "button", "inside": "Build"}},
+  {"click": {"element": "Try it in the browser", "kind": "button", "inside": "Build"}},
+  {"await": "Your browser plays it at http://127.0.0.1:"},
+  {"click": {"element": "Stop the page", "kind": "button", "inside": "Build"}},
+  {"await": "The page is no longer there"}
+]

@@ -1,0 +1,135 @@
+name: The flag
+on:
+  workflow_dispatch:
+  push:
+    branches: ["try-empty2d-web"]
+permissions:
+  contents: read
+concurrency:
+  group: web-flag-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+defaults:
+  run:
+    shell: bash
+jobs:
+  player:
+    name: The player for browsers
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          sound: false
+      - run: node --test tests/web/page.test.mjs
+      - run: rustup target add wasm32-unknown-unknown
+      - run: bash tests/web/tools.sh "$RUNNER_TEMP/web" bindgen
+      - run: python3 scripts/web/wgsl.py cache/web/wgsl
+      - id: made
+        uses: actions/cache@v6
+        with:
+          path: cache/web/page
+          key: web-page-${{ hashFiles('crates/**', 'Cargo.*', 'tests/web/draw/src/**', 'tests/web/draw/Cargo.*', 'tests/web/unpack/**', 'tests/web/*.sh') }}
+      - if: steps.made.outputs.cache-hit != 'true'
+        run: bash tests/web/draw.sh
+      - if: steps.made.outputs.cache-hit != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: weight
+          path: cache/web/weight.*
+          retention-days: 7
+      - run: cp tests/web/draw/page/* cache/web/wgsl/shaders.json cache/web/page
+      - run: node --test tests/web/unpack.test.mjs
+      - run: python3 scripts/web/player.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: player
+          path: cache/web/player
+          retention-days: 7
+  skald:
+    name: skald
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - id: made
+        uses: actions/cache@v6
+        with:
+          path: target/debug/skald
+          key: web-skald-${{ hashFiles('crates/**', 'Cargo.*', 'addons/**', 'docs/**', 'packages/**', 'shaders/**') }}
+      - if: steps.made.outputs.cache-hit != 'true'
+        run: cargo build --locked -p skald-cli
+      - uses: actions/upload-artifact@v7
+        with:
+          name: skald
+          path: target/debug/skald
+          retention-days: 2
+  flag:
+    name: Empty 2D, built and tried from the editor, played in Chrome
+    needs: [player, skald]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v8
+        with:
+          name: player
+          path: cache/web/player
+      - uses: actions/download-artifact@v8
+        with:
+          name: skald
+          path: target/debug
+      - name: A level out of Empty 2D
+        run: |
+          chmod +x target/debug/skald
+          mkdir -p "$RUNNER_TEMP/games" "$RUNNER_TEMP/bin" "$RUNNER_TEMP/user"
+          printf '#!/bin/sh\necho "$1" >> "%s/opened.txt"\n' "$RUNNER_TEMP" > "$RUNNER_TEMP/bin/xdg-open"
+          chmod +x "$RUNNER_TEMP/bin/xdg-open"
+          cd "$RUNNER_TEMP/games"
+          "$GITHUB_WORKSPACE/target/debug/skald" new flag --kind empty2d
+          python3 "$GITHUB_WORKSPACE/tests/web/flag/prepare.py" flag
+          cd flag
+          "$GITHUB_WORKSPACE/target/debug/skald" check
+          "$GITHUB_WORKSPACE/target/debug/skald" test
+      - name: The editor builds it and tries it, Chrome plays both
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow numpy
+          "$CHROMEWEBDRIVER/chromedriver" --port=9515 > /dev/null &
+          game=$RUNNER_TEMP/games/flag
+          (cd "$game" && PATH="$RUNNER_TEMP/bin:$PATH" XDG_CONFIG_HOME="$RUNNER_TEMP/user" \
+            "$GITHUB_WORKSPACE/target/debug/skald" edit --no-gpu --script "$GITHUB_WORKSPACE/tests/web/flag/steps.json" \
+            > "$RUNNER_TEMP/editor.txt" 2>&1) &
+          editor=$!
+          for _ in $(seq 400); do
+            [ -s "$RUNNER_TEMP/opened.txt" ] && break
+            kill -0 $editor 2>/dev/null || break
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/editor.txt"
+          ls -la "$game/dist"
+          at=$(head -1 "$RUNNER_TEMP/opened.txt")
+          echo "The editor has opened $at"
+          built=$(find "$game/dist" -mindepth 1 -maxdepth 1 -type d)
+          python3 tests/web/flag/play.py "$built" "$at" "$game" && good=0 || good=1
+          pgrep -af -- '--web' || true
+          pkill -f -- 'play --web' || true
+          wait $editor && ended=0 || ended=$?
+          cat "$RUNNER_TEMP/editor.txt"
+          cat "$RUNNER_TEMP/opened.txt"
+          echo "The editor ended with $ended"
+          sleep 2
+          if pgrep -af -- 'play --web'; then echo "The small server still runs"; exit 1; fi
+          [ $good = 0 ] && [ $ended = 0 ]
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: flag
+          path: |
+            cache/web/chrome
+            ${{ runner.temp }}/games/flag/dist
+          retention-days: 7
