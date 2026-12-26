@@ -97,7 +97,7 @@ void swash_level(uint3 id: SV_DispatchThreadID) {
         o.y = l->level + swell_at(l, p);
         o.depth = 9;
         o.wet = 1;
-        if (l->ocean != nullptr) o = coast(l, p, o.y);
+        if (l->sea != 0) o = coast(l, p, o.y);
     }
     RW[pc.a][id.xy] = float4(o.y, o.depth, 0, 0);
     RW[pc.b][id.xy] = float4(o.flow, o.churn, s);
