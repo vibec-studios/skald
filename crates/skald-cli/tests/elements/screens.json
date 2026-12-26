@@ -133,7 +133,7 @@
   {"wait": 5},
   {"click": {"element": "Try the screen", "kind": "button", "inside": "Screens"}},
   {"wait": 5},
-  {"see": "In the game nothing can be pressed here until modal of the screen is on"},
+  {"check": {"element": "In the game this needs modal = true", "kind": "row"}},
   {"click": {"element": "pause/button", "kind": "mark"}},
   {"wait": 5},
   {"see": "The screen has closed itself"}

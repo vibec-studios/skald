@@ -17,7 +17,7 @@ const KEYS: &[(Key, &str)] = &[
     (Key::Escape, "menu_back"),
 ];
 const MOST: usize = 4;
-const DEAF: &str = "In the game nothing can be pressed here until modal of the screen is on";
+const DEAF: &str = "In the game this needs modal = true";
 
 pub enum Deed {
     Choose(String),
