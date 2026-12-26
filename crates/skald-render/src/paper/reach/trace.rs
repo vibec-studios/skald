@@ -1,37 +1,38 @@
-use super::code::{Code, Step, op};
+use super::code::{Code, ENDLESS, Step, op};
 use std::collections::{BTreeSet, HashSet};
 
 const PUSH: u32 = 9;
 const LOCAL: [u32; 2] = [7, 6];
 const DEEP: usize = 60;
+const NEAR: u32 = 64;
 
-#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub(super) enum From {
     Push,
     At(Box<Place>),
     Lost(u32),
 }
-#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub(super) struct Place {
     pub from: From,
     pub add: u32,
-    pub each: Vec<u32>,
+    pub each: Vec<(u32, u32)>,
 }
-#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub(super) enum Value {
     Fixed(u32),
     Read(Place, Vec<Turn>),
     Addr(Place),
     Lost(u32),
 }
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub(super) enum Turn {
     Plus(u32),
     Right(u32),
     Only(u32),
     Whole,
 }
-#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub(super) struct Reach {
     pub binding: u32,
     pub solid: bool,
@@ -54,19 +55,20 @@ pub(super) fn reach(c: &Code) -> BTreeSet<Reach> {
         let (solid, whole) = (image[2] == 2, c.of(image[1]).0 == op::TYPE_INT);
         let mut t = Trace { c, seen: HashSet::new() };
         for value in t.value(w[3], &[], 0) {
-            let asked = asked.contains(&value);
+            let asked = value.place().is_some_and(|p| asked.iter().any(|a| p.is_near(a)));
             out.insert(Reach { binding, solid, whole, value, asked });
         }
     }
     out
 }
-fn asked(c: &Code) -> BTreeSet<Value> {
+fn asked(c: &Code) -> BTreeSet<Place> {
     let mut out = BTreeSet::new();
     for i in &c.starts {
-        let (op::EQUAL..=op::GREATER_EQUAL, w) = c.line(*i) else { continue };
+        let (op::EQUAL..=op::LAST_COMPARE, w) = c.line(*i) else { continue };
         for (id, with) in [(w[2], w[3]), (w[3], w[2])] {
             if c.constant(with).is_some() {
-                out.extend(Trace { c, seen: HashSet::new() }.value(id, &[], 0));
+                let all = Trace { c, seen: HashSet::new() }.value(id, &[], 0);
+                out.extend(all.iter().filter_map(|v| v.place().cloned()));
             }
         }
     }
@@ -185,7 +187,7 @@ impl Trace<'_> {
                 let mut rest = &w[3..];
                 if matches!(kind, op::PTR_CHAIN | op::PTR_CHAIN_INSIDE) {
                     let size = c.stride(c.type_of(w[2])).unwrap_or(0);
-                    let step = c.constant(rest[0]).map_or(Step::Each(size), |n| Step::Add(n * size));
+                    let step = c.constant(rest[0]).map_or(Step::Each(size, ENDLESS), |n| Step::Add(n * size));
                     out.iter_mut().for_each(|p| go(p, step));
                     rest = &rest[1..];
                 }
@@ -215,6 +217,16 @@ impl Trace<'_> {
                 all.into_iter().map(from).collect()
             }
         }
+    }
+}
+impl Value {
+    pub(super) fn place(&self) -> Option<&Place> {
+        if let Self::Read(p, _) = self { Some(p) } else { None }
+    }
+}
+impl Place {
+    fn is_near(&self, other: &Self) -> bool {
+        self.from == other.from && self.add.abs_diff(other.add) <= NEAR
     }
 }
 impl Turn {
@@ -253,6 +265,6 @@ fn turned(c: &Code, kind: u32, w: &[u32]) -> Option<(u32, Vec<Turn>)> {
 fn go(p: &mut Place, step: Step) {
     match step {
         Step::Add(n) => p.add += n,
-        Step::Each(n) => p.each.push(n),
+        Step::Each(n, count) => p.each.push((n, count)),
     }
 }

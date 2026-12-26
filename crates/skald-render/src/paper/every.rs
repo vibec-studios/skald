@@ -245,8 +245,8 @@ fn every_number_leads_a_shader_to_a_picture() -> Result<()> {
     let Some(shaders) = real_shaders() else { return Ok(()) };
     let mut wrong = vec![];
     for host in [Host::Plays("uhd"), Host::Strong] {
-        let mut s = everywhere(Stage::drawn_by(host, None, shaders.clone())?)?;
-        if let Err(e) = try_all(&mut s) {
+        let mut s = everywhere(Stage::real(host, shaders.clone())?)?;
+        if let Err(e) = try_all(&mut s).and_then(|()| s.right()) {
             wrong.push(format!("{host:?}, {e:#}"));
         }
         let s = state();
@@ -261,7 +261,8 @@ fn every_number_leads_a_shader_to_a_picture() -> Result<()> {
 #[test]
 fn a_number_without_a_picture_is_noticed() -> Result<()> {
     let Some(shaders) = real_shaders() else { return Ok(()) };
-    let mut s = Stage::drawn_by(Host::Plays("uhd"), None, shaders)?;
+    let mut s = Stage::real(Host::Plays("uhd"), shaders)?;
+    s.wrong = None;
     s.scenery()?;
     s.frames(3)?;
     let shown = state().shown.clone();

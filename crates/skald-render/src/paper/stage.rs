@@ -8,7 +8,7 @@ use crate::{
 };
 use anyhow::{Result, ensure};
 use glam::{Mat4, Quat, Vec3};
-use skald_asset::Model;
+use skald_asset::{Format, Model, volume};
 use skald_gpu::{Menus, ShaderPaths};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -20,6 +20,7 @@ pub(super) struct Stage {
     pub views: Vec<View>,
     pub parts: Vec<[f32; 4]>,
     pub out: [u32; 2],
+    pub wrong: Option<Vec<String>>,
     _turn: MutexGuard<'static, ()>,
 }
 
@@ -60,9 +61,27 @@ impl Stage {
         way.into_iter().for_each(|w| gpu.draw_menus(w));
         let mut r = Renderer::new(&gpu, shaders)?;
         r.res.set_materials(&materials())?;
-        let mut s = Self { r, views: vec![View::default()], parts: vec![], out: SIZE, _turn: turn };
+        let mut s = Self { r, views: vec![View::default()], parts: vec![], out: SIZE, wrong: None, _turn: turn };
         s.look(0, Vec3::new(0.0, 2.0, 7.0));
         Ok(s)
+    }
+    pub fn real(host: Host, shaders: ShaderPaths) -> Result<Self> {
+        let mut s = Self::drawn_by(host, None, shaders)?;
+        s.r.blue_noise = s.r.res.texture("blue", &volume([128, 128, 1], Format::Rg8, vec![128; 128 * 128 * 2]))?;
+        for name in ["snow_fresh", "snow_packed", "moss"] {
+            s.set(name)?;
+        }
+        s.wrong = Some(vec![]);
+        Ok(s)
+    }
+    pub fn set(&mut self, name: &str) -> Result<()> {
+        let white = |format, bytes: usize| volume([4, 4, 1], format, vec![255; bytes]);
+        self.r.res.set(name, &[white(Format::Rgba16f, 128), white(Format::Rg8, 32), white(Format::R8, 16)])
+    }
+    pub fn right(&mut self) -> Result<()> {
+        let all: std::collections::BTreeSet<_> = self.wrong.take().unwrap_or_default().into_iter().collect();
+        ensure!(all.is_empty(), "a real card would not take this:\n{}", all.into_iter().collect::<Vec<_>>().join("\n"));
+        Ok(())
     }
     pub fn look(&mut self, view: usize, pos: Vec3) {
         self.views[view].cam = Camera { pos, target: Vec3::Y, ..Default::default() };
@@ -147,6 +166,10 @@ impl Stage {
             }
         }
         let faults = std::mem::take(&mut state().faults);
+        if let Some(all) = &mut self.wrong {
+            all.extend(faults);
+            return Ok(());
+        }
         ensure!(faults.is_empty(), "a real card would not take this:\n{}", faults.join("\n"));
         Ok(())
     }

@@ -22,8 +22,7 @@ float3 sky_base(Scene f, float3 d) {
     if (f.sky_img != NONE || (view(f.air).on & (AIR_SKY | AIR_CLOUDS)) != 0) return sky_map(f, d, 3.5);
     return sky_paint(f, d);
 }
-float3 sky_full(Scene f, float3 d, bool stars) {
-    if (!stars && (view(f.air).on & AIR_SKY) != 0) return sky_map(f, d, 0);
+float3 sky_open(Scene f, float3 d, bool stars) {
     if (f.sky_img != NONE) {
         float3 c = sky_photo(f, d, stars ? 0 : 2);
         float s = saturate(dot(d, f.sun_dir));
@@ -69,6 +68,10 @@ float3 sky_full(Scene f, float3 d, bool stars) {
     }
     if (d.y < 0) c = lerp(c, f.sky_horizon * f.sky_intensity * .35, saturate(-d.y * 4));
     return c;
+}
+float3 sky_full(Scene f, float3 d, bool stars) {
+    if (!stars && (view(f.air).on & AIR_SKY) != 0) return sky_map(f, d, 0);
+    return sky_open(f, d, stars);
 }
 float3 sky_in_view(Scene f, float3 d) {
     float3 c = sky_full(f, d, true) * f.sky_look;

@@ -9,7 +9,7 @@ use super::{
 use code::Code;
 use skald_gpu::vk;
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     fmt::{Display, Formatter},
     sync::{Arc, LazyLock, Mutex, PoisonError},
 };
@@ -74,7 +74,7 @@ impl Display for Place {
             From::Lost(_) => write!(f, "?")?,
         }
         write!(f, "+{}", self.add)?;
-        self.each.iter().try_for_each(|n| write!(f, "+{n}k"))
+        self.each.iter().try_for_each(|n| write!(f, "+{}k", n.0))
     }
 }
 
@@ -97,8 +97,11 @@ pub(super) fn check(s: &mut State, c: vk::CommandBuffer) {
             }
         }
     }
+    let right: HashSet<_> =
+        found.iter().filter(|f| s.shown(f.1, f.2, f.3).is_none()).map(|f| (&f.0.name, &f.1.value, f.2)).collect();
     for (shader, r, n, many) in &found {
-        if let Some(why) = s.shown(r, *n, *many) {
+        let unused = *n == 0 && r.asked || right.contains(&(&shader.name, &r.value, *n));
+        if let Some(why) = s.shown(r, *n, *many).filter(|_| !unused) {
             let (name, table) = (&shader.name, r.binding);
             wrong.push(format!("{name} reaches for picture {n} of table {table} at {}: {why}", r.value));
         }
@@ -175,11 +178,11 @@ impl State {
     }
 }
 fn spots(p: &Place, room: u64, size: u64) -> Vec<u64> {
-    let mut steps: Vec<u64> = p.each.iter().map(|n| *n as u64).filter(|n| *n > 0).collect();
+    let mut steps: Vec<_> = p.each.iter().map(|(n, count)| (*n as u64, *count as u64)).filter(|n| n.0 > 0).collect();
     steps.sort_unstable_by(|a, b| b.cmp(a));
     let (mut all, mut room_here) = (vec![0], room);
-    for step in steps {
-        let count = (room_here / step).min(MANY as u64);
+    for (step, most) in steps {
+        let count = (room_here / step).min(MANY as u64).min(most);
         all = all.iter().flat_map(|a| (0..count.max(1)).map(move |k| a + k * step)).take(MANY).collect();
         room_here = step;
     }

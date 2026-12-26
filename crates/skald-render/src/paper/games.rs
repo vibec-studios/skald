@@ -15,7 +15,6 @@ use crate::{
 use anyhow::{Context, Result, ensure};
 use bytemuck::Zeroable;
 use glam::{Mat4, Vec3};
-use skald_asset::{Format, volume};
 use std::sync::Arc;
 
 const SET: &str = "slate";
@@ -134,8 +133,7 @@ fn played(s: &mut Stage, files: Vec<ShaderFile>) -> Result<Vec<String>> {
     s.r.ready_for(files, false, false)?;
     let shelf = s.r.res.own.shelf.clone();
     let all = &shelf.shaders;
-    let white = |format, bytes: usize| volume([4, 4, 1], format, vec![255; bytes]);
-    s.r.res.set(SET, &[white(Format::Rgba16f, 128), white(Format::Rg8, 32), white(Format::R8, 16)])?;
+    s.set(SET)?;
     let worn = worn(all);
     s.r.res.set_materials(&[materials(), worn.clone()].concat())?;
     s.scenery()?;
@@ -170,7 +168,7 @@ fn moves(s: &mut Stage, count: usize) -> Result<()> {
 }
 fn plays(host: Host, folder: &str) -> Result<()> {
     let Some(shaders) = real_shaders() else { return Ok(()) };
-    let mut s = Stage::drawn_by(host, None, shaders)?;
+    let mut s = Stage::real(host, shaders)?;
     let names = played(&mut s, files(folder)?)?;
     let faults = s.r.res.own.wrong.join("\n");
     ensure!(faults.is_empty(), "{faults}");
@@ -183,6 +181,7 @@ fn plays(host: Host, folder: &str) -> Result<()> {
     flat.runs.extend((0..names.len() as u32).map(|i| Run { first: 0, count: 1, brush: Brush::Effect(i) }));
     s.view().flat = Some(flat);
     moves(&mut s, 3).with_context(|| format!("{host:?} plays {folder} in 2D"))?;
+    s.right().with_context(|| format!("{host:?} plays {folder}"))?;
     let state = state();
     let never: Vec<_> = state
         .pipes
@@ -196,10 +195,12 @@ fn plays(host: Host, folder: &str) -> Result<()> {
 
 #[test]
 fn shaders_of_a_game_reach_only_for_pictures_that_are_there() -> Result<()> {
+    let mut wrong = vec![];
     for host in [Host::Plays("uhd"), Host::Strong] {
         for folder in ["tests/lab/shaders", "crates/skald-start/shaders"] {
-            plays(host, folder)?;
+            wrong.extend(plays(host, folder).err().map(|e| format!("{e:#}")));
         }
     }
+    ensure!(wrong.is_empty(), "{}", wrong.join("\n"));
     Ok(())
 }

@@ -28,7 +28,9 @@ impl Gpu {
         let Some(all) = &self.pieces else { return };
         let mut all = all.lock();
         let old: Vec<u64> = all.range(addr..addr + size.max(1)).map(|p| *p.0).collect();
-        old.iter().for_each(|at| drop(all.remove(at)));
+        for at in old {
+            all.remove(&at);
+        }
         all.insert(addr, size);
     }
     pub fn piece(&self, buffer: Range<u64>, at: u64) -> Option<u64> {

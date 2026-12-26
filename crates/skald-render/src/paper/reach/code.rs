@@ -36,13 +36,14 @@ pub(super) mod op {
     pub const SUB: u32 = 130;
     pub const SELECT: u32 = 169;
     pub const EQUAL: u32 = 170;
-    pub const GREATER_EQUAL: u32 = 179;
+    pub const LAST_COMPARE: u32 = 191;
     pub const SHIFT_RIGHT: u32 = 194;
     pub const AND: u32 = 199;
     pub const FIELD: u32 = 203;
     pub const PHI: u32 = 245;
     pub const RETURN_VALUE: u32 = 254;
 }
+pub(super) const ENDLESS: u32 = u32::MAX;
 const STRIDE: u32 = 6;
 const MATRIX_STRIDE: u32 = 7;
 const BINDING: u32 = 33;
@@ -127,18 +128,21 @@ impl Code {
         self.marks.get(&(ty, STRIDE)).copied()
     }
     pub fn within(&self, ty: u32, holder: Option<(u32, u32)>, nr: Option<u32>) -> Option<(u32, Step)> {
-        let every = |size: u32| nr.map_or(Step::Each(size), |n| Step::Add(n * size));
+        let every = |size: u32, count: u32| nr.map_or(Step::Each(size, count), |n| Step::Add(n * size));
         match self.of(ty) {
             (op::TYPE_STRUCT, w) => {
                 let n = nr?;
                 let inner = *w.get(1 + n as usize)?;
                 Some((inner, Step::Add(*self.member.get(&(ty, n, OFFSET)).unwrap_or(&0))))
             }
-            (op::TYPE_ARRAY | op::TYPE_RUNTIME_ARRAY, w) => Some((w[1], every(self.stride(ty).unwrap_or(0)))),
-            (op::TYPE_VECTOR, w) => Some((w[1], every(self.size(w[1])))),
+            (op::TYPE_ARRAY, w) => {
+                Some((w[1], every(self.stride(ty).unwrap_or(0), self.constant(w[2]).unwrap_or(ENDLESS))))
+            }
+            (op::TYPE_RUNTIME_ARRAY, w) => Some((w[1], every(self.stride(ty).unwrap_or(0), ENDLESS))),
+            (op::TYPE_VECTOR, w) => Some((w[1], every(self.size(w[1]), w[2]))),
             (op::TYPE_MATRIX, w) => {
                 let held = holder.and_then(|(s, m)| self.member.get(&(s, m, MATRIX_STRIDE)));
-                Some((w[1], every(held.copied().unwrap_or_else(|| self.size(w[1])))))
+                Some((w[1], every(held.copied().unwrap_or_else(|| self.size(w[1])), w[2])))
             }
             _ => None,
         }
@@ -154,7 +158,7 @@ impl Code {
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(super) enum Step {
     Add(u32),
-    Each(u32),
+    Each(u32, u32),
 }
 fn made(kind: u32) -> Option<usize> {
     match kind {
