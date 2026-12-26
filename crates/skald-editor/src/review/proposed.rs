@@ -114,6 +114,13 @@ fn card(ui: &mut Ui, cx: &mut Cx, p: &Proposal) {
     });
 }
 fn show(cx: &mut Cx, nr: u32) {
+    let of = cx.ed.review.proposals.open().find(|p| p.nr == nr).map(|p| p.args());
+    if let Some(name) = of.as_ref().and_then(|a| a.text("in")) {
+        if let Ok(file) = cx.ed.docs.p.open_screen(name) {
+            cx.ed.open_screen(&file);
+        }
+        return;
+    }
     let all = cx.ed.review.proposals.items(&cx.ed.docs.p, nr);
     if all.is_empty() {
         return cx.ed.toasts.add(Tone::Info, "Nothing of it stands in this scene");

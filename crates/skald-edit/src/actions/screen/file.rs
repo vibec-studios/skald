@@ -21,7 +21,7 @@ pub(in crate::actions) const NEW: Action = Action {
         Arg::flag(
             "like",
             Kind::Text,
-            "What it starts as: empty, menu, pause, health, dialogue or a screen of the game",
+            "What it starts as: empty, menu, pause, counter, health, dialogue or a screen of the game",
         ),
     ],
     effect: Effect::Changes,
@@ -38,6 +38,7 @@ pub const READY: &[(&str, &str, &str)] = &[
     ("empty", "A panel with a title", EMPTY),
     ("menu", "The first menu of a game: continue, new game, settings, quit", include_str!("ready/menu.toml")),
     ("pause", "A menu over the game that waits", include_str!("ready/pause.toml")),
+    ("counter", "A number from store with a sign, there without a script", include_str!("ready/counter.toml")),
     ("health", "A bar for the health and a number of coins at the upper edge", include_str!("ready/health.toml")),
     ("dialogue", "Who speaks, what they say, and answers to choose from", include_str!("ready/dialogue.toml")),
 ];
