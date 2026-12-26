@@ -1,6 +1,7 @@
 [screen]
 begin = true
 modal = true
+dim = 0.7
 anchor = "left"
 margin = 110
 back = false

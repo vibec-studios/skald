@@ -7,6 +7,10 @@ local function scene(name)
     store._under_way = true
     world:load(name)
 end
+local function settings_page()
+    U.covered = true
+    require("skald/menu").settings({ live = time.scale > 0, closed = function() U.covered = false end })
+end
 local function screen(name)
     if not U.shown(name) then require("skald/ui/opens").open(name) end
 end
@@ -31,7 +35,7 @@ local DOES = {
         away()
         _screens.fresh(nil, false)
     end,
-    settings = function() require("skald/menu").settings({ live = time.scale > 0 }) end,
+    settings = settings_page,
     quit = function() world:quit() end,
 }
 local OF = { scene = scene, screen = screen, new_game = DOES.new_game }
