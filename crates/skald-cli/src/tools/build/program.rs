@@ -56,17 +56,20 @@ fn fits(exe: &[u8], on: System) -> Result<()> {
 fn compile(root: &Path, name: &str, what: &[&str]) -> Result<PathBuf> {
     let target = root.join("target/game");
     let home = std::env::home_dir().unwrap_or_default();
-    let remap: Vec<_> = [(home.as_path(), "~"), (root, "skald")]
+    let mut flags: Vec<_> = [(home.as_path(), "~"), (root, "skald")]
         .iter()
         .filter(|(p, _)| p.components().count() > 1)
         .map(|(p, n)| format!("--remap-path-prefix={}={n}", p.display()))
         .collect();
+    if cfg!(target_env = "msvc") {
+        flags.push("-Ctarget-feature=+crt-static".into());
+    }
     let mut cargo = Command::new("cargo")
         .args(["build", "--profile", "dist", "--target-dir"])
         .arg(&target)
         .arg("-p")
         .args(what)
-        .env("CARGO_ENCODED_RUSTFLAGS", remap.join("\x1f"))
+        .env("CARGO_ENCODED_RUSTFLAGS", flags.join("\x1f"))
         .current_dir(root)
         .stderr(Stdio::piped())
         .spawn()

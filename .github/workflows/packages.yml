@@ -65,6 +65,7 @@ jobs:
       - name: Build
         run: |
           export RUSTFLAGS="--remap-path-prefix=$HOME=~ --remap-path-prefix=$PWD=skald"
+          if [ "$RUNNER_OS" = Windows ]; then RUSTFLAGS="$RUSTFLAGS -C target-feature=+crt-static"; fi
           cargo build --locked --profile dist -p skald-server
           mkdir -p out
           cp "target/dist/skald-server${{ matrix.end }}" "out/skald-server-${{ matrix.system }}${{ matrix.end }}"
@@ -76,6 +77,9 @@ jobs:
           if ldd out/skald-server-* | grep -E 'asound|udev|vulkan|X11|wayland|not found'; then exit 1; fi
           cargo tree --locked -p skald-server -e normal > tree.txt
           if grep -E ' (winit|cpal|gilrs|alsa|notify) v' tree.txt; then exit 1; fi
+      - name: It needs nothing that a fresh Windows lacks
+        if: runner.os == 'Windows'
+        run: python scripts/imports.py out/skald-server-windows-x86_64.exe
       - uses: actions/upload-artifact@v7
         with:
           name: skald-server-${{ matrix.system }}

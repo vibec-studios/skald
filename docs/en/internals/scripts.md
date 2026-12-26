@@ -87,6 +87,7 @@ This is how one idea fell: `[profile.fast]` takes over from `release` that a few
 | `scripts/setup.sh`, `scripts/setup.ps1` | Fetches the shader compiler to `tools/slang`. No Vulkan SDK is needed |
 | `scripts/upscalers.sh`, `scripts/upscalers.ps1` | Says which upscalers of others are here and where the missing ones are. Downloads nothing and agrees to no licence, both is for a human |
 | `python scripts/build_times.py [CRATE …]` | Time and memory per crate, the slowest first. With names it changes a line there, builds and takes it back. `--sizes`: only sizes. `--env NAME=VALUE` tries another profile, everything after `--` goes to cargo |
+| `python scripts/imports.py FOLDER_OR_FILE` | Reads which libraries the Windows programs in it need, and stops if a fresh Windows lacks one of them. Starts nothing, works on Linux too. `pack_engine.py` calls it at the end |
 | `python scripts/pack_engine.py [OUT]` | Packs the engine for people who build games. `--zip`, `--servers=FOLDER`, `--no-build`, `--draft` (a test, contains folders of this computer) |
 | `docker build -f scripts/server/Dockerfile --output player .` | Compiles `skald-server` for Linux, also on Windows. `--platform linux/arm64` for ARM |
 | `python scripts/licences.py` | Licence texts of all Rust crates. A crate without a file of its licence gets the usual text of it |

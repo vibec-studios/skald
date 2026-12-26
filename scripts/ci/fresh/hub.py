@@ -9,6 +9,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import screen
+from runtime import starts
 from tell import HERE, OUT, run
 
 PAGES = ("OK", "Next", "Install", "Finish")
@@ -124,6 +125,7 @@ def setup(t):
     r.find("Signature of the setup", f"{signed(file)}, so the blue warning of Windows comes before it. Not seen here")
     wizard(r, subprocess.Popen([file]), "setup")
     r.check(t.command.is_file(), "The Hub is installed for this user only")
+    starts(t, t.command, "The Hub", old=bool(t.plan.get("over")))
     link = t.roaming / "Microsoft/Windows/Start Menu/Programs/Skald Hub.lnk"
     r.check(link.is_file(), "The start menu has an entry")
     r.check(str(t.app) in user_path().split(";"), "A new terminal knows `skald-hub`", user_path())

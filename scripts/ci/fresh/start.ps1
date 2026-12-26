@@ -35,6 +35,15 @@ if ($env:BEFORE) {
 }
 $plan | ConvertTo-Json | Set-Content "$place\plan.json" -Encoding utf8
 
+New-Item -ItemType Directory -Force "$place\runtime" | Out-Null
+foreach ($folder in 'System32', 'SysWOW64') {
+    foreach ($file in Get-ChildItem "$env:SystemRoot\$folder\*" -Include 'vcruntime140*.dll', 'msvcp140*.dll') {
+        takeown /F $file.FullName /A | Out-Null
+        icacls $file.FullName /grant '*S-1-5-32-544:F' /Q | Out-Null
+        if ($folder -eq 'System32') { Copy-Item $file.FullName "$place\runtime" }
+        Move-Item $file.FullName "$($file.FullName).away"
+    }
+}
 $secret = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 24 | ForEach-Object { [char]$_ }) + '#7a'
 $word = ConvertTo-SecureString $secret -AsPlainText -Force
 New-LocalUser $user -Password $word -PasswordNeverExpires | Out-Null
@@ -58,4 +67,9 @@ while ($true) {
 }
 Get-Content "$place\out\errors.txt" -Encoding utf8
 if (Test-Path "$place\out\report.md") { Get-Content "$place\out\report.md" >> $env:GITHUB_STEP_SUMMARY }
+foreach ($folder in 'System32', 'SysWOW64') {
+    foreach ($file in Get-ChildItem "$env:SystemRoot\$folder\*.dll.away") {
+        Move-Item $file.FullName ($file.FullName -replace '\.away$')
+    }
+}
 exit $story.ExitCode

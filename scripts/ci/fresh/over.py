@@ -4,6 +4,7 @@ import time
 
 import screen
 from hub import drawn_hub, entries, listed, load, look_at_window, user_path, wizard
+from runtime import starts, take_back
 from tell import files
 
 
@@ -38,6 +39,8 @@ def newer_hub(t):
     else:
         wizard(r, subprocess.Popen([load(t, t.plan["over"])]), "over")
         look_at_window(t)
+    take_back(t.app)
+    starts(t, t.command, "The new Hub")
     now = t.hub("--version").last
     r.check(now != was, f"{was} became {now}", now)
     after = state(t)

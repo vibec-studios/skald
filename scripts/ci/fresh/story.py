@@ -1,3 +1,4 @@
+import ctypes
 import json
 import sys
 import traceback
@@ -12,6 +13,7 @@ import making
 import over
 from tell import HERE, Report
 
+ctypes.WinDLL("kernel32").SetErrorMode(0x8003)
 plan = json.loads((HERE / "plan.json").read_text("utf8"))
 r = Report()
 trip = hub.Trip(r, plan, Path.home())

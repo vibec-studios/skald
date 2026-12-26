@@ -53,7 +53,7 @@ The engine knows two places and keeps them apart. `skald_files::Workspace` holds
 
 No code builds such a path itself, and none names a demo game. `crates/skald-cli/tests/independence.rs` fails if it happens. The [demo games](demos.md) are read like any other game.
 
-`python scripts/pack_engine.py` puts the home into one folder that needs neither the repository nor Rust, and checks that no file names a folder of the computer it was made on. It needs no graphics card: `skald shaders FOLDER`, a command only for this script, compiles all shaders without one. `slangc` is part of the folder. It is under the Apache License 2.0 with the LLVM exception, which allows that together with its notices.
+`python scripts/pack_engine.py` puts the home into one folder that needs neither the repository nor Rust, and checks that no file names a folder of the computer it was made on. The Windows programs contain the runtime of Visual C++ (`+crt-static`), because a fresh Windows does not have it. The script stops if a program or a library needs a file that is neither part of every Windows nor beside it. It needs no graphics card: `skald shaders FOLDER`, a command only for this script, compiles all shaders without one. `slangc` is part of the folder. It is under the Apache License 2.0 with the LLVM exception, which allows that together with its notices.
 
 ## Compile time
 

@@ -4,6 +4,7 @@ import subprocess
 import time
 
 import screen
+from runtime import starts
 from tell import files, run
 
 MINE = "\n# My own line, it has to stay\n"
@@ -40,6 +41,7 @@ def old_games(t):
     said = t.hub("install", old)
     if not r.check(said.good, f"`skald-hub install {old}`", said.last):
         return
+    starts(t, t.data / "versions" / old / "skald.exe", f"Skald {old}", old=True)
     kinds = t.hub("kinds").json().get("kinds", [])
     r.check(len(kinds) > 10, f"The Hub knows the templates of {old}", str(kinds)[:200])
     for name, kind in (("quest", "thirdperson"), ("jumper", "platformer2d")):

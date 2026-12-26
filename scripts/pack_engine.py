@@ -2,6 +2,7 @@ import gzip, json, os, platform, re, shutil, subprocess, sys, tarfile, tomllib, 
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from imports import check
 from licences import crates
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,7 +61,9 @@ build contains a part of it: hand out that folder with your game, or name it in 
 
 def build():
     remap = [f"--remap-path-prefix={Path.home()}=~", f"--remap-path-prefix={ROOT}=skald"]
-    env = os.environ | ({} if DRAFT else {"CARGO_ENCODED_RUSTFLAGS": "\x1f".join(remap)})
+    static = ["-Ctarget-feature=+crt-static"] if EXE else []
+    draft = {"RUSTFLAGS": " ".join([os.environ.get("RUSTFLAGS", ""), *static]).strip()}
+    env = os.environ | (draft if DRAFT else {"CARGO_ENCODED_RUSTFLAGS": "\x1f".join(remap + static)})
     READY.mkdir(parents=True, exist_ok=True)
     for made, crate, name in (
         ("skald", ["skald-cli"], f"skald{EXE}"),
@@ -196,6 +199,8 @@ def main():
     env = {k: v for k, v in os.environ.items() if not k.startswith("SKALD_")}
     subprocess.run([new / f"skald{EXE}", "shaders", new / "spirv"], cwd=new, env=env, check=True)
     (new / "tools/slang/bin/slang-glsl-module.bin").unlink(missing_ok=True)
+    if EXE:
+        check(new)
     if bad := [] if DRAFT else personal(new):
         sys.exit("These files name folders of this computer:\n" + "\n".join(bad))
     shutil.rmtree(to, ignore_errors=True)

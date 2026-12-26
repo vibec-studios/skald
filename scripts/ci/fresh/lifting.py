@@ -3,6 +3,7 @@ import shutil
 import zipfile
 from pathlib import Path
 
+from runtime import starts
 from tell import differences, files
 
 LIFT = [
@@ -15,6 +16,7 @@ def beside(t):
     r, old, new = t.r, t.plan["old"], t.plan["new"]
     said = t.hub("install", new)
     r.check(said.good, f"`skald-hub install {new}`", said.last)
+    starts(t, t.data / "versions" / new / "skald.exe", f"Skald {new}")
     have = [v["id"] for v in t.hub("list").json().get("installed", [])]
     r.check(sorted(have) == sorted([old, new]), "Both versions are there", str(have))
     r.find(f"What {new} is", t.skald(new, "--version").last)

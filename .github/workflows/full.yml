@@ -74,7 +74,7 @@ jobs:
           python scripts/ci/step.py Shaders -- bash scripts/check_shaders.sh
       - name: No folder of this computer belongs into a finished game
         if: runner.os == 'Windows'
-        run: echo "RUSTFLAGS=--remap-path-prefix=$(cygpath -w "$HOME")=~" >> "$GITHUB_ENV"
+        run: echo "RUSTFLAGS=--remap-path-prefix=$(cygpath -w "$HOME")=~ -C target-feature=+crt-static" >> "$GITHUB_ENV"
       - uses: actions/cache/restore@v6
         if: runner.os == 'Linux'
         with:
