@@ -38,6 +38,12 @@ name = "hero"
 character = "wanderer"      # characters/wanderer.toml
 pos = [1.2, 0, 21]
 ground = true
+[[object]]
+name = "beast"
+character = "wanderer"
+paint = { wood = "wood_fur" }
+pos = [2.3, 0, 21.1]
+ground = true
 
 # ---------------- Gate
 [[object]]
