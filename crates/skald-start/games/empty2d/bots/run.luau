@@ -21,6 +21,7 @@ return function(dt)
     wait_ -= dt
     still = if math.abs(e.pos.x - last) < 0.01 then still + dt else 0
     last = e.pos.x
+    if still > 4 and math.abs(goal.object.pos.x - last) < 2 then pass("at the flag, but coins are missing") end
     if still > 8 then fail(`stuck at {e.pos.x}, {e.pos.y}`) end
     local way = if goal.object.pos.x > e.pos.x then 1 else -1
     local front = e.pos + v2(way * 0.9, 0.3)

@@ -492,7 +492,7 @@
   {"wait": 10},
   {"click": {"element": "components/coin", "kind": "row", "inside": "Scripts"}},
   {"wait": 20},
-  {"click": {"element": "Breakpoint in line 12", "kind": "checkbox", "inside": "Scripts", "by": [150, 0]}},
+  {"click": {"element": "Breakpoint in line 13", "kind": "checkbox", "inside": "Scripts", "by": [150, 0]}},
   {"key": "Home"},
   {"key": "Shift+End"},
   {"type": "    self.objekt.local_yaw += 120 * dt"},
