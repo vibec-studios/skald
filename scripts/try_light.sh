@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 skald=$PWD/target/fast/skald out=$PWD/pictures failed=
 mkdir -p "$out" "$RUNNER_TEMP/games"
-base=f2dfaeffc38c79020d0740617ba17f304f06925b
+base=a0b7ae3faea9afc657bafa95c93a42ec7fb9c29e
 git fetch -q --depth 1 origin "$base"
 python3 scripts/compare_shaders.py "$base" > "$out/shaders.txt" 2>&1
 tail -n 1 "$out/shaders.txt" | tee -a "$GITHUB_STEP_SUMMARY"
