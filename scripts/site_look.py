@@ -20,7 +20,8 @@ BROWSERS = ("chromium", "firefox", "webkit")
 SIZES = {"desktop": (1440, 900), "phone": (390, 844)}
 SHOWN = ("index", "docs/getting-started", "docs/first-game-editor", "docs/editor", "docs/browser", "404")
 SPEEDS = {"fast": None, "phone on slow 4G": (1.6e6 / 8, 150)}
-NO_FILMS = ("webkit",)
+PUBLISHED = "https://skaldengine.github.io/skald/"
+MOST_MOVED = 0.1
 TALLEST = 15000
 TIMES = """() => new Promise((done) => {
   const seen = { largest: 0, moved: 0 };
@@ -82,7 +83,8 @@ def listen(page, home, wrong):
     page.on("requestfailed", failed)
     page.on("pageerror", lambda e: wrong.append(f"script: {e}"))
     page.on("console", lambda m: m.type == "error" and wrong.append(f"console: {m.text}"))
-    page.on("request", lambda r: r.url.startswith((home, "data:")) or wrong.append(f"asks another server: {r.url}"))
+    own = (home, PUBLISHED, "data:")
+    page.on("request", lambda r: r.url.startswith(own) or wrong.append(f"asks another server: {r.url}"))
 
 
 def scroll(page):
@@ -99,14 +101,14 @@ def scroll(page):
     }""")
 
 
-def films(page, name, wrong):
+def films(page, wrong):
     told = []
     for film in page.locator(".film video").all():
         film.scroll_into_view_if_needed()
         moved = film.evaluate(PLAYS)
         file = film.evaluate("(v) => v.currentSrc").rsplit("/", 1)[-1]
         told.append(f"{file or 'no file'} {'plays' if moved else 'stands still'}")
-        if not moved and name not in NO_FILMS:
+        if not moved:
             wrong.append(f"film stands still: {file}")
     if told:
         page.locator(".film ~ figcaption button").first.click()
@@ -131,7 +133,7 @@ def search(page, home, wrong):
 
 
 def times(browser, home):
-    rows = []
+    rows, wrong = [], []
     for name, limit in SPEEDS.items():
         size = SIZES["phone" if limit else "desktop"]
         for page_name in ("index", "docs/editor"):
@@ -149,8 +151,10 @@ def times(browser, home):
                 f"| {page_name} | {name} | {t['first'] / 1000:.2f} s | {t['largest'] / 1000:.2f} s "
                 f"| {t['loaded'] / 1000:.2f} s | {t['bytes'] / 1000:.0f} kB in {t['files']} | {t['moved']:.3f} |"
             )
+            if t["moved"] > MOST_MOVED:
+                wrong.append(f"{page_name}, {name}: the page jumps while it loads, {t['moved']:.2f}")
             room.close()
-    return rows
+    return rows, wrong
 
 
 def look(name, scheme, size, pages, home, out):
@@ -173,7 +177,7 @@ def look(name, scheme, size, pages, home, out):
                 part = {"x": 0, "y": 0, "width": view["width"], "height": tall}
                 page.screenshot(path=shot, full_page=True, clip=part, type="jpeg", quality=70)
             if path == "index" and scheme == "light":
-                seen = ", ".join(films(page, name, wrong)) or "no films"
+                seen = ", ".join(films(page, wrong)) or "no films"
                 told.append(f"{name} {browser.version}, {size}: {seen}")
                 search(page, home, wrong)
             problems += [f"{name}, {size}, {scheme}, {path}: {w}" for w in dict.fromkeys(wrong)]
@@ -194,9 +198,9 @@ def measure(home):
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        rows = times(browser, home)
+        measured = times(browser, home)
         browser.close()
-    return rows
+    return measured
 
 
 def rounds(browsers, pages):
@@ -242,7 +246,8 @@ def main():
         jobs = [many.submit(look, *r, home, o.out) for r in rounds(o.browsers, pages)]
         count, problems = outside(home, pages)
         parts = [outcome(j) for j in jobs]
-        rows = many.submit(measure, home).result() if "chromium" in o.browsers else []
+        rows, jumps = many.submit(measure, home).result() if "chromium" in o.browsers else ([], [])
+        problems += jumps
     text = ["# The website in real browsers", "", f"{len(pages)} pages, {count} links to other sites.", ""]
     for bad, told in parts:
         problems += bad

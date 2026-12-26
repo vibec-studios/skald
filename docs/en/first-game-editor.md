@@ -33,17 +33,17 @@ Now the first wall. Choose *Object* › *3D object* › *Cube*, press F2 and cal
 
 | | Position | Scale |
 |---|---|---|
-| `west` | -5, 0, 0 | 0.4, 2.5, 10.4 |
+| `west` | -5, 0, 0 | 0.4, 2.5, 10.4 |
 
-The other walls are copies. Ctrl+D copies what is selected and selects the copy. Press F2 to name it, then change the numbers that differ:
+The other walls are copies, each of the one before. Ctrl+D copies what is selected and selects the copy. Press F2 to name it, then change the numbers that differ:
 
-| Copy of | Name | Position | Scale |
-|---|---|---|---|
-| `west` | `east` | 5, 0, 0 | 0.4, 2.5, 10.4 |
-| `east` | `south` | 0, 0, 5 | 10.4, 2.5, 0.4 |
-| `south` | `north_left` | -3.2, 0, -5 | 4, 2.5, 0.4 |
-| `north_left` | `north_right` | 3.2, 0, -5 | 4, 2.5, 0.4 |
-| `north_right` | `door` | 0, 0, -5 | 2.4, 2.5, 0.2 |
+| | Position | Scale |
+|---|---|---|
+| `east` | 5, 0, 0 | 0.4, 2.5, 10.4 |
+| `south` | 0, 0, 5 | 10.4, 2.5, 0.4 |
+| `north_left` | -3.2, 0, -5 | 4, 2.5, 0.4 |
+| `north_right` | 3.2, 0, -5 | 4, 2.5, 0.4 |
+| `door` | 0, 0, -5 | 2.4, 2.5, 0.2 |
 
 The last one closes the gap between the two walls in the north. It will be the door. Press Ctrl+S.
 
@@ -63,9 +63,9 @@ Press F5. Walk with W A S D, look around with the mouse, run with Shift, jump wi
 
 Choose *Object* › *3D object* › *Cylinder* and call it `coin`. Press *Three separate sizes* and type:
 
-| | Position | Rotation | Scale |
-|---|---|---|---|
-| `coin` | -3, 0.8, 0 | 90, 0, 0 | 0.5, 0.08, 0.5 |
+| Position | Rotation | Scale |
+|---|---|---|
+| -3, 0.8, 0 | 90, 0, 0 | 0.5, 0.08, 0.5 |
 
 It shall not stop anybody: press the cross *Remove Collider* at the section *Collider* of the *Inspector*.
 
