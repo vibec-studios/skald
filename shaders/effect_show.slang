@@ -1,6 +1,7 @@
 #pragma once
 #include "cloud_shade.slang"
 #include "effect_light.slang"
+#include "effect_thin.slang"
 #include "effect_types.slang"
 
 groupshared uint sums[32];
@@ -22,12 +23,25 @@ bool drawer(uint i, out uint b) {
 [shader("compute")] [numthreads(1, 1, 1)]
 void fx_sort() {
     pc.count->show_args = uint3((pc.count->alive[pc.at] + 63) / 64, 1, 1);
+#ifdef RASTER
+    pc.count->layers = 0;
+#endif
 }
 [shader("compute")] [numthreads(64, 1, 1)]
 void fx_count(uint3 id: SV_DispatchThreadID) {
     if (id.x >= pc.count->alive[pc.at]) return;
-    uint b;
-    if (drawer(pc.lists[pc.cap * (1 + pc.at) + id.x], b)) InterlockedAdd(pc.count->bins[b], 1);
+    uint b, i = pc.lists[pc.cap * (1 + pc.at) + id.x];
+    if (!drawer(i, b)) return;
+    InterlockedAdd(pc.count->bins[b], 1);
+#ifdef RASTER
+    Part p = pc.parts[i];
+    FxKind* k = kind_of(p);
+    uint w = weight_of(k);
+    if (pc.n == 0 || w == 0) return;
+    float r = p.size * size_over(k, p.age / p.life);
+    w *= covered(pc.f, mul(pc.f->vp, float4(p.pos, 1)), r, distance(p.pos, pc.f->cam));
+    InterlockedAdd(pc.count->layers, w);
+#endif
 }
 [shader("compute")] [numthreads(32, 1, 1)]
 void fx_sum(uint t: SV_GroupIndex) {

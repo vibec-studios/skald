@@ -7,6 +7,7 @@ mod near;
 mod plan;
 mod rain;
 mod shade;
+mod shine;
 mod sky;
 mod smooth;
 mod stars;
@@ -27,7 +28,7 @@ use super::{
     shade::{self as shadow, Shadows},
     volumes::Volumes,
 };
-use crate::{AIR_CLOUDS, AIR_SKY, AIR_WEATHER, Quality, Rays, lamps::Store};
+use crate::{AIR_CLOUDS, AIR_SKY, AIR_WEATHER, Level, Quality, Rays, lamps::Store};
 use anyhow::{Context, Result};
 use clouds::Clouds;
 use far::FarTrees;
@@ -193,10 +194,10 @@ impl Raster {
     }
     pub(super) fn water(&mut self, gpu: &Gpu, cmd: &mut Cmd, x: &Ctx, q: &Quality) -> Result<()> {
         let mirror = q.reflections >= Rays::Half && x.reset != 1;
-        cmd.scope("water", |cmd| self.water.record(gpu, cmd, x, mirror))
+        cmd.scope("water", |cmd| self.water.record(gpu, cmd, x, (mirror, q.water)))
     }
-    pub(super) fn veils(&self, cmd: &mut Cmd, x: &Ctx, smoke: (&Volumes, &Effects)) {
-        self.veils.record(cmd, x, smoke);
+    pub(super) fn veils(&self, cmd: &mut Cmd, x: &Ctx, smoke: (&Volumes, &Effects), shine: (&Store, Level)) {
+        self.veils.record(cmd, x, smoke, (shine.0.table(), shine.1));
     }
     pub(super) fn near(&mut self, gpu: &Gpu, cmd: &mut Cmd, x: &Ctx) -> Result<()> {
         cmd.scope("small shadows", |cmd| self.near.record(gpu, cmd, x))
