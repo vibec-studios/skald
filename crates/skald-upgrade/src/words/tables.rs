@@ -32,7 +32,8 @@ pub fn words(page: &mut Page, told: &Told) -> Result<()> {
         let above = way.len().checked_sub(2).map_or("", |k| way[k]);
         match turned(key, above, said, told) {
             Some(new) => edits.put(at, new),
-            None => notes.extend(note(said, told).filter(|_| !known(key, above)).map(|why| (at.start, why))),
+            None if known(key, above) || (above, key) == ("event", "name") && new(STATES, said).is_some() => {}
+            None => notes.extend(note(said, told).map(|why| (at.start, why))),
         }
     });
     if told.both {
