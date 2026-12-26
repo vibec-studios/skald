@@ -71,7 +71,7 @@ fn every_thing(v: &mut View) {
     v.ui = menu();
     v.sheets = vec![Arc::new(Sheet::picture([4, 4], vec![255; 64]))];
 }
-fn every_brush(out: [u32; 2]) -> Box<FlatView> {
+pub(super) fn every_brush(out: [u32; 2]) -> Box<FlatView> {
     let white = || Levels { px: vec![255; 4 * 4 * 4], offsets: vec![0] };
     let art =
         Art { id: 1, name: "leaf".into(), size: [4; 2], color: white(), normal: Some(white()), glow: Some(white()) };
@@ -124,7 +124,7 @@ fn everywhere(mut s: Stage) -> Result<Stage> {
     s.view().instances[0].flags = I_TERRAIN;
     Ok(s)
 }
-fn drawn(s: &mut Stage, count: usize) -> Result<()> {
+pub(super) fn drawn(s: &mut Stage, count: usize) -> Result<()> {
     for _ in 0..count {
         for v in &mut s.views {
             (v.effects.nr, v.effects.now) = (v.effects.nr + 1, v.effects.now + 1.0 / 60.0);

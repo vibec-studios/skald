@@ -90,6 +90,8 @@ pub(super) struct State {
     pub read: HashMap<u64, Arc<Shader>>,
     pub shaders: HashMap<u64, Vec<Arc<Shader>>>,
     pub tried: usize,
+    pub given: usize,
+    pub offered: Vec<u32>,
     pub store: Store,
     pub spots: BTreeMap<u64, u64>,
 }

@@ -7,6 +7,8 @@ mod diff;
 #[cfg(test)]
 mod every;
 #[cfg(test)]
+mod games;
+#[cfg(test)]
 mod list;
 mod make;
 mod memory;

@@ -58,6 +58,10 @@ impl Screens {
     pub fn new(pl: &mut Pipelines) -> Self {
         Self { pipe: pipe(pl), was: [None, None], pictures: Pictures::default(), watch: Watch::default() }
     }
+    #[cfg(test)]
+    pub fn finished(&self) -> impl Iterator<Item = u32> {
+        self.pictures.finished()
+    }
     pub fn want(&mut self, pl: &mut Pipelines) -> Result<()> {
         if self.pipe.is_none() {
             self.pipe = pipe(pl);

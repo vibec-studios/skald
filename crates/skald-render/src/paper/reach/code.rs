@@ -27,6 +27,8 @@ pub(super) mod op {
     pub const CONSTRUCT: u32 = 80;
     pub const EXTRACT: u32 = 81;
     pub const COPY: u32 = 83;
+    pub const TO_WHOLE: u32 = 109;
+    pub const TO_SIGNED: u32 = 110;
     pub const U_CONVERT: u32 = 113;
     pub const TO_PTR: u32 = 120;
     pub const BITCAST: u32 = 124;

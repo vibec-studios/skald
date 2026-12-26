@@ -29,6 +29,7 @@ pub(super) enum Turn {
     Plus(u32),
     Right(u32),
     Only(u32),
+    Whole,
 }
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub(super) struct Reach {
@@ -117,6 +118,9 @@ impl Trace<'_> {
             op::CALL => {
                 let all = c.returns.get(&w[2]).cloned().unwrap_or_default();
                 all.iter().flat_map(|r| self.value(*r, path, deep)).collect()
+            }
+            op::TO_WHOLE | op::TO_SIGNED => {
+                self.value(w[2], path, deep).into_iter().map(|v| Turn::Whole.on(v)).collect()
             }
             op::ADD | op::SUB | op::SHIFT_RIGHT | op::AND | op::FIELD => {
                 let Some((of, turns)) = turned(c, kind, w) else { return vec![Value::Lost(kind)] };
@@ -219,6 +223,7 @@ impl Turn {
             Self::Plus(m) => n.wrapping_add(m),
             Self::Right(m) => n >> (m & 31),
             Self::Only(m) => n & m,
+            Self::Whole => f32::from_bits(n) as i32 as u32,
         }
     }
     fn on(self, v: Value) -> Value {

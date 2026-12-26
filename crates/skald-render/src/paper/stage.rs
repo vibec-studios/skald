@@ -29,7 +29,7 @@ fn paint(tint: [f32; 3], rough: f32) -> MaterialDesc {
         ..Default::default()
     }
 }
-fn materials() -> Vec<(String, MaterialDesc)> {
+pub(super) fn materials() -> Vec<(String, MaterialDesc)> {
     let stone = paint([0.5, 0.5, 0.45], 0.8);
     let all = [
         ("ground", paint([0.3, 0.4, 0.2], 1.0)),

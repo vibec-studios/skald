@@ -14,10 +14,11 @@ use std::{
     sync::{Arc, LazyLock, Mutex, PoisonError},
 };
 pub(super) use store::Store;
-use trace::{From, Place, Reach, Value};
+use trace::{From, Place, Reach, Turn, Value};
 
 const MANY: usize = 4096;
 const NONE: u32 = u32::MAX;
+const MADE: u32 = 1;
 
 pub(super) struct Shader {
     pub name: String,
@@ -46,6 +47,15 @@ impl Shader {
         [self.all.len(), self.all.iter().filter(|r| is_lost(&r.value)).count()]
     }
 }
+impl Display for Value {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Read(p, _) | Self::Addr(p) => write!(f, "{p}"),
+            Self::Fixed(_) => write!(f, "a fixed number"),
+            Self::Lost(_) => write!(f, "a place that was not found"),
+        }
+    }
+}
 #[cfg(test)]
 impl Place {
     fn is_lost(&self) -> bool {
@@ -72,30 +82,38 @@ pub(super) fn check(s: &mut State, c: vk::CommandBuffer) {
     let Some((all, pushed)) = s.commands.get(&raw(c)).and_then(|c| Some((s.shaders.get(&c.bound)?, &c.pushed))) else {
         return;
     };
-    let (mut wrong, mut tried) = (vec![], 0);
+    let (mut wrong, mut found, mut games) = (vec![], vec![], false);
     for shader in all {
         for r in &shader.all {
-            let mut look = |n: u32, many: bool, at: &dyn Display| {
-                tried += 1;
-                if let Some(why) = s.shown(r, n, many) {
-                    wrong
-                        .push(format!("{} reaches for picture {n} of table {} at {at}: {why}", shader.name, r.binding));
-                }
-            };
             match &r.value {
-                Value::Fixed(n) => look(*n, false, &"a fixed number"),
+                Value::Fixed(n) => found.push((shader, r, *n, false)),
+                Value::Read(_, turns) if turns.contains(&Turn::Whole) => games = true,
                 Value::Read(p, turns) => {
-                    for (many, n) in s.numbers_at(p, pushed, 1) {
-                        if let Some(n) = n {
-                            look(turns.iter().fold(n as u32, |n, t| t.to(n)), many, p);
-                        }
-                    }
+                    let numbers = s.numbers_at(p, pushed, 1).into_iter().filter_map(|(many, n)| Some((many, n?)));
+                    let turned = numbers.map(|(many, n)| (turns.iter().fold(n as u32, |n, t| t.to(n)), many));
+                    found.extend(turned.map(|(n, many)| (shader, r, n, many)));
                 }
                 Value::Addr(_) | Value::Lost(_) => {}
             }
         }
     }
-    s.tried += tried;
+    for (shader, r, n, many) in &found {
+        if let Some(why) = s.shown(r, *n, *many) {
+            let (name, table) = (&shader.name, r.binding);
+            wrong.push(format!("{name} reaches for picture {n} of table {table} at {}: {why}", r.value));
+        }
+    }
+    if games {
+        let image = |table, n| Some(s.views.get(&s.shown.get(&(table, n))?.0)?.image);
+        let made: Vec<_> = found.iter().filter(|f| f.1.binding == MADE).filter_map(|f| image(MADE, f.2)).collect();
+        let read = Reach { binding: 0, solid: false, whole: false, value: Value::Fixed(0), asked: true };
+        let others = s.offered.iter().filter(|n| image(0, **n).is_none_or(|i| !made.contains(&i)));
+        for (n, why) in others.filter_map(|n| Some((n, s.shown(&read, *n, true)?))) {
+            wrong.push(format!("a shader of the game can reach for picture {n}: {why}"));
+        }
+    }
+    s.tried += found.len();
+    s.given += games as usize;
     wrong.into_iter().for_each(|w| s.fault(c, w));
 }
 
