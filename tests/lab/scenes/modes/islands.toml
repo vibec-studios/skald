@@ -94,7 +94,7 @@ tags = ["modes_coin"]
 glow = 0.35
 scale = 1.1
 collider = { shape = "none" }
-parts.pickup = { score = "coins", sound = "modes_coin", pull = 1.2, spin = 160, reach = 0.8 }
+pickup = { score = "coins", sound = "modes_coin", pull = 1.2, spin = 160, reach = 0.8 }
 rows = """
 -1.1 41.0   0.8
  1.1 41.0   0.8

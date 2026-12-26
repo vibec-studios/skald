@@ -63,7 +63,7 @@ rise = 0.02
 dust = 0
 
 # ---------------- The hall. What feet and shots meet stands beside it, invisible
-[[entity]]
+[[object]]
 name = "hall"
 model = "pvp_hall"
 glow = 1
@@ -104,13 +104,13 @@ pvp_container_a_wood 12.5 0 5.0 270
 """
 
 # ---------------- The middle: what is worth fighting for
-[[entity]]
+[[object]]
 name = "compressor"
 model = "pvp_compressor"
 pos = [0, 0, -1.5]
 rot = [90, 0, 0]
 collider = { shape = "box", size = [0.30, 0.55, 0.80], offset = [0, 0.55, 0] }
-[[entity]]
+[[object]]
 name = "car"
 model = "pvp_covered_car"
 pos = [0, 0, 6.1]
@@ -299,7 +299,7 @@ pvp_power_box -5.6 1.6 -12.95 0
 # ---------------- Loose ones: shots, grenades and feet push them around
 [[place]]
 model = "pvp_cardboard_box"
-mass = 1.4
+body.mass = 1.4
 collider = { shape = "hull" }
 columns = "x y z yaw"
 rows = """
@@ -314,7 +314,7 @@ rows = """
 """
 [[place]]
 model = "pvp_jerrycan"
-mass = 4
+body.mass = 4
 collider = { shape = "hull", material = "metal" }
 columns = "x y z yaw"
 rows = """
@@ -327,20 +327,20 @@ rows = """
 """
 [[place]]
 model = "pvp_propane_tank"
-mass = 14
+body.mass = 14
 collider = { shape = "hull", material = "metal" }
 columns = "x y z yaw"
 rows = """
 5.45 0 7.0 0
 -5.45 0 7.0 0
 """
-[[entity]]
+[[object]]
 name = "generator"
 model = "pvp_generator"
 pos = [-1.35, 0, -2.2]
 rot = [70, 0, 0]
 collider = { shape = "box", size = [0.40, 0.28, 0.28], offset = [0, 0.28, 0] }
-[[entity]]
+[[object]]
 name = "crane"
 model = "pvp_overhead_crane"
 pos = [-5.6, 7.62, -2.15]
@@ -356,37 +356,37 @@ rows = """
 2.7 6.05 -1.8
 8.3 6.05 -1.8
 """
-[[light]]
-kind = "spot"
+[[object]]
+light.kind = "spot"
 pos = [2.7, 4.66, -1.8]
-dir = [0, -1, 0]
-outer = 74
-inner = 40
-kelvin = 2900
-power = 30
-radius = 0.09
-range = 14
-[[light]]
-kind = "spot"
+light.dir = [0, -1, 0]
+light.outer = 74
+light.inner = 40
+light.kelvin = 2900
+light.power = 30
+light.radius = 0.09
+light.range = 14
+[[object]]
+light.kind = "spot"
 pos = [-8.3, 4.66, -1.8]
-dir = [0, -1, 0]
-outer = 74
-inner = 40
-kelvin = 2900
-power = 26
-radius = 0.09
-range = 14
-curve = "broken"
-[[light]]
-kind = "spot"
+light.dir = [0, -1, 0]
+light.outer = 74
+light.inner = 40
+light.kelvin = 2900
+light.power = 26
+light.radius = 0.09
+light.range = 14
+light.curve = "broken"
+[[object]]
+light.kind = "spot"
 pos = [8.3, 4.66, -1.8]
-dir = [0, -1, 0]
-outer = 74
-inner = 40
-kelvin = 2900
-power = 26
-radius = 0.09
-range = 14
+light.dir = [0, -1, 0]
+light.outer = 74
+light.inner = 40
+light.kelvin = 2900
+light.power = 26
+light.radius = 0.09
+light.range = 14
 [[place]]
 glow = 0.12
 columns = "model x y z yaw"
@@ -398,27 +398,27 @@ pvp_wall_lamp -16.88 3.0 4.4 270
 pvp_wall_lamp 6.6 2.9 -12.93 180
 pvp_wall_lamp -6.6 2.9 -12.93 180
 """
-[[light]]
+[[object]]
 pos = [6.6, 2.9, -12.7]
-kelvin = 2700
-power = 7
-radius = 0.05
-range = 8
-[[light]]
+light.kelvin = 2700
+light.power = 7
+light.radius = 0.05
+light.range = 8
+[[object]]
 pos = [-6.6, 2.9, -12.7]
-kelvin = 2700
-power = 7
-radius = 0.05
-range = 8
-[[light]]
+light.kelvin = 2700
+light.power = 7
+light.radius = 0.05
+light.range = 8
+[[object]]
 pos = [16.6, 3.0, -6.9]
-kelvin = 2700
-power = 7
-radius = 0.05
-range = 8
-[[light]]
+light.kelvin = 2700
+light.power = 7
+light.radius = 0.05
+light.range = 8
+[[object]]
 pos = [-16.6, 3.0, -6.9]
-kelvin = 2700
-power = 7
-radius = 0.05
-range = 8
+light.kelvin = 2700
+light.power = 7
+light.radius = 0.05
+light.range = 8

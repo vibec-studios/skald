@@ -1,10 +1,10 @@
 # The winding tunnel both scenes of the change share: transition and transition_cave. In its middle neither end is in
 # view. Models: art/lab/sound/
-[[entity]]
+[[object]]
 name = "floor"
 model = "sound_ground"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "rock"
 model = "sound_cave"
 collider = { shape = "mesh" }

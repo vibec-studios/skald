@@ -3,7 +3,6 @@
 -- Plays both runners at once, each with a device of its own, and tests what the building blocks promise: joining,
 -- split screen, springs, plates, doors, checkpoints, dying, moving stones, score, phases, other views, leaving.
 local health = require("skald/health")
-local parts = require("skald/parts")
 local score = require("skald/score")
 
 local died, back, checks, picked = 0, 0, 0, 0
@@ -16,10 +15,10 @@ on("checkpoint", function() checks += 1 end)
 on("picked", function() picked += 1 end)
 
 local stones, spikes = world:all("modes_stone"), world:all("modes_spikes")
-local function lifted() return parts.of(stones[1], "door").k > 0.99 end
+local function lifted() return stones[1]:get("door").k > 0.99 end
 local function calm()
-    local s = parts.of(spikes[1], "hurt")
-    local t = s.t % 2.9
+    local s = spikes[1]:get("hurt")
+    local t = s.time % 2.9
     return t > 1.05 and t < 1.7
 end
 -- One runner: points on the way (`on`: a thing that moves) and what to wait for there.

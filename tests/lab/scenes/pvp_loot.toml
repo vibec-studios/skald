@@ -43,7 +43,7 @@ cell = 0.12
 [sound]
 space = true
 
-[[entity]]
+[[object]]
 name = "hall"
 model = "pvp_hall"
 glow = 1

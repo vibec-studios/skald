@@ -16,13 +16,13 @@ local function raider(k, x, z)
         character = "ai_sword",
         pos = v3(x, 0, z),
         rot = { 90, 0, 0 },
-        parts = { mind = { is = "heads_bandit", route = { { x, 0, z }, { 4, 0, 0 } } } },
+        mind = { is = "heads_bandit", route = { { x, 0, z }, { 4, 0, 0 } } },
     })
 end
 
 function start()
     local runa = world:find("runa")
-    world:spawn({ model = "ai_arc", pos = runa.pos }):attach(runa, "hand_left", v3(0, 0, 0))
+    world:spawn({ model = "ai_arc", pos = runa.pos }):attach(runa, "hand_l", v3(0, 0, 0))
     go(function()
         wait(16)
         ai.order(ai.company(lead), "wait")

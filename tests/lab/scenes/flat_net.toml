@@ -53,12 +53,12 @@ rows = '''
 17  0
 19  0
 '''
-[[entity]]
+[[object]]
 name = "floor"
 pos = [10, 0]
-body = { size = [22, 0.78] }
+body2d = { size = [22, 0.78] }
 [[place]]
-body = { size = [1, 12] }
+body2d = { size = [1, 12] }
 columns = "x y"
 rows = '''
 -0.5 0
@@ -66,10 +66,10 @@ rows = '''
 '''
 
 # The ledge on the right, only the lift goes there
-[[entity]]
+[[object]]
 name = "ledge"
 pos = [16.9, 2.7]
-body = { size = [6.2, 0.2] }
+body2d = { size = [6.2, 0.2] }
 [[place]]
 sprite = { image = "bone/slab", size = [2.07, 0.2], order = -4 }
 columns = "x y"
@@ -78,18 +78,18 @@ rows = '''
 16.9  2.7
 18.97 2.7
 '''
-[[entity]]
+[[object]]
 name = "flat_lift"
 sprite = { image = "bone/slab", size = [1.4, 0.2], order = -4 }
 tint = [1.0, 0.8, 0.5]
 pos = [13, 0.58]
-body = { size = [1.4, 0.2] }
+body2d = { size = [1.4, 0.2] }
 
-[[entity]]
+[[object]]
 name = "flat_wisp"
 sprite = { image = "bone/wisp", blend = "add", lit = 0, glow = 1.4, order = 8 }
 pos = [4, 2]
-[entity.light]
+[object.light]
 pos = [0, 0, 0.7]
 color = [0.35, 1.0, 0.85]
 power = 1.4

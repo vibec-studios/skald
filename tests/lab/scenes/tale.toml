@@ -25,21 +25,21 @@ pos = [2.4, 2.0, 17]
 target = [0, 1.4, 0]
 fov = 52
 
-[[entity]]
+[[object]]
 name = "terrain"
 model = "terrain"
-[[entity]]
+[[object]]
 name = "mountains"
 model = "mountains"
 rt = false
 
-[[entity]]
+[[object]]
 name = "hero"
 character = "ai_people"
 pos = [0.4, 0, 12.5]
 ground = true
 paint = { ai_w_cloak = "ai_brown", ai_w_scarf = "ai_brown", ai_w_fur = "ai_fur" }
-[[entity]]
+[[object]]
 name = "warden"
 character = "ai_people"
 pos = [1.4, 0, -11.2]
@@ -48,7 +48,7 @@ ground = true
 paint = { ai_w_cloak = "tale_moss", ai_w_scarf = "tale_moss", ai_w_fur = "ai_fur" }
 
 # ---------------- The lamps, from the road up. Their light comes from the script
-[[entity]]
+[[object]]
 name = "lamp1"
 model = "ai_lantern"
 pos = [2.6, 0, 6.8]
@@ -56,7 +56,7 @@ rot = [12, 0, 0]
 ground = true
 collider = { shape = "cylinder", size = [0.12, 1.3], offset = [0, 1.3, 0] }
 light = { pos = [0.6, 2.1, 0], color = [1.0, 0.56, 0.24], power = 12, range = 13, radius = 0.09 }
-[[entity]]
+[[object]]
 name = "lamp2"
 model = "ai_lantern"
 pos = [-2.6, 0, 0.2]
@@ -64,7 +64,7 @@ rot = [170, 0, 0]
 ground = true
 collider = { shape = "cylinder", size = [0.12, 1.3], offset = [0, 1.3, 0] }
 light = { pos = [0.6, 2.1, 0], color = [1.0, 0.56, 0.24], power = 12, range = 13, radius = 0.09 }
-[[entity]]
+[[object]]
 name = "lamp3"
 model = "ai_lantern"
 pos = [2.8, 0, -7.4]
@@ -73,7 +73,7 @@ ground = true
 collider = { shape = "cylinder", size = [0.12, 1.3], offset = [0, 1.3, 0] }
 light = { pos = [0.6, 2.1, 0], color = [1.0, 0.56, 0.24], power = 12, range = 13, radius = 0.09 }
 
-[[entity]]
+[[object]]
 name = "moth"
 model = "crystal"
 pos = [3.4, 2.3, 6.8]

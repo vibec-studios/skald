@@ -53,28 +53,28 @@ pos = [1.5, 2, 48]
 size = [18, 12, 26]
 soft = 5
 
-[[entity]]
+[[object]]
 name = "terrain"
 model = "terrain"
-[[entity]]
+[[object]]
 name = "mountains"
 model = "mountains"
 rt = false
-[[entity]]
+[[object]]
 name = "cave"
 model = "picture_cave"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "cave_floor"
 model = "picture_ground"
 collider = { shape = "mesh" }
 
-[[entity]]
+[[object]]
 name = "hero"
 character = "wanderer"
 pos = [3.6, 0.6, 50.0]
 ground = true
-[[entity]]
+[[object]]
 name = "messenger"
 character = "wanderer"
 pos = [-2.6, 0, 21.6]
@@ -86,42 +86,42 @@ ground = true
 pos = [5.6, 2.98, 52.6]
 scale = 0.8
 power = 6
-[[entity]]
+[[object]]
 name = "crystal"
 model = "crystal"
 pos = [-2.3, 0.35, 42.6]
 scale = 0.5
 ground = true
 glow = 0.5
-light = { color = [0.25, 0.85, 1.0], power = 1.6, radius = 0.08, range = 9 }
+light = { pos = [0, 1, 0], color = [0.25, 0.85, 1.0], power = 1.6, radius = 0.08, range = 9 }
 
-[[entity]]
+[[object]]
 name = "column_left"
 model = "column"
 pos = [-1.75, -0.05, 11.5]
 ground = true
-[[entity]]
+[[object]]
 name = "column_right"
 model = "column"
 pos = [1.75, -0.05, 11.5]
 rot = [70, 0, 0]
 ground = true
-[[entity]]
+[[object]]
 name = "lintel"
 model = "lintel"
 pos = [0, 3.50, 11.5]
 rot = [1.5, 0, 0]
 ground = true
-[[entity]]
+[[object]]
 model = "column_broken"
 pos = [-5.2, -0.05, 17.4]
 ground = true
-[[entity]]
+[[object]]
 model = "menhir0"
 pos = [3.3, 0, 25.4]
 rot = [35, 6, 0]
 ground = true
-[[entity]]
+[[object]]
 model = "menhir2"
 pos = [-6.8, 0, 26.0]
 rot = [112, -7, 2]

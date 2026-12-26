@@ -65,14 +65,14 @@ distance = [18, 45]
 height = [3, 12]
 
 # One car for each team, on the road where it comes in
-[[entity]]
+[[object]]
 name = "car_amber"
 car = "kestrel"
 pos = [-258, 0, 147]
 rot = [168, 0, 0]
 ground = true
 tags = ["match_ride"]
-[[entity]]
+[[object]]
 name = "car_teal"
 car = "kestrel"
 pos = [-265, 0, 341]

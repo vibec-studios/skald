@@ -43,7 +43,7 @@ for k = 1, LOOSE do
         scale = s,
         paint = { rock = "beat_stone" },
         collider = { shape = "sphere", size = { 0.55 * s } },
-        mass = 90 * s,
+        body = { mass = 90 * s },
         tags = { "loose" },
     })
     loose[k] = e
@@ -63,7 +63,9 @@ for k = 1, MINUTES do
             scale = if five then 0.5 else 0.3,
             glow = if five then 1.6 else 0,
             paint = if five then { crystal = "beat_light" } else { rock = "beat_stone" },
-            light = if five then { color = { 1, 0.55, 0.2 }, power = 5, radius = 0.1, range = 6 } else nil,
+            light = if five
+                then { pos = { 0, 1, 0 }, color = { 1, 0.55, 0.2 }, power = 5, radius = 0.1, range = 6 }
+                else nil,
             tags = { "minute" },
         }),
     }

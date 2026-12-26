@@ -1,5 +1,5 @@
 # ---------------- Camp fire
-[[entity]]
+[[object]]
 name = "fire"
 model = "ai_campfire"
 pos = [-4, 0, 2]

@@ -25,47 +25,47 @@ pos = [-5.2, 1.6, 7.4]
 target = [-1.2, 0.5, 0]
 fov = 40
 
-[[entity]]
+[[object]]
 name = "ground"
 model = "surfaces_square"
-[[entity]]
+[[object]]
 name = "hall"
 model = "surfaces_hall"
 paint = { surfaces_concrete = "surfaces_slabs" }
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "tubes"
 model = "surfaces_light"
 glow = 2
 
-[[entity]]
+[[object]]
 name = "red"
 model = "surfaces_form"
 pos = [-5.0, 0, 0.6]
 rot = [34, 0, 0]
 tags = ["form"]
-[[entity]]
+[[object]]
 name = "beetle"
 model = "surfaces_form"
 paint = { surfaces_lacquer_red = "surfaces_lacquer_beetle" }
 pos = [-2.2, 0, 0.6]
 rot = [34, 0, 0]
 tags = ["form"]
-[[entity]]
+[[object]]
 name = "black"
 model = "surfaces_form"
 paint = { surfaces_lacquer_red = "surfaces_lacquer_black" }
 pos = [0.6, 0, 0.6]
 rot = [34, 0, 0]
 tags = ["form"]
-[[entity]]
+[[object]]
 name = "silver"
 model = "surfaces_form"
 paint = { surfaces_lacquer_red = "surfaces_lacquer_silver" }
 pos = [3.4, 0, 0.6]
 rot = [34, 0, 0]
 tags = ["form"]
-[[entity]]
+[[object]]
 name = "white"
 model = "surfaces_form"
 paint = { surfaces_lacquer_red = "surfaces_lacquer_weiss" }
@@ -73,21 +73,21 @@ dirt = 0.3
 pos = [6.2, 0, 0.6]
 rot = [34, 0, 0]
 tags = ["form"]
-[[entity]]
+[[object]]
 name = "wrap"
 model = "surfaces_form"
 paint = { surfaces_lacquer_red = "surfaces_lacquer_foil" }
 pos = [9.0, 0, 0.6]
 rot = [34, 0, 0]
 tags = ["form"]
-[[entity]]
+[[object]]
 name = "old"
 model = "surfaces_form"
 paint = { surfaces_lacquer_red = "surfaces_lacquer_alt" }
 pos = [-7.8, 0, 0.6]
 rot = [34, 0, 0]
 tags = ["form"]
-[[entity]]
+[[object]]
 name = "tinted"
 model = "surfaces_form"
 paint = { surfaces_lacquer_red = "surfaces_lacquer_silver" }

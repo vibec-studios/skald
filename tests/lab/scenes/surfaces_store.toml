@@ -27,28 +27,28 @@ pos = [-3.4, 1.7, 5.4]
 target = [-2.6, 1.2, 0]
 fov = 48
 
-[[entity]]
+[[object]]
 name = "ground"
 model = "surfaces_square"
 paint = { surfaces_square = "surfaces_screed" }
-[[entity]]
+[[object]]
 name = "hall"
 model = "surfaces_hall"
 paint = { surfaces_concrete = "surfaces_slabs" }
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "tubes"
 model = "surfaces_light"
 glow = 2
 
 # Two walls of twelve metres: eight tiles of brick and four of plaster side by side, and nobody should count them
-[[entity]]
+[[object]]
 name = "long_brick"
 model = "surfaces_pattern_long"
 paint = { surfaces_pattern = "surfaces_brick" }
 pos = [-6.3, 0, 11]
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "long_plaster"
 model = "surfaces_pattern_long"
 paint = { surfaces_pattern = "surfaces_plaster_cracked" }
@@ -56,97 +56,97 @@ pos = [6.3, 0, 11]
 collider = { shape = "mesh" }
 
 # Walls, below and above
-[[entity]]
+[[object]]
 name = "clinker"
 model = "surfaces_pattern"
 paint = { surfaces_pattern = "surfaces_clinker" }
 pos = [-5.95, 0, 0]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "concrete_stained"
 model = "surfaces_pattern"
 paint = { surfaces_pattern = "surfaces_concrete_stained" }
 pos = [-4.25, 0, 0]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "sandstone"
 model = "surfaces_pattern"
 paint = { surfaces_pattern = "surfaces_sandstone" }
 pos = [-2.55, 0, 0]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "clapboard"
 model = "surfaces_pattern"
 paint = { surfaces_pattern = "surfaces_clapboard" }
 pos = [-0.85, 0, 0]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "wood_painted"
 model = "surfaces_pattern"
 paint = { surfaces_pattern = "surfaces_wood_painted" }
 pos = [0.85, 0, 0]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "metal_worn"
 model = "surfaces_pattern"
 paint = { surfaces_pattern = "surfaces_metal_worn" }
 pos = [2.55, 0, 0]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "enamel"
 model = "surfaces_pattern"
 paint = { surfaces_pattern = "surfaces_enamel" }
 pos = [4.25, 0, 0]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "tiles_metro"
 model = "surfaces_pattern"
 paint = { surfaces_pattern = "surfaces_tiles_metro" }
 pos = [5.95, 0, 0]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "roof_plain"
 model = "surfaces_pattern"
 paint = { surfaces_pattern = "surfaces_roof_plain" }
 pos = [-5.95, 1.5, 0]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "shakes"
 model = "surfaces_pattern"
 paint = { surfaces_pattern = "surfaces_shakes" }
 pos = [-4.25, 1.5, 0]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "plaster_cracked"
 model = "surfaces_pattern"
 paint = { surfaces_pattern = "surfaces_plaster_cracked" }
 pos = [-2.55, 1.5, 0]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "adobe"
 model = "surfaces_pattern"
 paint = { surfaces_pattern = "surfaces_adobe" }
 pos = [-0.85, 1.5, 0]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "basalt"
 model = "surfaces_pattern"
 paint = { surfaces_pattern = "surfaces_basalt" }
 pos = [0.85, 1.5, 0]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "rust_flaking"
 model = "surfaces_pattern"
 paint = { surfaces_pattern = "surfaces_rust_flaking" }
 pos = [2.55, 1.5, 0]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "silver_tarnished"
 model = "surfaces_pattern"
 paint = { surfaces_pattern = "surfaces_silver_tarnished" }
 pos = [4.25, 1.5, 0]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "brocade"
 model = "surfaces_pattern"
 paint = { surfaces_pattern = "surfaces_brocade" }
@@ -154,49 +154,49 @@ pos = [5.95, 1.5, 0]
 tags = ["sample"]
 
 # Grounds and floors
-[[entity]]
+[[object]]
 name = "flagstones"
 model = "surfaces_pattern_ground"
 paint = { surfaces_pattern = "surfaces_flagstones" }
 pos = [-5.95, 0, 1.1]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "pebbles"
 model = "surfaces_pattern_ground"
 paint = { surfaces_pattern = "surfaces_pebbles" }
 pos = [-4.25, 0, 1.1]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "forest_floor"
 model = "surfaces_pattern_ground"
 paint = { surfaces_pattern = "surfaces_forest_floor" }
 pos = [-2.55, 0, 1.1]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "lawn"
 model = "surfaces_pattern_ground"
 paint = { surfaces_pattern = "surfaces_lawn" }
 pos = [-0.85, 0, 1.1]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "terracotta"
 model = "surfaces_pattern_ground"
 paint = { surfaces_pattern = "surfaces_terracotta" }
 pos = [0.85, 0, 1.1]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "tiles_pattern"
 model = "surfaces_pattern_ground"
 paint = { surfaces_pattern = "surfaces_tiles_pattern" }
 pos = [2.55, 0, 1.1]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "floorboards"
 model = "surfaces_pattern_ground"
 paint = { surfaces_pattern = "surfaces_floorboards" }
 pos = [4.25, 0, 1.1]
 tags = ["sample"]
-[[entity]]
+[[object]]
 name = "magma"
 model = "surfaces_pattern_ground"
 paint = { surfaces_pattern = "surfaces_magma" }

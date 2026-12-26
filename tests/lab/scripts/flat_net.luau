@@ -28,7 +28,7 @@ net.on("join", function(p)
         sprite = { image = "bone/knight", order = 5 },
         pos = v2(4.5 + p.id * 1.1, 0.78),
         tint = TINTS[(p.id - 1) % #TINTS + 1],
-        body = { kind = "mover", size = { 0.45, 1.65 }, step = 0.3 },
+        body2d = { kind = "mover", size = { 0.45, 1.65 }, step = 0.3 },
         tags = { "flat_knight" },
         light = { pos = { 0.2, 0.75, 0.8 }, color = { 1, 0.68, 0.34 }, power = 0.9, range = 3.5, shadow = false },
     })

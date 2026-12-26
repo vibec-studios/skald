@@ -45,12 +45,12 @@ height = [-1.5, 0.5]
 vol = [0.2, 0.7]
 pitch = [0.8, 1.25]
 
-[[prefab]]
+[[object]]
 prefab = "transition_passage"
 name = "tunnel"
 pos = [30, 4, 10]
 
-[[entity]]
+[[object]]
 name = "hero"
 character = "wanderer"
 pos = [34.2, 4, -7]
@@ -70,20 +70,20 @@ density = 0.02
 rise = 0.05
 
 # ---------------- Moonlight through the chimney, crystals at the shore
-[[light]]
+[[object]]
 pos = [34.9, 17.5, -28.4]
-color = [0.50, 0.68, 1.0]
-power = 200
-radius = 1.4
-range = 26
-[[entity]]
+light.color = [0.50, 0.68, 1.0]
+light.power = 200
+light.radius = 1.4
+light.range = 26
+[[object]]
 name = "heart"
 model = "crystal"
 pos = [35, 4.74, -30]
 rot = [20, 4, -6]
 scale = 1.6
 glow = 1.6
-light = { color = [0.35, 0.85, 1.0], power = 14, range = 11 }
+light = { pos = [0, 1, 0], color = [0.35, 0.85, 1.0], power = 14, range = 11 }
 [[place]]
 name = "shards"
 model = "crystal"

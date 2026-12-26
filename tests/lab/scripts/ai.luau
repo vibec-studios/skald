@@ -31,7 +31,7 @@ local function take()
         display.say(if store.unseen then "Taken, and nobody knows." else "Taken.")
         go(function()
             wait(0.7)
-            seal:attach(hero, "hand_left", v3(0, 0, 0))
+            seal:attach(hero, "hand_l", v3(0, 0, 0))
         end)
     end
 end

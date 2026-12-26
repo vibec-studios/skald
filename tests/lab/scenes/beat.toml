@@ -27,10 +27,10 @@ pos = [-13.5, 8.2, 15.5]
 target = [0, 0.6, 0]
 fov = 48
 
-[[entity]]
+[[object]]
 name = "terrain"
 model = "terrain"
-[[entity]]
+[[object]]
 name = "mountains"
 model = "mountains"
 rt = false

@@ -19,7 +19,7 @@ net.on("join", function(p)
         sprite = { image = "cave/ember", glow = 2 },
         pos = v2(6 + (p.id - 1) % 4 * 4, 4.2),
         tint = { c[1], c[2], c[3], 0.8 },
-        body = { kind = "mover", size = { 0.6, 0.6 }, offset = { 0, 0 }, apart = 1 },
+        body2d = { kind = "mover", size = { 0.6, 0.6 }, offset = { 0, 0 }, apart = 1 },
         tags = { "flat_spirit" },
         light = { pos = { 0, 0, 0.6 }, color = c, power = 1.3, range = 4.5 },
     })

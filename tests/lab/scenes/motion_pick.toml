@@ -24,33 +24,33 @@ pos = [3.2, 1.9, 8.6]
 target = [0, 1.1, 3.0]
 fov = 48
 
-[[entity]]
+[[object]]
 name = "terrain"
 model = "terrain"
-[[entity]]
+[[object]]
 name = "mountains"
 model = "mountains"
 rt = false
 
-[[entity]]
+[[object]]
 name = "yard"
 model = "animation_square"
 pos = [0, 0.14, 0]
 collider = { shape = "box", size = [9.85, 0.3, 9.85], offset = [0, -0.302, 0] }
 
 # A terrace, one metre above the yard. Its edge is at z = -4.15
-[[entity]]
+[[object]]
 name = "terrace"
 model = "animation_square"
 pos = [0, 1.14, -14]
 collider = { shape = "box", size = [9.85, 0.3, 9.85], offset = [0, -0.302, 0] }
-[[entity]]
+[[object]]
 name = "terrace_below"
 model = "animation_square"
 pos = [0, 0.6, -14.02]
 collider = { shape = "box", size = [9.85, 0.3, 9.85], offset = [0, -0.302, 0] }
 
-[[entity]]
+[[object]]
 name = "hero"
 character = "motion_pick"
 pos = [0, 0.14, 4.5]

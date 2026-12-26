@@ -27,10 +27,10 @@ fov = 50
 [nav]
 area = [-16, -14, 16, 14]
 
-[[entity]]
+[[object]]
 name = "ground"
 model = "ai_ground"
-[[entity]]
+[[object]]
 name = "mountains"
 model = "mountains"
 rt = false
@@ -46,16 +46,16 @@ rows = """
  6.4 0  7.2  40
 """
 
-[[entity]]
+[[object]]
 name = "warden"
 character = "fight_watchman"
 pos = [0, 0, -5]
 rot = [180, 0, 0]
 paint = { ai_w_cloak = "fight_cloak", ai_w_scarf = "fight_cloak" }
-parts.mind = { is = "heads_watchman", yaw = 180 }
-[[entity]]
+mind = { is = "heads_watchman", yaw = 180 }
+[[object]]
 name = "stranger"
 character = "ai_hero"
 pos = [0, 0, 6]
 paint = { ai_w_cloak = "ai_blue", ai_w_scarf = "ai_blue", ai_w_fur = "ai_fur" }
-parts.mind = { is = "heads_enemy", route = [[0, 0, 5], [0, 0, 0]] }
+mind = { is = "heads_enemy", route = [[0, 0, 5], [0, 0, 0]] }

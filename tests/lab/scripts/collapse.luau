@@ -44,8 +44,8 @@ local function throw()
     local b = world:spawn({
         model = "physics_ball",
         pos = hero.pos + UP * 1.55 + dir * 0.7,
-        mass = 70,
-        collider = { shape = "sphere", size = { 0.2 }, material = "stone", fast = true },
+        body = { mass = 70, fast = true },
+        collider = { shape = "sphere", size = { 0.2 }, material = "stone" },
     })
     b.speed = dir * 21 + UP * 2
     go(function()

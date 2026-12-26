@@ -2,7 +2,6 @@
 local player = require("skald/player")
 local players = require("skald/players")
 local health = require("skald/health")
-local parts = require("skald/parts")
 local spawn = require("skald/spawn")
 local score = require("skald/score")
 local board = require("skald/board")
@@ -19,7 +18,7 @@ local function make(p)
     local e = world:spawn({ name = "runner" .. p.n, character = "modes_runner", pos = at.pos })
     local c = p.color
     e.tint = { 0.45 + 0.75 * c[1], 0.45 + 0.75 * c[2], 0.45 + 0.75 * c[3], 1 }
-    parts.add(e, "health", { hp = 3, safe = 1.0 })
+    e:add("health", { hp = 3, safe = 1.0 })
     return player.new(e, {
         kind = "third",
         input = p.input,

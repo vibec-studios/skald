@@ -51,10 +51,10 @@ places = 2
 clip = "talk"
 
 # ---------------- Ground, and three pieces of wall to fight around
-[[entity]]
+[[object]]
 name = "ground"
 model = "ai_ground"
-[[entity]]
+[[object]]
 name = "mountains"
 model = "mountains"
 rt = false
@@ -74,66 +74,66 @@ rows = """
 -12.0 0 7.3 50
 -13.7 0 1.2
 """
-[[entity]]
+[[object]]
 name = "cart"
 model = "ai_cart"
 pos = [-10, 0, 8]
 collider = { shape = "box", size = [1, 0.62, 0.7], offset = [0, 0.62, 0] }
 
 # ---------------- Who is there. A name behind `is` is a file in minds/
-[[entity]]
+[[object]]
 name = "hero"
 character = "ai_hero"
 pos = [-10, 0, 3]
 rot = [180, 0, 0]
-parts.health = { hp = 2000, team = "fort" }
-[[entity]]
+health = { hp = 2000, team = "fort" }
+[[object]]
 name = "maris"
 character = "ai_people"
 pos = [-6, 0, 10]
 paint = { ai_w_cloak = "ai_brown" }
-parts.mind = { is = "heads_trader" }
-[[entity]]
+mind = { is = "heads_trader" }
+[[object]]
 name = "captain"
 character = "ai_sword"
 pos = [-6, 0, 1]
 rot = [-90, 0, 0]
 paint = { ai_w_cloak = "ai_blue", ai_w_scarf = "ai_blue", ai_w_fur = "ai_fur" }
-parts.mind = { is = "heads_captain", post = [-6, 0, 1], yaw = -90 }
-[[entity]]
+mind = { is = "heads_captain", post = [-6, 0, 1], yaw = -90 }
+[[object]]
 name = "ulf"
 character = "ai_sword"
 pos = [-5, 0, 4]
 paint = { ai_w_cloak = "ai_blue", ai_w_scarf = "ai_blue", ai_w_fur = "ai_fur" }
-parts.mind = { is = "heads_soldier", route = ["bell", [-4, 0, 4], [-4, 0, -6]] }
-[[entity]]
+mind = { is = "heads_soldier", route = ["bell", [-4, 0, 4], [-4, 0, -6]] }
+[[object]]
 name = "sven"
 character = "ai_sword"
 pos = [-5, 0, -5]
 paint = { ai_w_cloak = "ai_blue", ai_w_scarf = "ai_blue", ai_w_fur = "ai_fur" }
-parts.mind = { is = "heads_soldier", route = [[-4, 0, -6], [-9, 0, -7], "captain"] }
-[[entity]]
+mind = { is = "heads_soldier", route = [[-4, 0, -6], [-9, 0, -7], "captain"] }
+[[object]]
 name = "eirik"
 character = "ai_arc"
 pos = [-9, 0, -3]
 rot = [-90, 0, 0]
 paint = { ai_w_cloak = "ai_green", ai_w_scarf = "ai_green", ai_w_fur = "ai_fur" }
-parts.mind = { is = "heads_bowman", yaw = -90 }
-[[entity]]
+mind = { is = "heads_bowman", yaw = -90 }
+[[object]]
 name = "raider1"
 character = "ai_sword"
 pos = [13, 0, 5]
 rot = [90, 0, 0]
-parts.mind = { is = "heads_bandit", route = [[11, 0, 4], [-2, 0, 1], [11, 0, -5]] }
-[[entity]]
+mind = { is = "heads_bandit", route = [[11, 0, 4], [-2, 0, 1], [11, 0, -5]] }
+[[object]]
 name = "raider2"
 character = "ai_sword"
 pos = [13, 0, -5]
 rot = [90, 0, 0]
-parts.mind = { is = "heads_bandit", route = [[11, 0, -5], [-2, 0, 0], [11, 0, 4]] }
-[[entity]]
+mind = { is = "heads_bandit", route = [[11, 0, -5], [-2, 0, 0], [11, 0, 4]] }
+[[object]]
 name = "raider3"
 character = "ai_arc"
 pos = [13, 0, 0]
 rot = [90, 0, 0]
-parts.mind = { is = "heads_bowman", team = "raiders", squad = "raiders", route = [[12, 0, 1], [5, 0, 0]] }
+mind = { is = "heads_bowman", team = "raiders", squad = "raiders", route = [[12, 0, 1], [5, 0, 0]] }

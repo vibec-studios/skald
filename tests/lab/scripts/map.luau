@@ -45,7 +45,7 @@ for k = 1, LAMPS do
         glow = 2.2,
         paint = l.paint,
         tags = { "moving" },
-        light = { color = l.color, power = 7, radius = 0.1, range = 9 },
+        light = { pos = { 0, 1, 0 }, color = l.color, power = 7, radius = 0.1, range = 9 },
     })
     ring(e, 3.2 + lane * 3.1, 1.5 + lane * 1.0, if lane == 1 then -11 else 9, k * 360 / LAMPS * 3, 25)
 end
@@ -57,7 +57,7 @@ for k = 1, LOOSE do
         scale = rand(0.14, 0.3),
         paint = { rock = "map_stone" },
         collider = { shape = "sphere", size = { 0.55 } },
-        mass = 12,
+        body = { mass = 12 },
         tags = { "moving" },
     })
     table.insert(loose, e)

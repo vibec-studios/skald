@@ -1,11 +1,11 @@
 # ---------------- Things to hide behind
-[[entity]]
+[[object]]
 model = "ai_crate"
 pos = [14.6, 0, -6.3]
 rot = [12, 0, 0]
 collider = { shape = "box", size = [0.42, 0.31, 0.3], offset = [0, 0.31, 0] }
 
-[[entity]]
+[[object]]
 name = "seal"
 model = "ai_sealstone"
 pos = [11, 1.22, -10.5]
@@ -13,18 +13,18 @@ rot = [50, 0, 0]
 glow = 1.4
 light = { pos = [0, 0.1, 0], color = [0.25, 0.85, 1.0], power = 0.35, radius = 0.1, range = 3 }
 
-[[entity]]
+[[object]]
 model = "ai_cart"
 pos = [8.2, 0, -3.4]
 rot = [115, 0, 0]
 collider = { shape = "box", size = [1, 0.62, 0.7], offset = [0, 0.62, 0] }
 
-[[entity]]
+[[object]]
 model = "ai_well"
 pos = [2.6, 0, -6.2]
 collider = { shape = "cylinder", size = [1.0, 0.45], offset = [0, 0.45, 0] }
 
-[[entity]]
+[[object]]
 model = "ai_bundle"
 pos = [-8.2, 0.1, 5.9]
 rot = [60, 0, 0]

@@ -27,54 +27,54 @@ pos = [-2.6, 1.5, 4.6]
 target = [0, 0.7, 0]
 fov = 44
 
-[[entity]]
+[[object]]
 name = "ground"
 model = "surfaces_square"
 paint = { surfaces_square = "surfaces_screed" }
-[[entity]]
+[[object]]
 name = "hall"
 model = "surfaces_hall"
 paint = { surfaces_concrete = "surfaces_slabs" }
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "tubes"
 model = "surfaces_light"
 glow = 2
 
-[[entity]]
+[[object]]
 name = "crate"
 model = "surfaces_crate"
 pos = [-0.4, 0, 0]
 rot = [24, 0, 0]
 tags = ["steel"]
-[[entity]]
+[[object]]
 name = "crate2"
 model = "surfaces_crate"
 paint = { surfaces_metal = "surfaces_metal_blue" }
 pos = [2.6, 0, -1.0]
 rot = [-14, 0, 0]
 tags = ["steel"]
-[[entity]]
+[[object]]
 name = "drum1"
 model = "surfaces_barrel"
 paint = { surfaces_metal = "surfaces_metal_red" }
 pos = [-2.2, 0, 0.5]
 rot = [70, 0, 0]
 tags = ["steel"]
-[[entity]]
+[[object]]
 name = "drum2"
 model = "surfaces_barrel"
 paint = { surfaces_metal = "surfaces_metal_blue" }
 pos = [-2.75, 0, -0.1]
 rot = [200, 0, 0]
 tags = ["steel"]
-[[entity]]
+[[object]]
 name = "drum3"
 model = "surfaces_barrel"
 pos = [1.35, 0, 1.0]
 rot = [310, 0, 0]
 tags = ["steel"]
-[[entity]]
+[[object]]
 name = "girders"
 model = "surfaces_girder"
 paint = { surfaces_metal = "surfaces_metal_red" }

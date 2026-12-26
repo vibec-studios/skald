@@ -97,23 +97,23 @@ rows = '''
 [map.things]
 o = "cave_light"
 
-[[entity]]
+[[object]]
 name = "hero"
 sprite = "cave/hero"
 pos = [6, 3]
-body = { kind = "mover", size = [0.7, 1.45] }
-[entity.light]
+body2d = { kind = "mover", size = [0.7, 1.45] }
+[object.light]
 pos = [0, 1.1, 0.9]
 color = [1.0, 0.72, 0.42]
 power = 0.8
 range = 4.5
 shadow = false
 
-[[entity]]
+[[object]]
 name = "statue"
 sprite = { image = "cave/statue", order = -2, glow = 2 }
 pos = [15.5, 4.95]
-[entity.light]
+[object.light]
 pos = [0, 2, 0.6]
 color = [0.3, 0.9, 1]
 power = 0.5
@@ -178,12 +178,12 @@ sprite = { image = "cave/mid", layer = "mid", size = [140, 16.875], repeat = tru
 rows = "20 -2.0"
 
 # A lantern on a chain
-[[entity]]
+[[object]]
 name = "lamp"
 sprite = { image = "cave/lantern", glow = 2.2, order = 3 }
 pos = [19.4, 9.4]
-body = { kind = "loose", size = [0.6, 0.9], offset = [0, -0.6], mass = 2, drag = 0.4 }
-[entity.light]
+body2d = { kind = "loose", size = [0.6, 0.9], offset = [0, -0.6], mass = 2, drag = 0.4 }
+[object.light]
 pos = [0, -0.7, 0.9]
 color = [1.0, 0.62, 0.28]
 power = 3.0
@@ -198,12 +198,12 @@ at = [18.4, 13.6]
 length = 4.4
 sprite = "cave/link"
 
-[[entity]]
+[[object]]
 name = "lamp2"
 sprite = { image = "cave/lantern", glow = 2.2, order = 3 }
 pos = [41, 10]
-body = { kind = "loose", size = [0.6, 0.9], offset = [0, -0.6], mass = 2, drag = 0.4 }
-[entity.light]
+body2d = { kind = "loose", size = [0.6, 0.9], offset = [0, -0.6], mass = 2, drag = 0.4 }
+[object.light]
 pos = [0, -0.7, 0.9]
 color = [1.0, 0.62, 0.28]
 power = 3.0
@@ -221,7 +221,7 @@ sprite = "cave/link"
 # Beyond the hanging rock at 23: a stack under it would leave less room than the hero is high
 [[place]]
 sprite = "cave/crate"
-body = { kind = "loose", size = [1, 1], mass = 8, shadow = true }
+body2d = { kind = "loose", size = [1, 1], mass = 8, shadow = true }
 rows = '''
 26.2 3.0
 27.3 3.0

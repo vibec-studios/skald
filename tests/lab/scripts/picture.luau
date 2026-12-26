@@ -19,6 +19,7 @@ local function lanterns()
             pos = v3(l[1], world:ground(l[1], l[2]) + l[3], l[2]),
             glow = 0,
             light = {
+                pos = { 0, 1, 0 },
                 color = if cold then { 0.35, 0.8, 1.0 } else { 1.0, 0.5, 0.18 },
                 power = 0,
                 radius = 0.06,

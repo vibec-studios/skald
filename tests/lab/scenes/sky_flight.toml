@@ -38,16 +38,16 @@ pos = [-150, 1200, 1500]
 target = [0, 1000, 300]
 fov = 58
 
-[[entity]]
+[[object]]
 name = "terrain"
 model = "sky_valley"
-[[entity]]
+[[object]]
 name = "mountains"
 model = "sky_mountains"
-[[entity]]
+[[object]]
 name = "far"
 model = "sky_distance"
-[[entity]]
+[[object]]
 name = "serpent"
 character = "sky_snake"
 pos = [-150, 1170, 1500]

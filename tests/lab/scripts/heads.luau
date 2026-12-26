@@ -7,7 +7,7 @@ function start()
     ai.spots.hour = 10
     for _, name in { "eirik", "raider3" } do
         local e = world:find(name)
-        world:spawn({ model = "ai_arc", pos = e.pos }):attach(e, "hand_left", v3(0, 0, 0))
+        world:spawn({ model = "ai_arc", pos = e.pos }):attach(e, "hand_l", v3(0, 0, 0))
     end
     go(function()
         wait(4)
@@ -22,7 +22,7 @@ on("wolves", function()
             character = "quadruped_wolf",
             pos = v3(-3 + i * 1.6, 0, -12),
             rot = { 180, 0, 0 },
-            parts = { mind = { is = "heads_wolf", home = { 0, 0, -11 } } },
+            mind = { is = "heads_wolf", home = { 0, 0, -11 } },
         })
     end
 end)

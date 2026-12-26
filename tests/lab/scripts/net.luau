@@ -41,7 +41,7 @@ local function throw(e, dir)
             pos = stride.hand(e) - UP * 0.15,
             rot = { e.yaw + 90, 0, 90 },
             scale = 0.42,
-            mass = 6,
+            body = { mass = 6 },
             tags = { "net_keg" },
             collider = { shape = "cylinder", size = { 0.34, 0.42 }, offset = { 0, 0.42, 0 } },
         })

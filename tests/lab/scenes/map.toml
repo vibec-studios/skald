@@ -27,31 +27,31 @@ pos = [0, 5, 30]
 target = [0, 3, 0]
 fov = 50
 
-[[entity]]
+[[object]]
 name = "terrain"
 model = "terrain"
-[[entity]]
+[[object]]
 name = "mountains"
 model = "mountains"
 rt = false
 
 # ---------------- The middle: an altar and a ring of standing stones
-[[entity]]
+[[object]]
 name = "altar"
 model = "pedestal"
 scale = 1.6
 ground = true
 paint = { stone = "map_stone" }
 collider = { shape = "box", size = [0.67, 0.8, 0.67], offset = [0, 0.8, 0] }
-[[entity]]
+[[object]]
 name = "heart"               # the scripts let it breathe
 model = "crystal"
 pos = [0, 3.4, 0]
 scale = 2.2
 ground = true
 glow = 1.6
-light = { color = [0.35, 0.80, 1.0], power = 26, radius = 0.3, range = 20 }
-[[entity]]
+light = { pos = [0, 1, 0], color = [0.35, 0.80, 1.0], power = 26, radius = 0.3, range = 20 }
+[[object]]
 model = "menhir0"
 pos = [1.49, 0, 9.38]
 rot = [99, -4, -3]
@@ -59,7 +59,7 @@ scale = 1.25
 ground = true
 paint = { stone = "map_stone" }
 collider = { shape = "box", size = [0.55, 1.6, 0.36], offset = [0, 1.6, 0] }
-[[entity]]
+[[object]]
 model = "menhir1"
 pos = [5.98, 0, 7.38]
 rot = [129, 3, 2]
@@ -67,7 +67,7 @@ scale = 1.37
 ground = true
 paint = { stone = "map_stone" }
 collider = { shape = "box", size = [0.55, 1.6, 0.36], offset = [0, 1.6, 0] }
-[[entity]]
+[[object]]
 model = "menhir2"
 pos = [8.87, 0, 3.40]
 rot = [159, 1, 0]
@@ -75,7 +75,7 @@ scale = 1.49
 ground = true
 paint = { stone = "map_stone" }
 collider = { shape = "box", size = [0.55, 1.6, 0.36], offset = [0, 1.6, 0] }
-[[entity]]
+[[object]]
 model = "menhir0"
 pos = [9.38, 0, -1.49]
 rot = [189, -1, -2]
@@ -83,7 +83,7 @@ scale = 1.61
 ground = true
 paint = { stone = "map_stone" }
 collider = { shape = "box", size = [0.55, 1.6, 0.36], offset = [0, 1.6, 0] }
-[[entity]]
+[[object]]
 model = "menhir1"
 pos = [7.38, 0, -5.98]
 rot = [219, -3, 3]
@@ -91,7 +91,7 @@ scale = 1.25
 ground = true
 paint = { stone = "map_stone" }
 collider = { shape = "box", size = [0.55, 1.6, 0.36], offset = [0, 1.6, 0] }
-[[entity]]
+[[object]]
 model = "menhir2"
 pos = [3.40, 0, -8.87]
 rot = [249, 4, 1]
@@ -99,7 +99,7 @@ scale = 1.37
 ground = true
 paint = { stone = "map_stone" }
 collider = { shape = "box", size = [0.55, 1.6, 0.36], offset = [0, 1.6, 0] }
-[[entity]]
+[[object]]
 model = "menhir0"
 pos = [-1.49, 0, -9.38]
 rot = [279, 2, -1]
@@ -107,7 +107,7 @@ scale = 1.49
 ground = true
 paint = { stone = "map_stone" }
 collider = { shape = "box", size = [0.55, 1.6, 0.36], offset = [0, 1.6, 0] }
-[[entity]]
+[[object]]
 model = "menhir1"
 pos = [-5.98, 0, -7.38]
 rot = [309, 0, -3]
@@ -115,7 +115,7 @@ scale = 1.61
 ground = true
 paint = { stone = "map_stone" }
 collider = { shape = "box", size = [0.55, 1.6, 0.36], offset = [0, 1.6, 0] }
-[[entity]]
+[[object]]
 model = "menhir2"
 pos = [-8.87, 0, -3.40]
 rot = [339, -2, 2]
@@ -123,7 +123,7 @@ scale = 1.25
 ground = true
 paint = { stone = "map_stone" }
 collider = { shape = "box", size = [0.55, 1.6, 0.36], offset = [0, 1.6, 0] }
-[[entity]]
+[[object]]
 model = "menhir0"
 pos = [-9.38, 0, 1.49]
 rot = [369, -4, 0]
@@ -131,7 +131,7 @@ scale = 1.37
 ground = true
 paint = { stone = "map_stone" }
 collider = { shape = "box", size = [0.55, 1.6, 0.36], offset = [0, 1.6, 0] }
-[[entity]]
+[[object]]
 model = "menhir1"
 pos = [-7.38, 0, 5.98]
 rot = [399, 3, -2]
@@ -139,7 +139,7 @@ scale = 1.49
 ground = true
 paint = { stone = "map_stone" }
 collider = { shape = "box", size = [0.55, 1.6, 0.36], offset = [0, 1.6, 0] }
-[[entity]]
+[[object]]
 model = "menhir2"
 pos = [-3.40, 0, 8.87]
 rot = [429, 1, 3]

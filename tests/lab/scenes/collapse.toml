@@ -32,47 +32,47 @@ iterations = 6
 debris = 1200               # rubble of buildings stays until there is more than this
 debris_time = 40
 
-[[entity]]
+[[object]]
 name = "terrain"
 model = "terrain"
-[[entity]]
+[[object]]
 name = "mountains"
 model = "mountains"
 rt = false
-[[entity]]
+[[object]]
 name = "yard"
 model = "physics_paving"
 collider = { shape = "box", size = [10, 0.1, 10], offset = [0, -0.092, 0], material = "stone" }
 
 # ---------------- The buildings
-[[entity]]
+[[object]]
 name = "house"
 model = "physics_house"
 pos = [0, 0, -5]
 collider = { shape = "mesh", material = "stone" }
-[[entity]]
+[[object]]
 name = "footbridge"
 model = "physics_jetty"
 pos = [0, 0, 3.4]
 collider = { shape = "mesh", material = "wood" }
 
 # ---------------- What stands upstairs is part of the load
-[[entity]]
+[[object]]
 name = "table"
 model = "physics_table"
 pos = [-1.1, 2.68, -5.2]
 rot = [22, 0, 0]
-mass = 40
+body.mass = 40
 collider = { shape = "box", size = [0.9, 0.39, 0.45], offset = [0, 0.39, 0], material = "wood" }
-[[entity]]
+[[object]]
 model = "physics_jug2"
 pos = [-1.0, 3.47, -5.2]
-mass = 4
+body.mass = 4
 collider = { shape = "cylinder", size = [0.135, 0.22], offset = [0, 0.22, 0], material = "clay" }
 tags = ["jar"]
 [[place]]
 model = "physics_barrel"
-mass = 45
+body.mass = 45
 collider = { shape = "cylinder", size = [0.32, 0.46], offset = [0, 0.46, 0], material = "wood" }
 tags = ["barrel"]
 rows = """
@@ -83,13 +83,13 @@ rows = """
 """
 
 # ---------------- Who breaks it
-[[entity]]
+[[object]]
 name = "ogre"
 character = "collapse_oger"
 pos = [8.6, 0, 4.0]
 rot = [90, 0, 0]
 ground = true
-[[entity]]
+[[object]]
 name = "hero"
 character = "wanderer"
 pos = [2.4, 0, 8.6]

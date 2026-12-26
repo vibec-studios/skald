@@ -10,7 +10,7 @@ function M.torch()
         pos = hero.pos,
         fire = { pos = { 0.44, 0, 0 }, scale = 0.16, power = 5 },
     })
-    e:attach(hero, "hand", v3(0, 0, -0.02))
+    e:attach(hero, "hand_r", v3(0, 0, -0.02))
     return e
 end
 

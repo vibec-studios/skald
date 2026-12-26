@@ -1,9 +1,9 @@
 # ---------------- Ground and walls: 29 × 23 m, a wall across the middle
-[[entity]]
+[[object]]
 name = "ground"
 model = "ai_ground"
 
-[[entity]]
+[[object]]
 name = "mountains"
 model = "mountains"
 rt = false
@@ -37,52 +37,52 @@ ai_gatehouse 0 0 0 90
 """
 
 # ---------------- What characters and kegs collide with, never drawn
-[[entity]]
+[[object]]
 name = "body_front"
 pos = [0, 2.65, 11.55]
 collider = { shape = "box", size = [17, 2.65, 1.4] }
-[[entity]]
+[[object]]
 name = "body_back"
 pos = [0, 2.65, -11.55]
 collider = { shape = "box", size = [17, 2.65, 1.4] }
-[[entity]]
+[[object]]
 name = "body_right"
 pos = [14.5, 2.65, 0]
 collider = { shape = "box", size = [1.4, 2.65, 13] }
-[[entity]]
+[[object]]
 name = "body_left"
 pos = [-14.5, 2.65, 0]
 collider = { shape = "box", size = [1.4, 2.65, 13] }
-[[entity]]
+[[object]]
 name = "body_middle_front"
 pos = [0, 2.65, 6.8]
 collider = { shape = "box", size = [1.4, 2.65, 3.35] }
-[[entity]]
+[[object]]
 name = "body_middle_back"
 pos = [0, 2.65, -6.8]
 collider = { shape = "box", size = [1.4, 2.65, 3.35] }
-[[entity]]
+[[object]]
 name = "gate_front"
 pos = [0, 2.65, 2.83]
 collider = { shape = "box", size = [2.85, 2.65, 1.2] }
-[[entity]]
+[[object]]
 name = "gate_back"
 pos = [0, 2.65, -2.83]
 collider = { shape = "box", size = [2.85, 2.65, 1.2] }
-[[entity]]
+[[object]]
 name = "gate_top"
 pos = [0, 4.2, 0]
 collider = { shape = "box", size = [2.85, 1.1, 1.7] }
 
 # ---------------- Gate, opens for everybody who asks: scripts/net.luau
-[[entity]]
+[[object]]
 name = "wing_left"
 model = "ai_wing"
 pos = [-2.48, 0, 1.6]
 rot = [90, 0, 0]
 tags = ["net_wing"]
 collider = { shape = "box", size = [0.79, 1.52, 0.07], offset = [0.8, 1.54, 0] }
-[[entity]]
+[[object]]
 name = "wing_right"
 model = "ai_wing"
 pos = [-2.48, 0, -1.6]

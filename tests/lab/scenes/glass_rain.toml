@@ -31,26 +31,26 @@ pos = [0.55, 1.62, 3.3]
 target = [-0.75, 1.15, -1.2]
 fov = 56
 
-[[entity]]
+[[object]]
 name = "ground"
 model = "glass_housefloor"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "house"
 model = "glass_house"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "door"
 model = "glass_frontdoor"
 pos = [-0.63, 0.02, 4.2]
 rot = [112, 0, 0]
-[[entity]]
+[[object]]
 name = "headlamp"
 model = "glass_headlight"
 pos = [-1.62, 1.0, -0.55]
 rot = [-152, 6, 0]
 light = { pos = [0, 0, -0.18], color = [1.0, 0.74, 0.42], power = 60, radius = 0.05, range = 16, kind = "spot", dir = [0, 0, -1], inner = 12, outer = 34, fog = 0.12 }
-[[entity]]
+[[object]]
 name = "orb"
 model = "glass_ball"
 pos = [-1.50, 0.816, 0.45]

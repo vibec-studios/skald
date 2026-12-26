@@ -27,28 +27,28 @@ pos = [-20, 2.4, -3]
 target = [-10, 1.2, -8]
 fov = 52
 
-[[entity]]
+[[object]]
 name = "ground"
 model = "climbing_ground"
-[[entity]]
+[[object]]
 name = "hero"
 character = "ai_hero"
 pos = [-15.5, 0, -7]
 rot = [-90, 0, 0]
 ground = true
-[[entity]]
+[[object]]
 name = "horse"
 character = "quadruped_horse"
 pos = [-13, 0, -8.5]
 rot = [-90, 0, 0]
 ground = true
-[[entity]]
+[[object]]
 name = "guard"              # stands where the ride leads past
 character = "ai_sword"
 pos = [6, 0, 31]
 rot = [-90, 0, 0]
 ground = true
-[[entity]]
+[[object]]
 name = "serpent"
 character = "riding_dragon"
 pos = [-14, 1.2, 30]

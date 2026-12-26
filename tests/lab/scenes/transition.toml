@@ -34,23 +34,23 @@ space = true
 ground = "grass"
 walls = "stone"
 
-[[entity]]
+[[object]]
 name = "meadow"
 model = "sound_meadow"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "cliff"
 model = "sound_rock"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "far"
 model = "sound_distance"
 rt = false
-[[prefab]]
+[[object]]
 prefab = "transition_passage"
 name = "tunnel"
 
-[[entity]]
+[[object]]
 name = "hero"
 character = "wanderer"
 pos = [0.4, 0, 17]

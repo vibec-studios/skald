@@ -1,14 +1,14 @@
 # ---------------- Ground and the fort
-[[entity]]
+[[object]]
 name = "ground"
 model = "ai_ground"
 
-[[entity]]
+[[object]]
 name = "mountains"
 model = "mountains"
 rt = false
 
-[[entity]]
+[[object]]
 name = "fortress"            # what characters walk on and hide behind, never drawn
 model = "ai_body"
 visible = false

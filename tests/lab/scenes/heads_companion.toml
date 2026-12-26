@@ -28,10 +28,10 @@ fov = 52
 [nav]
 area = [-16, -14, 16, 14]
 
-[[entity]]
+[[object]]
 name = "ground"
 model = "ai_ground"
-[[entity]]
+[[object]]
 name = "mountains"
 model = "mountains"
 rt = false
@@ -55,26 +55,26 @@ rows = """
  7.4 0  7.2  40
 """
 
-[[entity]]
+[[object]]
 name = "wanderer"
 character = "ai_hero"
 pos = [-7, 0, 2]
 rot = [-90, 0, 0]
 paint = { ai_w_cloak = "ai_blue", ai_w_scarf = "ai_blue", ai_w_fur = "ai_fur" }
-[entity.parts.mind]
+[object.mind]
 is = "heads_leader"
 route = [[-6, 0, -0.6], [6, 0, -0.6], [6, 0, 5], [6, 0, -0.6], [-6, 0, -0.6], [-6, 0, 4]]
-[[entity]]
+[[object]]
 name = "tjark"
 character = "ai_sword"
 pos = [-9, 0, 3]
 rot = [-90, 0, 0]
 paint = { ai_w_cloak = "ai_green", ai_w_scarf = "ai_green", ai_w_fur = "ai_fur" }
-parts.mind = { is = "heads_companion" }
-[[entity]]
+mind = { is = "heads_companion" }
+[[object]]
 name = "runa"
 character = "ai_arc"
 pos = [-9, 0, 1]
 rot = [-90, 0, 0]
 paint = { ai_w_cloak = "ai_brown", ai_w_scarf = "ai_brown", ai_w_fur = "ai_fur" }
-parts.mind = { is = "heads_markswoman" }
+mind = { is = "heads_markswoman" }

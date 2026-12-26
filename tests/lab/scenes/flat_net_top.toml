@@ -84,7 +84,7 @@ rows = '''
 '''
 [[place]]
 sprite = "cave/crate"
-body = { kind = "loose", size = [0.95, 0.95], mass = 3, drag = 3 }
+body2d = { kind = "loose", size = [0.95, 0.95], mass = 3, drag = 3 }
 tags = ["flat_crate"]
 columns = "x y"
 rows = '''

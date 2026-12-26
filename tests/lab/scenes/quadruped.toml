@@ -27,29 +27,29 @@ pos = [4.0, 2.0, 38.0]
 target = [0, 1.4, 30]
 fov = 46
 
-[[entity]]
+[[object]]
 name = "valley"
 model = "quadruped_valley"
 
-[[entity]]
+[[object]]
 name = "horse"
 character = "quadruped_horse"
 pos = [0, 0, 30]
 rot = [-97, 0, 0]
 ground = true
-[[entity]]
+[[object]]
 name = "rider"
 character = "wanderer"
 pos = [-1.2, 0, 30]
 rot = [-97, 0, 0]
 ground = true
-[[entity]]
+[[object]]
 name = "wildhorse"
 character = "quadruped_wildhorse"
 pos = [9, 0, 41]
 rot = [120, 0, 0]
 ground = true
-[[entity]]
+[[object]]
 name = "wolf1"
 character = "quadruped_wolf"
 pos = [26, 0, 9]
@@ -57,7 +57,7 @@ rot = [120, 0, 0]
 scale = 1.06
 ground = true
 tags = ["wolf"]
-[[entity]]
+[[object]]
 name = "wolf2"
 character = "quadruped_wolf"
 pos = [29, 0, 7]
@@ -65,7 +65,7 @@ rot = [155, 0, 0]
 scale = 0.97
 ground = true
 tags = ["wolf"]
-[[entity]]
+[[object]]
 name = "wolf3"
 character = "quadruped_wolf"
 pos = [24.5, 0, 5.5]
@@ -73,7 +73,7 @@ rot = [52, 0, 0]
 scale = 1.0
 ground = true
 tags = ["wolf"]
-[[entity]]
+[[object]]
 name = "wolf4"
 character = "quadruped_wolf"
 pos = [30, 0, 11]
@@ -81,7 +81,7 @@ rot = [202, 0, 0]
 scale = 0.94
 ground = true
 tags = ["wolf"]
-[[entity]]
+[[object]]
 name = "wolf5"
 character = "quadruped_wolf"
 pos = [22, 0, 10]
@@ -91,91 +91,91 @@ ground = true
 tags = ["wolf"]
 
 # ---------------- Rocks that everybody walks on or around
-[[entity]]
+[[object]]
 model = "quadruped_rock"
 pos = [7, -0.35, 21.5]
 rot = [40, 0, 0]
 scale = 1.5
 ground = true
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 model = "quadruped_rock"
 pos = [34.6, -0.5, 21.6]
 rot = [150, 0, 0]
 scale = 1.9
 ground = true
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 model = "quadruped_rock"
 pos = [40, -0.4, 3]
 rot = [250, 0, 0]
 scale = 1.7
 ground = true
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 model = "quadruped_rock"
 pos = [-29, -0.55, -13]
 rot = [80, 0, 0]
 scale = 2.1
 ground = true
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 model = "quadruped_rock"
 pos = [-4, -0.4, -27]
 rot = [300, 0, 0]
 scale = 1.6
 ground = true
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 model = "quadruped_rock"
 pos = [-28, -0.4, 34]
 rot = [10, 0, 0]
 scale = 1.8
 ground = true
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 model = "quadruped_stone0"
 pos = [3.6, -0.12, 26.8]
 rot = [20, 0, 0]
 scale = 1.6
 ground = true
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 model = "quadruped_stone2"
 pos = [11, -0.12, 27.0]
 rot = [95, 0, 0]
 scale = 1.8
 ground = true
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 model = "quadruped_stone3"
 pos = [-7.5, -0.1, 33.2]
 rot = [200, 0, 0]
 scale = 1.7
 ground = true
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 model = "quadruped_stone1"
 pos = [21, -0.15, 13.5]
 rot = [30, 0, 0]
 scale = 2.2
 ground = true
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 model = "quadruped_stone4"
 pos = [28, -0.12, 13.6]
 rot = [130, 0, 0]
 scale = 2.2
 ground = true
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 model = "quadruped_trunk"
 pos = [19.5, -0.05, 20.5]
 rot = [64, 0, 0]
 scale = 1.0
 ground = true
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 model = "quadruped_trunk"
 pos = [-21.5, -0.05, -26.6]
 rot = [170, 0, 0]

@@ -27,57 +27,57 @@ pos = [-3, 1.5, 13.4]
 target = [-4, 1.3, 4]
 fov = 46
 
-[[entity]]
+[[object]]
 name = "terrain"
 model = "terrain"
-[[entity]]
+[[object]]
 name = "mountains"
 model = "mountains"
 rt = false
 
-[[entity]]
+[[object]]
 name = "hero"
 character = "wanderer"
 pos = [-7.5, 0, 6.6]
 ground = true
 
 # ---------------- Iron fence with a gate
-[[entity]]
+[[object]]
 model = "upscale_fence"
 pos = [-8.8, -0.03, 9]
 rot = [0.4, 0, 0.3]
 ground = true
 tags = ["fence"]
 collider = { shape = "box", size = [1.5, 0.8, 0.05], offset = [0, 0.8, 0] }
-[[entity]]
+[[object]]
 model = "upscale_fence"
 pos = [-5.8, -0.02, 9.02]
 rot = [-0.6, 0.8, -0.2]
 ground = true
 tags = ["fence"]
 collider = { shape = "box", size = [1.5, 0.8, 0.05], offset = [0, 0.8, 0] }
-[[entity]]
+[[object]]
 model = "upscale_fence"
 pos = [-2.8, -0.02, 9]
 rot = [0.3, -1.2, 0.4]
 ground = true
 tags = ["fence"]
 collider = { shape = "box", size = [1.5, 0.8, 0.05], offset = [0, 0.8, 0] }
-[[entity]]
+[[object]]
 model = "upscale_fence"
 pos = [3.2, -0.03, 9]
 rot = [0.5, 1.6, -0.5]
 ground = true
 tags = ["fence"]
 collider = { shape = "box", size = [1.5, 0.8, 0.05], offset = [0, 0.8, 0] }
-[[entity]]
+[[object]]
 model = "upscale_fence"
 pos = [6.2, -0.05, 9.03]
 rot = [-0.8, -0.6, 0.6]
 ground = true
 tags = ["fence"]
 collider = { shape = "box", size = [1.5, 0.8, 0.05], offset = [0, 0.8, 0] }
-[[entity]]
+[[object]]
 name = "gate"                         # stands open
 model = "upscale_fence"
 pos = [-1.7, -0.02, 7.62]
@@ -86,21 +86,21 @@ scale = [0.86, 0.92, 1]
 ground = true
 
 # ---------------- Wind wheel, turned by the script
-[[entity]]
+[[object]]
 name = "tower"
 model = "upscale_tower"
 pos = [5.6, -0.05, -0.6]
 rot = [12, 0, 0.5]
 ground = true
 collider = { shape = "cylinder", size = [0.7, 2.5], offset = [0, 2.5, 0] }
-[[entity]]
+[[object]]
 name = "wheel"
 model = "upscale_wheel"
 pos = [5.6, 4.95, -0.28]
 ground = true
 
 # ---------------- Ropes with pennants
-[[entity]]
+[[object]]
 name = "line"
 model = "upscale_line"
 pos = [4.6, 0, 3.4]
@@ -109,7 +109,7 @@ ground = true
 wind = true
 
 # ---------------- Pool
-[[entity]]
+[[object]]
 name = "pool"
 model = "upscale_pool"
 pos = [-5.4, 0, 2.6]
@@ -125,7 +125,7 @@ clear = 1.6
 foam = 0.0
 
 # ---------------- Fire basket. Its light and sparks belong to it
-[[entity]]
+[[object]]
 name = "brazier"
 model = "upscale_brazier"
 pos = [2.3, 0, 7.4]
@@ -135,19 +135,19 @@ collider = { shape = "cylinder", size = [0.38, 0.5], offset = [0, 0.5, 0] }
 fire = { pos = [0, 0.86, 0], scale = 0.42, power = 9 }
 
 # ---------------- Old stones and nature around it
-[[entity]]
+[[object]]
 model = "column_broken"
 pos = [-9.4, -0.05, 6.4]
 rot = [40, 2, 1]
 ground = true
 collider = { shape = "cylinder", size = [0.42, 0.8], offset = [0, 0.8, 0] }
-[[entity]]
+[[object]]
 model = "column"
 pos = [-1.0, -0.08, -1.6]
 rot = [110, 1.2, -0.8]
 ground = true
 collider = { shape = "cylinder", size = [0.42, 1.8], offset = [0, 1.8, 0] }
-[[entity]]
+[[object]]
 model = "menhir1"
 pos = [9.6, -0.1, 1.2]
 rot = [250, 4, -3]

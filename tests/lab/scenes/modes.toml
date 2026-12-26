@@ -29,51 +29,51 @@ target = [0, 41.0, 0]
 fov = 52
 
 # ---------------- Where they begin
-[[entity]]
+[[object]]
 name = "start1"
 pos = [-1.1, 40.05, 3.6]
-parts.spawn = {}
-[[entity]]
+spawn = {}
+[[object]]
 name = "start2"
 pos = [1.1, 40.05, 3.6]
-parts.spawn = {}
+spawn = {}
 
 # ---------------- Two mushrooms throw them up to the second island
-[[entity]]
+[[object]]
 name = "shroom1"
 model = "modes_mushroom"
 pos = [-1.1, 40.0, -4.4]
-parts.bounce = { up = 12.5, push = [0, 0, -3.0], reach = 0.75, sound = "modes_spring" }
-[[entity]]
+bounce = { up = 12.5, push = [0, 0, -3.0], reach = 0.75, sound = "modes_spring" }
+[[object]]
 name = "shroom2"
 model = "modes_mushroom"
 pos = [1.1, 40.0, -4.4]
-parts.bounce = { up = 12.5, push = [0, 0, -3.0], reach = 0.75, sound = "modes_spring" }
+bounce = { up = 12.5, push = [0, 0, -3.0], reach = 0.75, sound = "modes_spring" }
 
 # ---------------- Two plates, one for each: only together they lift the stones of the bridge
-[[entity]]
+[[object]]
 model = "modes_plate_rim"
 pos = [-1.8, 42.42, -12.2]
-[[entity]]
+[[object]]
 name = "plate1"
 model = "modes_plate"
 pos = [-1.8, 42.42, -12.2]
 glow = 0.5
-parts.switch = { by = "weight", reach = 0.62, glow = [0.4, 2.2], sound = "modes_click" }
-[[entity]]
+switch = { by = "weight", reach = 0.62, glow = [0.4, 2.2], sound = "modes_click" }
+[[object]]
 model = "modes_plate_rim"
 pos = [1.8, 42.42, -12.2]
-[[entity]]
+[[object]]
 name = "plate2"
 model = "modes_plate"
 pos = [1.8, 42.42, -12.2]
 glow = 0.5
-parts.switch = { by = "weight", reach = 0.62, glow = [0.4, 2.2], sound = "modes_click" }
+switch = { by = "weight", reach = 0.62, glow = [0.4, 2.2], sound = "modes_click" }
 [[place]]
 model = "modes_slab"
 tags = ["modes_stone"]
 collider = { shape = "box", size = [0.95, 0.13, 0.95], offset = [0, -0.13, 0] }
-parts.door = { move = [0, 4.4, 0], secs = 1.6, needs = ["plate1", "plate2"], stay = true, sound = "modes_door" }
+door = { move = [0, 4.4, 0], secs = 1.6, needs = ["plate1", "plate2"], stay = true, sound = "modes_door" }
 rows = """
 0 38.0 -15.3
 0 38.0 -17.5 90
@@ -81,13 +81,13 @@ rows = """
 """
 
 # ---------------- The long island: a checkpoint, spikes that come and go
-[[entity]]
+[[object]]
 name = "point"
 model = "modes_flag"
 pos = [-1.7, 42.4, -22.4]
 wind = true
 scale = 0.7
-parts.checkpoint = { radius = 2.6, glow = [0, 0.8], offset = [1.7, 0.05, 0], sound = "modes_point" }
+checkpoint = { radius = 2.6, glow = [0, 0.8], offset = [1.7, 0.05, 0], sound = "modes_point" }
 [[place]]
 model = "modes_spike_base"
 rows = """
@@ -97,30 +97,30 @@ rows = """
 [[place]]
 model = "modes_spikes"
 tags = ["modes_spikes"]
-parts.hurt = { amount = 1, size = [0.9, 0.3, 0.45], offset = [0, 0.2, 0], beat = [1.0, 1.9], move = [0, -0.46, 0], push = 4 }
+hurt = { amount = 1, size = [0.9, 0.3, 0.45], offset = [0, 0.2, 0], beat = [1.0, 1.9], move = [0, -0.46, 0], push = 4 }
 rows = """
 -1.0 42.42 -26.6
  1.0 42.42 -26.6
 """
 
 # ---------------- Two stones that travel to the last island
-[[entity]]
+[[object]]
 name = "ferry1"
 model = "modes_slab"
 pos = [-1.1, 42.4, -33.9]
 collider = { shape = "box", size = [0.95, 0.13, 0.95], offset = [0, -0.13, 0] }
-parts.mover = { path = [[0, 0, 0], [0, 0.8, -6.6]], speed = 2.6, wait = 1.0 }
-[[entity]]
+mover = { path = [[0, 0, 0], [0, 0.8, -6.6]], speed = 2.6, wait = 1.0 }
+[[object]]
 name = "ferry2"
 model = "modes_slab"
 pos = [1.1, 42.4, -33.9]
 collider = { shape = "box", size = [0.95, 0.13, 0.95], offset = [0, -0.13, 0] }
-parts.mover = { path = [[0, 0, 0], [0, 0.8, -6.6]], speed = 2.6, wait = 1.0 }
-[[entity]]
+mover = { path = [[0, 0, 0], [0, 0.8, -6.6]], speed = 2.6, wait = 1.0 }
+[[object]]
 name = "goal"
 model = "modes_flag"
 pos = [0, 43.2, -49.5]
 wind = true
 scale = 1.5
 glow = 0.6
-parts.trigger = { radius = 2.2, sends = "modes_goal" }
+trigger = { radius = 2.2, sends = "modes_goal" }

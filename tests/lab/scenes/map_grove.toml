@@ -2,13 +2,13 @@
 height = ""                   # stands on the ground of the main scene
 [env]
 fog = 0.012
-[[entity]]
+[[object]]
 model = "menhir1"
 pos = [0, 0, 0]
 scale = 1.9
 ground = true
 paint = { stone = "map_stone" }
-[[entity]]
+[[object]]
 model = "crystal"
 pos = [0.2, 1.1, 1.3]
 rot = [40, 14, 8]
@@ -16,15 +16,15 @@ scale = 1.5
 ground = true
 glow = 1.4
 paint = { crystal = "map_moss" }
-light = { color = [0.35, 1.0, 0.45], power = 16, radius = 0.25, range = 14 }
-[[entity]]
+light = { pos = [0, 1, 0], color = [0.35, 1.0, 0.45], power = 16, radius = 0.25, range = 14 }
+[[object]]
 model = "crystal"
 pos = [-3.4, 0.5, -1.6]
 rot = [110, -22, 0]
 ground = true
 glow = 1.1
 paint = { crystal = "map_moss" }
-light = { color = [0.35, 1.0, 0.45], power = 7, radius = 0.2, range = 9 }
+light = { pos = [0, 1, 0], color = [0.35, 1.0, 0.45], power = 7, radius = 0.2, range = 9 }
 [[scatter]]
 models = ["tree0", "tree1", "tree0"]
 count = 34

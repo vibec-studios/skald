@@ -53,26 +53,26 @@ rows = '''
 17  0
 19  0
 '''
-[[entity]]
+[[object]]
 name = "floor"
 pos = [10, 0]
-body = { size = [20, 0.78] }
+body2d = { size = [20, 0.78] }
 # Two steps up, one of them for the foot of the guard
 [[place]]
 sprite = { image = "bone/slab", size = [2.4, 0.2], order = -4 }
-body = { size = [2.4, 0.2] }
+body2d = { size = [2.4, 0.2] }
 rows = "11.2 0.78"
-[[entity]]
+[[object]]
 name = "stone"
 sprite = { image = "bone/slab", size = [0.42, 0.2], order = -4 }
 pos = [6.32, 0.78]
 
-[[entity]]
+[[object]]
 name = "hero"
 sprite = { image = "bone/knight", order = 5 }
 pos = [3.85, 0.78]
-body = { kind = "mover", size = [0.45, 1.65], step = 0.3 }
-[entity.light]
+body2d = { kind = "mover", size = [0.45, 1.65], step = 0.3 }
+[object.light]
 pos = [0.2, 0.75, 0.8]
 color = [1.0, 0.68, 0.34]
 power = 0.9
@@ -80,11 +80,11 @@ range = 3.5
 shadow = false
 
 # Reaching for it is what the free arm does when it is close enough
-[[entity]]
+[[object]]
 name = "wisp"
 sprite = { image = "bone/wisp", blend = "add", lit = 0, glow = 1.4, order = 8 }
 pos = [4.18, 2.12]
-[entity.light]
+[object.light]
 pos = [0, 0, 0.7]
 color = [0.35, 1.0, 0.85]
 power = 1.4
@@ -92,12 +92,12 @@ range = 4
 shadow = false
 
 # The same picture with a closed helmet and a shield
-[[entity]]
+[[object]]
 name = "guard"
 sprite = { image = "bone/knight", flip = true }
 pos = [6.75, 0.78]
 
-[[entity]]
+[[object]]
 name = "ghost"
 sprite = { image = "bone/knight", clip = "walk", blend = "add", alpha = 0.3, order = -2 }
 tint = [0.4, 0.8, 1.0]

@@ -107,26 +107,26 @@ kind = "alarm"
 pos = [0, 0, 9]
 
 # ---------------- Ground and houses
-[[entity]]
+[[object]]
 name = "ground"
 model = "ai_ground"
-[[entity]]
+[[object]]
 name = "mountains"
 model = "mountains"
 rt = false
-[[prefab]]
+[[place]]
 prefab = "heads_roof"
 rows = """
 -4 0 -10.5
 12 0 9
 """
-[[entity]]
+[[object]]
 name = "home_west"
 model = "ai_house0"
 pos = [-12, 0.12, 9.5]
 rot = [90, 0, 0]
 collider = { shape = "box", size = [3.9, 1.6, 2.85], offset = [0, 1.4, 0] }
-[[entity]]
+[[object]]
 name = "home_east"
 model = "ai_house1"
 pos = [13.2, 0.12, 0.5]
@@ -134,12 +134,12 @@ rot = [-90, 0, 0]
 collider = { shape = "box", size = [2.5, 1.6, 2.4], offset = [0, 1.4, 0] }
 
 # ---------------- What they work with
-[[entity]]
+[[object]]
 name = "fountain"
 model = "ai_well"
 pos = [0, 0, 0]
 collider = { shape = "cylinder", size = [1.0, 0.45], offset = [0, 0.45, 0] }
-[[entity]]
+[[object]]
 name = "cart"
 model = "ai_cart"
 pos = [5, 0, -6.2]
@@ -179,53 +179,53 @@ rows = """
  4.77 0 4 120
  8.23 0 4 240
 """
-[[entity]]
+[[object]]
 name = "loaf"               # right beside Ada, and the tag says to whom it belongs
 model = "ai_bundle"
 pos = [9.7, 0.1, 7.9]
 scale = 0.6
 tags = ["village"]
-parts.pickup = { spin = 0, float = 0, reach = 0.6 }
+pickup = { spin = 0, float = 0, reach = 0.6 }
 
 # ---------------- The people. `far` puts them where they would be at this hour, so it does not matter where they stand
-[[entity]]
+[[object]]
 name = "ada"
 character = "ai_people"
 pos = [9, 0, 6]
 paint = { ai_w_cloak = "ai_brown", ai_w_scarf = "ai_brown" }
-parts.mind = { is = "heads_life_ada" }
-[[entity]]
+mind = { is = "heads_life_ada" }
+[[object]]
 name = "bo"
 character = "ai_people"
 pos = [2, 0, 4]
 paint = { ai_w_cloak = "ai_green", ai_w_scarf = "ai_green" }
-parts.mind = { is = "heads_life" }
-[[entity]]
+mind = { is = "heads_life" }
+[[object]]
 name = "cy"
 character = "ai_people"
 pos = [-3, 0, 5]
 paint = { ai_w_cloak = "ai_fur", ai_w_scarf = "ai_fur" }
-parts.mind = { is = "heads_life" }
-[[entity]]
+mind = { is = "heads_life" }
+[[object]]
 name = "eli"
 character = "ai_people"
 pos = [-3, 0, -3]
 paint = { ai_w_cloak = "ai_green", ai_w_scarf = "ai_brown" }
-parts.mind = { is = "heads_life" }
-[[entity]]
+mind = { is = "heads_life" }
+[[object]]
 name = "dala"
 character = "ai_people"
 pos = [8, 0, -3]
 paint = { ai_w_cloak = "ai_blue", ai_w_scarf = "ai_fur" }
-parts.mind = { is = "heads_life_dala" }
-[[entity]]
+mind = { is = "heads_life_dala" }
+[[object]]
 name = "ragna"              # the watch, too far away and turned away from the anvil
 character = "ai_sword"
 pos = [-11, 0, -8]
 paint = { ai_w_cloak = "ai_blue", ai_w_scarf = "ai_blue", ai_w_fur = "ai_fur" }
-parts.mind = { is = "heads_village_sentry", post = [-11, 0, -8], yaw = 0 }
-[[entity]]
+mind = { is = "heads_village_sentry", post = [-11, 0, -8], yaw = 0 }
+[[object]]
 name = "hero"
 character = "ai_hero"
 pos = [1, 0, 7]
-parts.health = { hp = 2000 }
+health = { hp = 2000 }

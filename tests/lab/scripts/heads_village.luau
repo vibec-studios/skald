@@ -21,7 +21,7 @@ function crowd(n)
             pos = nav:random(v3(0, 0, 3), 12) or v3(0, 0, 5),
             rot = { rand(0, 360), 0, 0 },
             paint = { ai_w_cloak = coat, ai_w_scarf = coat },
-            parts = { mind = { is = if k % 2 == 0 then "heads_village" else "heads_village_late" } },
+            mind = { is = if k % 2 == 0 then "heads_village" else "heads_village_late" },
         })
     end
     note("people", #folk)

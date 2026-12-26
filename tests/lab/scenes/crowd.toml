@@ -27,39 +27,39 @@ pos = [7.5, 2.6, 13.5]
 target = [-0.5, 1.0, 0]
 fov = 52
 
-[[entity]]
+[[object]]
 name = "terrain"
 model = "terrain"
-[[entity]]
+[[object]]
 name = "mountains"
 model = "mountains"
 rt = false
-[[entity]]
+[[object]]
 name = "yard"
 model = "animation_square"
 pos = [0, 0.14, 0]
 collider = { shape = "box", size = [9.85, 0.3, 9.85], offset = [0, -0.302, 0] }
 
-[[entity]]
+[[object]]
 name = "well"
 model = "ai_well"
 pos = [0, 0.14, 0]
 rot = [25, 0, 0]
 collider = { shape = "cylinder", size = [1.2, 0.5], offset = [0, 0.5, 0] }
-[[entity]]
+[[object]]
 name = "smithy"
 model = "ai_house0"
 pos = [-4.6, 0, -15.2]
 rot = [4, 0, 0]
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "inn"
 model = "ai_house1"
 pos = [-15.4, 0, 1.6]
 rot = [84, 0, 0]
 collider = { shape = "mesh" }
 # A walkway of planks. Whoever starts on it says so with the y of the points
-[[entity]]
+[[object]]
 name = "planks"
 model = "ai_jetty"
 pos = [16.6, 0.42, -1.5]

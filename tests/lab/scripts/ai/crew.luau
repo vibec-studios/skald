@@ -54,7 +54,7 @@ local function sentry(name, art, p, yaw, o)
 end
 local function bowman(name, p, yaw, o)
     local e = figure(name, "ai_arc", p, yaw, GREEN)
-    extra(e, "ai_arc", "hand_left", v3(0, 0, 0))
+    extra(e, "ai_arc", "hand_l", v3(0, 0, 0))
     extra(e, "ai_quiver", "chest", v3(0.12, 0.05, 0.20), v3(0, 0, -22))
     o.team, o.hp, o.poise, o.squad = "fort", 40, 18, "sentry"
     o.arrow, o.bow, o.post, o.yaw, o.stay = "ai_arrow", ARC, p, yaw, true

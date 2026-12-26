@@ -29,10 +29,10 @@ fov = 54
 [nav]
 area = [-16, -14, 16, 14]
 
-[[entity]]
+[[object]]
 name = "ground"
 model = "ai_ground"
-[[entity]]
+[[object]]
 name = "mountains"
 model = "mountains"
 rt = false
@@ -61,48 +61,48 @@ rows = """
 """
 
 # ---------------- One against six
-[[entity]]
+[[object]]
 name = "stranger"
 character = "ai_hero"
 pos = [0, 0, 10]
 paint = { ai_w_cloak = "ai_blue", ai_w_scarf = "ai_blue", ai_w_fur = "ai_fur" }
-parts.health = { hp = 100000, team = "strangers" }
-[[entity]]
+health = { hp = 100000, team = "strangers" }
+[[object]]
 name = "blade1"
 character = "ai_sword"
 pos = [-3, 0, -10]
 rot = [180, 0, 0]
-parts.mind = { is = "heads_squad", yaw = 180 }
-[[entity]]
+mind = { is = "heads_squad", yaw = 180 }
+[[object]]
 name = "blade2"
 character = "ai_sword"
 pos = [0, 0, -9]
 rot = [180, 0, 0]
-parts.mind = { is = "heads_squad", yaw = 180 }
-[[entity]]
+mind = { is = "heads_squad", yaw = 180 }
+[[object]]
 name = "blade3"
 character = "ai_sword"
 pos = [3, 0, -10]
 rot = [180, 0, 0]
-parts.mind = { is = "heads_squad", yaw = 180 }
-[[entity]]
+mind = { is = "heads_squad", yaw = 180 }
+[[object]]
 name = "bow1"
 character = "ai_arc"
 pos = [-6, 0, -12]
 rot = [180, 0, 0]
 paint = { ai_w_cloak = "ai_green", ai_w_scarf = "ai_green", ai_w_fur = "ai_fur" }
-parts.mind = { is = "heads_squad_arc", yaw = 180 }
-[[entity]]
+mind = { is = "heads_squad_arc", yaw = 180 }
+[[object]]
 name = "bow2"
 character = "ai_arc"
 pos = [1, 0, -12.5]
 rot = [180, 0, 0]
 paint = { ai_w_cloak = "ai_green", ai_w_scarf = "ai_green", ai_w_fur = "ai_fur" }
-parts.mind = { is = "heads_squad_arc", yaw = 180 }
-[[entity]]
+mind = { is = "heads_squad_arc", yaw = 180 }
+[[object]]
 name = "bow3"
 character = "ai_arc"
 pos = [7, 0, -12]
 rot = [180, 0, 0]
 paint = { ai_w_cloak = "ai_green", ai_w_scarf = "ai_green", ai_w_fur = "ai_fur" }
-parts.mind = { is = "heads_squad_arc", yaw = 180 }
+mind = { is = "heads_squad_arc", yaw = 180 }

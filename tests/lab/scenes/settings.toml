@@ -29,67 +29,67 @@ pos = [-6.4, 2.0, 11.6]
 target = [0.4, 2.1, 0]
 fov = 50
 
-[[entity]]
+[[object]]
 name = "terrain"
 model = "settings_land"
-[[entity]]
+[[object]]
 name = "mountains"
 model = "mountains"
 pos = [0, -9, 0]
 rt = false
 
-[[entity]]
+[[object]]
 name = "court0"
 model = "settings_yard0"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "court1"
 model = "settings_yard1"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "court2"
 model = "settings_yard2"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "court3"
 model = "settings_yard3"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "steps0"
 model = "settings_stages0"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "steps1"
 model = "settings_stages1"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "steps2"
 model = "settings_stages2"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "steps3"
 model = "settings_stages3"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "base"
 model = "settings_sole"
-[[entity]]
+[[object]]
 name = "basin"
 model = "settings_basin"
 collider = { shape = "mesh" }
-[[entity]]
+[[object]]
 name = "mosaic0"
 model = "settings_base0"
-[[entity]]
+[[object]]
 name = "mosaic1"
 model = "settings_base1"
-[[entity]]
+[[object]]
 name = "mosaic2"
 model = "settings_base2"
-[[entity]]
+[[object]]
 name = "mosaic3"
 model = "settings_base3"
-[[entity]]
+[[object]]
 name = "bottom"
 model = "settings_ground"
 [[water]]
@@ -103,95 +103,95 @@ color = [0.02, 0.09, 0.10]
 foam = 0.0
 
 # ---------------- Armillary sphere
-[[entity]]
+[[object]]
 name = "plinth"
 model = "settings_plinth"
 collider = { shape = "cylinder", size = [0.75, 0.6], offset = [0, 0.6, 0] }
-[[entity]]
+[[object]]
 name = "horizon"
 model = "settings_horizon"
 pos = [0, 3.32, 0]
-[[entity]]
+[[object]]
 name = "ring0"
 model = "settings_ring0"
 pos = [0, 3.32, 0]
-[[entity]]
+[[object]]
 name = "ring1"
 model = "settings_ring1"
 pos = [0, 3.32, 0]
-[[entity]]
+[[object]]
 name = "ring2"
 model = "settings_ring2"
 pos = [0, 3.32, 0]
-[[entity]]
+[[object]]
 name = "core"
 model = "settings_core"
 pos = [0, 3.32, 0]
 glow = 1.0
-light = { color = [1.0, 0.62, 0.28], power = 9, radius = 0.46, range = 14 }
+light = { pos = [0, 1, 0], color = [1.0, 0.62, 0.28], power = 9, radius = 0.46, range = 14 }
 
 # ---------------- Balls from mirror to matt
-[[entity]]
+[[object]]
 name = "ball0"
 model = "settings_ball0"
 pos = [-3.0, 0, 7.1]
 collider = { shape = "cylinder", size = [0.26, 0.58], offset = [0, 0.58, 0] }
-[[entity]]
+[[object]]
 name = "ball1"
 model = "settings_ball1"
 pos = [-1.5, 0, 7.1]
 collider = { shape = "cylinder", size = [0.26, 0.58], offset = [0, 0.58, 0] }
-[[entity]]
+[[object]]
 name = "ball2"
 model = "settings_ball2"
 pos = [0, 0, 7.1]
 collider = { shape = "cylinder", size = [0.26, 0.58], offset = [0, 0.58, 0] }
-[[entity]]
+[[object]]
 name = "ball3"
 model = "settings_ball3"
 pos = [1.5, 0, 7.1]
 collider = { shape = "cylinder", size = [0.26, 0.58], offset = [0, 0.58, 0] }
-[[entity]]
+[[object]]
 name = "ball4"
 model = "settings_ball4"
 pos = [3.0, 0, 7.1]
 collider = { shape = "cylinder", size = [0.26, 0.58], offset = [0, 0.58, 0] }
 
 # ---------------- Columns and fires at the corners
-[[entity]]
+[[object]]
 model = "column"
 pos = [-7.4, 0, -7.4]
 collider = { shape = "cylinder", size = [0.42, 1.8], offset = [0, 1.8, 0] }
-[[entity]]
+[[object]]
 model = "column"
 pos = [7.4, 0, -7.4]
 rot = [90, 0, 0]
 collider = { shape = "cylinder", size = [0.42, 1.8], offset = [0, 1.8, 0] }
-[[entity]]
+[[object]]
 model = "column"
 pos = [7.4, 0, 7.4]
 rot = [200, 0, 0]
 collider = { shape = "cylinder", size = [0.42, 1.8], offset = [0, 1.8, 0] }
-[[entity]]
+[[object]]
 model = "column_broken"
 pos = [-7.4, 0, 7.4]
 rot = [40, 0, 0]
 collider = { shape = "cylinder", size = [0.42, 0.8], offset = [0, 0.8, 0] }
-[[entity]]
+[[object]]
 name = "fire0"
 model = "settings_bowl"
 pos = [-6.0, 0, -3.2]
 glow = 1.0
 fire = { pos = [0, 0.46, 0], scale = 0.42, power = 9 }
 collider = { shape = "cylinder", size = [0.4, 0.28], offset = [0, 0.28, 0] }
-[[entity]]
+[[object]]
 name = "fire1"
 model = "settings_bowl"
 pos = [6.0, 0, -3.2]
 glow = 1.0
 fire = { pos = [0, 0.46, 0], scale = 0.42, power = 9 }
 collider = { shape = "cylinder", size = [0.4, 0.28], offset = [0, 0.28, 0] }
-[[entity]]
+[[object]]
 name = "fire2"
 model = "settings_bowl"
 pos = [6.0, 0, 3.6]
@@ -204,7 +204,7 @@ pos = [0, -1.0, -24]
 size = [34, 3.5, 12]
 density = 0.05
 
-[[entity]]
+[[object]]
 name = "hero"
 character = "wanderer"
 pos = [-3.4, 0, 8.6]

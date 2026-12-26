@@ -37,14 +37,14 @@ fov = 58
 around = 64
 cell = 0.2
 
-[[entity]]
+[[object]]
 name = "hero"
 character = "terrain_hero"
 pos = [-281, 0, 263]
 rot = [76, 0, 0]
 ground = true
 
-[[entity]]
+[[object]]
 name = "hiker"
 character = "terrain_hero"
 pos = [-275, 0, 263]

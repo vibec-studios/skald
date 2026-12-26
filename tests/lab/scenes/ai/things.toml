@@ -1,5 +1,5 @@
 # ---------------- The intruder. The garrison comes from scripts/ai/crew.luau
-[[entity]]
+[[object]]
 name = "hero"
 character = "ai_hero"
 pos = [13, 0, 36]

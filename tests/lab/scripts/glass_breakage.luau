@@ -15,8 +15,8 @@ function throw(at)
         model = "physics_ball",
         pos = from,
         scale = 0.25,
-        mass = 0.6,
-        collider = { shape = "sphere", size = { 0.2 }, material = "stone", fast = true },
+        body = { mass = 0.6, fast = true },
+        collider = { shape = "sphere", size = { 0.2 }, material = "stone" },
     })
     local time_there = vector.magnitude(way) / 14
     b.speed = way / time_there + UP * 4.9 * time_there

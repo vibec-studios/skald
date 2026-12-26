@@ -48,7 +48,7 @@ end
 -- A crate that lies on the ground at `at`
 function crate(at)
     return world:spawn({
-        model = "physics_crate", mass = 30, tags = { "crate" },
+        model = "physics_crate", body = { mass = 30 }, tags = { "crate" },
         pos = v3(at.x, world:ground(at.x, at.z) + 0.02, at.z),
         collider = { shape = "box", size = { 0.36, 0.375, 0.36 }, offset = { 0, 0.375, 0 }, material = "wood" },
     })
