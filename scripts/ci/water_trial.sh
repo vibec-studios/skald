@@ -1,3 +1,4 @@
+HERE=$PWD
 skald=$PWD/target/fast/skald out=$PWD/pictures
 mkdir -p "$out" "$RUNNER_TEMP/games"
 cd "$RUNNER_TEMP/games"
@@ -55,27 +56,8 @@ bad=
 for s in still under sim swell sea; do shot $s "" || bad="$bad $s"; done
 echo "BAD:$bad"
 grep -h "^Error" "$out"/{still,under,sim,swell,sea}.log && exit 1
-first=${bad# }; first=${first%% *}
+LP_NUM_THREADS=1 one threads "" shot --scene under --cam=0,0.6,-8 --target=6,1.2,-14 --size 320x180 --quality low --frames 4 -o "$out/threads.png"
 for s in $bad; do
-  SKALD_SKIP= gdb -q -batch -ex run -ex 'info registers' -ex 'x/6i $pc' -ex bt -ex 'info threads' -ex 'thread apply all bt 12' --args "$skald" shot --scene $s --size 320x180 --quality low --frames 4 -o "$out/x.png" > "$out/gdb_$s.log" 2>&1
-  echo "GDB $s"; grep -A60 "SIGSEGV" "$out/gdb_$s.log" | head -70
+  python3 "$HERE/scripts/ci/water_parts.py" "$skald" "$out" "$s" "$HERE/shaders"
 done
-for k in level foam map lace sea shade ocean level,foam,map,lace,sea,shade,ocean; do
-  for s in $bad; do shot $s $k; done
-done
-if [ -n "$VK_LAYER_PATH" ]; then
-  export LD_LIBRARY_PATH=$VALIDATION_LIB
-  valid() { one "valid_$1_$2" "" --validate shot --scene $1 --size 320x180 --quality low --frames 2 -o "$out/valid_$1_$2.png"; }
-  for s in still $first; do valid $s plain; done
-  export VK_LAYER_SETTINGS_PATH=$PWD
-  printf 'khronos_validation.gpuav_enable = true\n' > vk_layer_settings.txt
-  for s in still $first; do valid $s gpu; done
-  printf 'khronos_validation.validate_core = false\nkhronos_validation.gpuav_enable = true\nkhronos_validation.gpuav_safe_mode = true\n' > vk_layer_settings.txt
-  for s in still $first; do valid $s only; done
-  for l in "$out"/valid_*.log; do
-    echo "VALID $l"; grep -iE "VUID|out of bounds|OOB|error" "$l" | cut -c1-700 | sort | uniq -c | sort -rn | head -12
-  done
-  gdb -q -batch -ex run -ex bt --args "$skald" --validate shot --scene still --size 320x180 --quality low --frames 2 -o "$out/x.png" > "$out/gdb_valid.log" 2>&1
-  grep -A30 SIGSEGV "$out/gdb_valid.log" | cut -c1-300
-fi
 true

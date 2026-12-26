@@ -25,15 +25,6 @@ jobs:
           sudo apt-get install -y mesa-vulkan-drivers libvulkan1
           dpkg -s mesa-vulkan-drivers | grep Version
           echo "VK_DRIVER_FILES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json)" >> "$GITHUB_ENV"
-      - name: Validation layer
-        run: |
-          mkdir "$RUNNER_TEMP/sdk"
-          curl -fsSL https://sdk.lunarg.com/sdk/download/latest/linux/vulkan-sdk.tar.xz | tar -xJ -C "$RUNNER_TEMP/sdk"
-          layer=$(find "$RUNNER_TEMP/sdk" -name VkLayer_khronos_validation.json | head -n 1)
-          library=$(find "$RUNNER_TEMP/sdk" -name libVkLayer_khronos_validation.so | head -n 1)
-          echo "VK_LAYER_PATH=$(dirname "$layer")" >> "$GITHUB_ENV"
-          echo "VALIDATION_LIB=$(dirname "$library")" >> "$GITHUB_ENV"
-          sudo apt-get install -y gdb
       - uses: actions/cache/restore@v6
         with:
           path: |
@@ -53,39 +44,4 @@ jobs:
         with:
           name: water
           path: pictures
-          retention-days: 7
-  game:
-    name: A small game with the water of the laboratory
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v7
-      - id: tools
-        uses: ./.github/actions/setup
-      - uses: actions/cache/restore@v6
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            target
-          key: tests-Linux-${{ steps.tools.outputs.rust }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
-          restore-keys: |
-            tests-Linux-${{ steps.tools.outputs.rust }}-${{ hashFiles('Cargo.lock') }}-
-            tests-Linux-${{ steps.tools.outputs.rust }}-
-      - run: python3 scripts/ci/stamp.py restore
-      - run: cargo build --locked --profile fast -p skald-cli
-      - name: Game
-        run: |
-          pip install --break-system-packages numpy scipy pillow numba
-          python3 scripts/ci/lab_make.py water_coast water_lock water_boat --skald target/fast/skald --limit 900
-          for f in target/lab/water*.log; do echo "== $f"; tail -5 $f; done
-          mkdir "$RUNNER_TEMP/game"
-          python3 scripts/ci/water_game.py "$PWD/target/fast/skald" "$RUNNER_TEMP/game/recipes-water"
-          du -sh "$RUNNER_TEMP"/game/recipes-water "$RUNNER_TEMP"/game/recipes-water/*
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: game
-          path: ${{ runner.temp }}/game
-          include-hidden-files: false
           retention-days: 7
