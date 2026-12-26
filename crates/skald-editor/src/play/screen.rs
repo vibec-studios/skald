@@ -145,6 +145,7 @@ impl Panel for Game {
             p.captured = true;
         }
         timeline::ui(ui, cx, rect);
+        super::fault::ui(ui, cx, rect);
         crate::together::seats(ui, cx, rect);
     }
 }

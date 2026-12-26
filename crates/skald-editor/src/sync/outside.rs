@@ -121,6 +121,7 @@ impl Editor {
         self.after_reading(r, c);
     }
     fn after_reading(&mut self, r: Refresh, mut c: Changes) {
+        self.log.heed_saved(&r.files);
         for (f, e) in &r.errors {
             log::error!("{f}: {e}");
             self.problem = Some(e.clone());
