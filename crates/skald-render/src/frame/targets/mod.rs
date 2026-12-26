@@ -73,7 +73,8 @@ impl Want {
 
 pub fn inner(out: [u32; 2], scale: f32) -> [u32; 2] {
     let s = scale.clamp(0.33, 1.0);
-    [((out[0] as f32 * s) as u32).next_multiple_of(8), ((out[1] as f32 * s) as u32).next_multiple_of(4)]
+    let of = |v: u32, block: u32| ((v as f32 * s) as u32).max(1).next_multiple_of(block);
+    [of(out[0], 8), of(out[1], 4)]
 }
 
 impl Targets {
@@ -214,5 +215,18 @@ impl Late {
     }
     pub fn all(&self) -> Vec<&Image> {
         std::iter::once(&self.dof).chain(&self.bloom).chain(&self.bloom_up).collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn a_picture_is_never_smaller_than_one_block() {
+        for scale in [0.0, 0.33, 0.5, 0.77, 1.0, f32::NAN] {
+            assert_eq!((inner([0, 0], scale), inner([1, 1], scale)), ([8, 4], [8, 4]), "{scale}");
+        }
+        assert_eq!((inner([1920, 1080], 0.5), inner([1920, 1080], 1.0)), ([960, 540], [1920, 1080]));
+        assert_eq!(inner([1366, 768], 0.77), [1056, 592]);
     }
 }

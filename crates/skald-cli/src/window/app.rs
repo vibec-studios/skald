@@ -170,7 +170,8 @@ impl App {
     fn load(&mut self, [w, h]: [u32; 2], hidden: bool, dt: f32) -> Result<()> {
         let (Some(State::Loading(l)), Some(gpu)) = (&mut self.state, &self.gpu) else { return Ok(()) };
         self.stale |= l.frame(gpu, self.swap.as_deref().filter(|_| !hidden), dt, self.o.dev)?;
-        let next = match l.done().map(|x| begin(gpu, x, &self.o, [w.max(1), h.max(1)])).transpose() {
+        let size = if hidden { self.o.size.map(|v| v.max(1)) } else { [w, h] };
+        let next = match l.done().map(|x| begin(gpu, x, &self.o, size)).transpose() {
             Err(e) if self.o.dev => {
                 l.error = Some(format!("{e:#}"));
                 None
@@ -186,13 +187,15 @@ impl App {
             self.pace.reset();
             self.keys.clear();
             log::info!("The game begins");
-            self.first_start()?;
+            self.first_start();
         }
         Ok(())
     }
     fn play(&mut self, el: &ActiveEventLoop, [w, h]: [u32; 2], hidden: bool, real: f32, dt: f32) -> Result<()> {
         let Some(State::Running(s)) = &mut self.state else { return Ok(()) };
-        s.e.size = self.display.output([w.max(1), h.max(1)]);
+        if !hidden {
+            s.e.size = self.display.output([w, h]);
+        }
         #[cfg(feature = "dev")]
         if let Some(d) = &mut self.dev {
             let t = std::time::Instant::now();
@@ -210,7 +213,7 @@ impl App {
             s.paused = stop && rest::pauses(self.focused, s.e.game.world.borrow().seconds());
             s.e.hush(!self.focused);
         }
-        let i = self.input(dt)?;
+        let i = self.input(dt, hidden)?;
         let t = Instant::now();
         if !hidden {
             if let Some(State::Running(s)) = &mut self.state {

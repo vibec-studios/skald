@@ -110,3 +110,15 @@ impl Targets {
         })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn the_smallest_and_the_narrowest_picture_have_cells() {
+        for size in [[8, 8], [8, 8192], [8192, 8]] {
+            let c = Cells::new(size);
+            assert!(c.size.iter().chain(&c.wide).all(|v| *v > 0) && c.mips > 0, "{size:?}");
+        }
+    }
+}

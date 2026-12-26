@@ -31,6 +31,11 @@ pub struct Screen {
 }
 const BAR: f32 = 520.0;
 
+fn painted(win: [u32; 2]) -> [u32; 2] {
+    let s = (1080.0 / win[1].max(1) as f32).min(1.0);
+    win.map(|v| ((v as f32 * s) as u32).max(1))
+}
+
 impl Screen {
     pub fn new(a: &Assets) -> Result<Self> {
         let (kit, texts) = (Kit::for_loading(a, a.font.clone())?, Texts::load(a)?);
@@ -73,8 +78,7 @@ impl Screen {
         }
     }
     fn fit(&mut self, gpu: &Arc<Gpu>, win: [u32; 2]) -> Result<()> {
-        let s = (1080.0 / win[1] as f32).min(1.0);
-        let size = [(win[0] as f32 * s) as u32, (win[1] as f32 * s) as u32];
+        let size = painted(win);
         if self.canvas.size == size {
             return Ok(());
         }
@@ -175,5 +179,15 @@ impl Screen {
         cmd.blit(img, dst);
         cmd.using(dst, Use::Present);
         gpu.submit(cmd, Some((swap, &[shot])))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn the_loading_screen_always_has_a_size() {
+        assert_eq!((painted([0, 0]), painted([1, 4000])), ([1, 1], [1, 1080]));
+        assert_eq!((painted([1366, 768]), painted([3840, 2160])), ([1366, 768], [1920, 1080]));
     }
 }

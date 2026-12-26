@@ -14,19 +14,18 @@ impl App {
             _ => None,
         }
     }
-    pub(super) fn first_start(&mut self) -> Result<()> {
+    pub(super) fn first_start(&mut self) {
         let free = !self.o.dev && self.o.bench.is_none();
-        let Some(s) = self.session() else { return Ok(()) };
+        let Some(s) = self.session() else { return };
         if free && s.prefs.is_some() && !s.e.a.desk.settings.chosen("graphics.preset") {
-            s.detect()?;
+            s.e.game.world.borrow_mut().desk.detect = true;
         }
         if free {
             self.grab(true);
         }
-        Ok(())
     }
-    pub(super) fn input(&mut self, dt: f32) -> Result<Input> {
-        self.follow()?;
+    pub(super) fn input(&mut self, dt: f32, hidden: bool) -> Result<Input> {
+        self.follow(hidden)?;
         let Some(State::Running(s)) = &mut self.state else { return Ok(Input::default()) };
         let w = s.e.game.world.clone();
         self.keys.serve(&mut w.borrow_mut().desk);
@@ -40,10 +39,11 @@ impl App {
         }
         Ok(i)
     }
-    fn follow(&mut self) -> Result<()> {
+    fn follow(&mut self, hidden: bool) -> Result<()> {
         let pad = self.keys.playstation();
         let Some(State::Running(s)) = &mut self.state else { return Ok(()) };
-        if std::mem::take(&mut s.e.game.world.borrow_mut().desk.detect) {
+        let now = due(&mut s.e.game.world.borrow_mut().desk.detect, hidden);
+        if now {
             s.detect()?;
         }
         let mut changed = false;
@@ -106,5 +106,19 @@ impl App {
             }
             _ => 0.0,
         }
+    }
+}
+
+fn due(wish: &mut bool, hidden: bool) -> bool {
+    !hidden && std::mem::take(wish)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn the_card_is_measured_once_and_only_while_the_window_has_a_size() {
+        let mut wish = true;
+        assert_eq!([true, true, false, false].map(|hidden| due(&mut wish, hidden)), [false, false, true, false]);
     }
 }
