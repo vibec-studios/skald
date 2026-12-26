@@ -53,6 +53,7 @@ The answer of `skald upgrade` has a list `look_at`, with file, line and reason. 
 
 - a script that puts names together while it runs
 - a program of your own that writes scenes: it has to write the new names too
+- a sound that is not in the folder of the game: `hieb.wav` for a blow is called `swing.wav` now, also where a program fetches it from
 - a package you copied into `packages/`: it stays as it is, `skald package update` takes a newer one
 - a mistake that was in a file before
 
@@ -86,4 +87,5 @@ If the power went out in the middle of an upgrade, the same command puts everyth
 | `… is a package now` or `needs the package 'cars'` | `skald upgrade --packages` |
 | `unknown ease 'weich'` | `skald upgrade` was not run, or a script puts the name together. [All new names](changed-names.md) |
 | `The upgraded game does not load, so the old files are back` | Nothing was changed. The message says which file has the mistake. Correct it and run the command again |
+| Blows make no sound | `sounds/` needs a `swing.wav`, before it was `hieb.wav` |
 | Blows no longer hurt | Look for `name = "an"` in `anims/` and write `"on"` |

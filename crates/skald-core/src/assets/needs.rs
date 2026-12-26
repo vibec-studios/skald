@@ -120,6 +120,12 @@ impl Assets {
             if n > 5 { format!(" and {} more ('skald check --all' lists them)", n - 5) } else { String::new() }
         );
         t += &format!("\nSearched for models/ and textures/ in {own}, then in {art}.");
+        for folder in ["models", "textures"].iter().filter(|f| !files::stays(&self.game, &self.game.join(f))) {
+            t += &format!(
+                "\nThe folder {folder}/ of the game is a link that leads out of {own}, and Skald does not follow it: \
+                 copy the files into the game."
+            );
+        }
         if n > 5 && !self.cook.art.join("models").read_dir().is_ok_and(|mut d| d.next().is_some()) {
             t += "\nMany games keep their models and textures outside of the repository. The README of the game \
                   says where to get them.\n\
