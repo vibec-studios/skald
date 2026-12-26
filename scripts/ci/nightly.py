@@ -1,6 +1,8 @@
 import argparse, hashlib, json, os, re, shutil, subprocess, sys, tarfile, zipfile
 from pathlib import Path
 
+from whats_new import protocol, section
+
 ROOT = Path(__file__).resolve().parents[2]
 TAG = "nightly"
 WANTED = {
@@ -10,6 +12,7 @@ WANTED = {
     "skald-server-linux-x86_64",
     "skald-server-linux-aarch64",
 }
+FULL = ("Tests on Linux", "Tests on Windows", "Engine on Windows")
 TEXT = Path(__file__).with_suffix(".md")
 PLAYER = "2D games run in a browser: `skald play --web` tries it, `skald build --web` makes the page. It is a trial, \
 needs a browser with WebGPU, and 3D games cannot do it yet."
@@ -50,12 +53,24 @@ def published(repo):
     return json.loads(answer)["object"]["sha"] if answer else None
 
 
+def green(run, jobs, commit):
+    ends = {job["name"]: job["conclusion"] for job in jobs}
+    return run["head_sha"] == commit and run["event"] != "pull_request" and all(ends.get(j) == "success" for j in FULL)
+
+
+def tested(repo, commit):
+    here = f"repos/{repo}/actions"
+    runs = call("gh", "api", f"{here}/workflows/full.yml/runs?head_sha={commit}&status=success", check=False)
+    for run in json.loads(runs or "{}").get("workflow_runs", []):
+        jobs = call("gh", "api", f"{here}/runs/{run['id']}/jobs?per_page=100", check=False)
+        if green(run, json.loads(jobs or "{}").get("jobs", []), commit):
+            return True
+    return False
+
+
 def plan(repo, commit, daily):
     changed = not daily or published(repo) != commit
-    runs = call("gh", "api", f"repos/{repo}/actions/workflows/full.yml/runs?head_sha={commit}&status=success",
-                "--jq", ".total_count", check=False)  # fmt: skip
-    tested = int(runs or 0) > 0
-    lines = f"build={str(changed).lower()}\ntested={str(tested).lower()}\n"
+    lines = f"build={str(changed).lower()}\ntested={str(tested(repo, commit)).lower()}\n"
     print(lines)
     Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf8").write(lines)
 
@@ -80,7 +95,8 @@ def publish(repo, commit, source, forgiven, dry):
     note = out.with_suffix(".md")
     player = PLAYER if all(browser(out / n) for n in sorted(WANTED) if n.startswith("skald-nightly-")) else NO_PLAYER
     text = TEXT.read_text("utf8").format(
-        repo=repo, short=commit[:9], commit=commit, date=date, since=since, tests=tests(forgiven), player=player
+        repo=repo, short=commit[:9], commit=commit, date=date, since=since, tests=tests(forgiven), player=player,
+        new=section(old, commit, repo), protocol=protocol(old, commit)
     )
     note.write_text(text, "utf8")
     print(note.read_text("utf8"), (out / "SHA256SUMS").read_text("utf8"), sep="\n")
@@ -115,4 +131,5 @@ def main():
         publish(repo, commit, args.files.resolve(), args.forgiven, args.dry)
 
 
-main()
+if __name__ == "__main__":
+    main()
