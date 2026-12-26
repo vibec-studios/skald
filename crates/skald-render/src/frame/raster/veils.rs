@@ -1,6 +1,8 @@
+use super::shine::Shine;
 use crate::{
-    View,
+    Level, View,
     frame::{Ctx, Effects, pipes::veil, volumes::Volumes},
+    lamps::LightGpu,
 };
 use anyhow::Result;
 use bytemuck::{Pod, Zeroable};
@@ -17,29 +19,43 @@ struct FirePush {
 pub struct Veils {
     fires: Pipe,
     ribbons: Steps,
+    shine: Shine,
 }
 impl Veils {
     pub fn new(pl: &mut Pipelines) -> Result<Self> {
         let fires = pl.later(veil("fires", "light_fire.slang", ["fire_vs", "fire_fs"]));
-        Ok(Self { fires, ribbons: Steps::later(pl, ribbons()?) })
+        Ok(Self { fires, ribbons: Steps::later(pl, ribbons()?), shine: Shine::new(pl) })
     }
     pub fn wanted(&self, v: &View) -> impl Iterator<Item = Pipe> + use<> {
         let fires = (!v.fires.is_empty()).then_some(self.fires);
         let ribbons = if v.ribbons.is_empty() { vec![] } else { self.ribbons.pipes().to_vec() };
-        fires.into_iter().chain(ribbons)
+        fires.into_iter().chain(ribbons).chain(self.shine.wanted(v))
     }
-    pub fn record(&self, cmd: &mut Cmd, x: &Ctx, (volumes, effects): (&Volumes, &Effects)) {
+    pub fn record(
+        &self,
+        cmd: &mut Cmd,
+        x: &Ctx,
+        (volumes, effects): (&Volumes, &Effects),
+        (lamps, fog): (&[LightGpu], Level),
+    ) {
         let (v, color, mask, depth) = (x.v, &x.t.hdr[x.cur], &x.t.mask, &x.t.depth[x.cur]);
         let fires = v.fires.iter().filter(|f| f.scale > 0.0 && f.heat > 0.0).count() as u32;
         if !v.ribbons.is_empty() {
             let bound = Bound { buffers: &[x.f.into(), cmd.data(&v.ribbons).into()], images: &[color, mask, depth] };
             let go = Go::Draw { corners: v.ribbons.len() as u32, copies: 1 };
-            cmd.scope("particles", |cmd| self.ribbons.record(cmd, x.pl, &bound, &[(go, ())]));
+            cmd.scope("veils", |cmd| self.ribbons.record(cmd, x.pl, &bound, &[(go, ())]));
+        }
+        let lamps = self.shine.chosen(x, lamps, fog);
+        if !lamps.is_empty() {
+            cmd.scope("veils", |cmd| {
+                cmd.sampled(&[depth]);
+                cmd.render(&[Attach { img: color, clear: None }], None, |c| self.shine.draw(c, x, &lamps));
+            });
         }
         if fires == 0 && !volumes.any() && !effects.any() {
             return;
         }
-        cmd.scope("particles", |cmd| {
+        cmd.scope("veils", |cmd| {
             cmd.sampled(&[depth]);
             cmd.render(&[color, mask].map(|img| Attach { img, clear: None }), None, |c| {
                 if fires > 0 {

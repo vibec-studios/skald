@@ -4,10 +4,16 @@ mod agents;
 mod asking;
 #[path = "commands/first_game.rs"]
 mod first_game;
+#[path = "commands/git.rs"]
+mod git;
+#[path = "commands/guides.rs"]
+mod guides;
 #[path = "commands/mcp.rs"]
 mod mcp;
 #[path = "commands/playing.rs"]
 mod playing;
+#[path = "commands/upgrade.rs"]
+mod upgrade;
 
 use serde_json::{Value, json};
 use skald_start::Once;
@@ -170,9 +176,6 @@ fn copy(from: &Path, to: &Path) {
         fs::write(p, fs::read_to_string(f).unwrap().replace("\r\n", "\n")).unwrap();
     }
 }
-fn lines() -> Value {
-    serde_json::from_str(include_str!("commands/all.json")).unwrap()
-}
 
 #[test]
 fn the_open_editor_answers_like_the_files() {
@@ -182,7 +185,8 @@ fn the_open_editor_answers_like_the_files() {
     let _editor = open.editor(&json!([{"settle": 60}, {"wait": 100_000_000}]));
     open.add_streets();
     let before = open.streets_now();
-    let (all, mut steps) = (lines(), 0);
+    let all: Value = serde_json::from_str(include_str!("commands/all.json")).unwrap();
+    let mut steps = 0;
     for line in all["work"].as_array().unwrap().iter().map(|l| l.as_str().unwrap()) {
         let bare = |mut answer: Value| {
             ["trash", "review", "rev", "news"].map(|key| answer.as_object_mut().unwrap().remove(key));
@@ -257,43 +261,4 @@ fn things_are_set_down_onto_what_is_really_below_them() {
     }
     let again = p.works(line);
     assert!(again["changed"].as_array().unwrap().is_empty(), "{again}");
-}
-
-#[test]
-fn git_merges_scenes_with_the_installed_driver() {
-    let p = Project::streets("git");
-    assert!(p.git(&["init", "-q", "-b", "main"]).0);
-    p.works("merge-file --install");
-    let places = p.read(".gitattributes");
-    assert!(places.contains("scenes/**/*.toml merge=skald"), "{places}");
-    p.commits("start");
-    assert!(p.git(&["checkout", "-qb", "side"]).0);
-    p.works("object set taxi pos 9;0;-12");
-    p.works("object rename patrol guard");
-    p.commits("side");
-    assert!(p.git(&["checkout", "-q", "main"]).0);
-    p.works("object set taxi rot 45;0;0");
-    p.works("object set patrol pos 0;0;7");
-    p.works("object add --name bin model=bin");
-    p.commits("main");
-    let (good, said) = p.git(&["merge", "side", "-m", "both"]);
-    assert!(good, "{said}\n{}", p.read("scenes/street.toml"));
-    let value = |what: &str, key: &str| p.works(&format!("object get {what} {key}"))["objects"][0]["value"].clone();
-    assert_eq!((value("taxi", "pos"), value("taxi", "rot")), (json!([9, 0, -12]), json!([45, 0, 0])));
-    assert_eq!((value("guard", "pos"), value("bin", "model.name")), (json!([0, 0, 7]), json!("bin")));
-
-    assert!(p.git(&["checkout", "-qb", "other"]).0);
-    p.works("object set taxi pos 1;0;0");
-    p.commits("other");
-    assert!(p.git(&["checkout", "-q", "main"]).0);
-    p.works("object set taxi pos 2;0;0");
-    p.works("object set guard pos 0;0;8");
-    p.commits("again");
-    let (good, said) = p.git(&["merge", "other"]);
-    assert!(!good && said.contains("both sides changed pos"), "{said}");
-    let text = p.read("scenes/street.toml");
-    assert_eq!([text.matches("<<<<<<<").count(), text.matches(">>>>>>>").count()], [1, 1], "{text}");
-    assert!(text.contains("pos = [0, 0, 8]"), "{text}");
-    let state = p.git(&["status", "--short"]).1;
-    assert!(state.contains("UU scenes/street.toml"), "{state}");
 }

@@ -25,6 +25,12 @@ struct Look {
 #endif
 };
 
+#ifdef RASTER
+#define SIMPLE (pc.n > 0 && pc.n < 8)
+#else
+#define SIMPLE false
+#endif
+
 float room(Look v) {
     float z = T2[pc.depth].Load(int3(v.pos.xy, 0)).x;
     return (z <= 0 ? 1e4 : pc.f->near / z) - v.w;
@@ -41,9 +47,15 @@ float4 smoke(Look v) {
     float2 dx = ddx(v.uv) / 16, dy = ddy(v.uv) / 16;
     Texture2D<float4> ta = T2[pc.sheet_a], tb = T2[pc.sheet_b];
     float3 g = float3(v.uv * 1.5, v.k.y * 91 + v.k.z * 1.8);
-    float2 warp = float2(vnoise(g), vnoise(g + 31)) - .5;
-    float fine = vnoise(float3(v.uv * 4.3 + warp * 2, g.z * 1.7)) * .65;
-    fine += vnoise(float3(v.uv * 9.1 - warp * 3, g.z * 2.3)) * .35;
+    float2 warp = 0;
+    float fine;
+    if (SIMPLE) {
+        fine = vnoise(float3(v.uv * 5.2, g.z * 1.7));
+    } else {
+        warp = float2(vnoise(g), vnoise(g + 31)) - .5;
+        fine = vnoise(float3(v.uv * 4.3 + warp * 2, g.z * 1.7)) * .65;
+        fine += vnoise(float3(v.uv * 9.1 - warp * 3, g.z * 2.3)) * .35;
+    }
     u = clamp(u + warp * lerp(.12, .26, v.k.z), .01, .99);
     float2 at = (u + float2(floor(ph), row)) / 8, to = at + float2(1.0 / 8, 0);
     float4 a = lerp(ta.SampleGrad(S_LINEAR, at, dx, dy), ta.SampleGrad(S_LINEAR, to, dx, dy), fr);

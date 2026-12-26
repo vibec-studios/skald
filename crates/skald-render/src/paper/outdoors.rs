@@ -1,5 +1,9 @@
-use super::stage::Stage;
-use crate::{Quality, WaterDesc, WaterSet};
+use super::{
+    burning::effects,
+    scenes::{fill, flat},
+    stage::Stage,
+};
+use crate::{Brush, Frill, Quality, Run, WaterDesc, WaterSet};
 use anyhow::Result;
 use glam::Vec3;
 use std::sync::Arc;
@@ -45,6 +49,39 @@ fn the_lowest_quality_draws_no_grass_far_away() -> Result<()> {
     Ok(())
 }
 #[test]
+fn what_is_left_out_is_not_drawn() -> Result<()> {
+    let mut s = Stage::weak()?;
+    fill(s.view());
+    s.view().air.gpu.stars = 1.0;
+    let all = ["stars_fs", "fall_fs", "paint_fs", "dome_part"];
+    s.frames(2)?;
+    assert_eq!(all.map(|n| s.does(n) > 0), [true; 4]);
+    for (k, f) in [Frill::Stars, Frill::Weather, Frill::Water, Frill::Clouds].into_iter().enumerate() {
+        s.view().leave_out(&[f]);
+        s.frames(2)?;
+        assert_eq!(all.map(|n| s.does(n) == 0), [0, 1, 2, 3].map(|n| n <= k), "{f:?}");
+    }
+    s.view().effects = effects();
+    s.frames(2)?;
+    let burning = ["light_effects.slang", "light_bake.slang"];
+    assert_eq!(burning.map(|n| s.does(n) > 0), [true, false], "a picture outside the game makes all smoke at once");
+    s.view().leave_out(&[Frill::Effects]);
+    s.frames(2)?;
+    assert_eq!(burning.map(|n| s.does(n)), [0; 2]);
+    s.wood()?;
+    s.frames(2)?;
+    s.view().leave_out(&[Frill::Plants]);
+    s.frames(2)?;
+    assert!(s.view().fields.is_empty());
+    let run = |brush| Run { first: 0, count: 1, brush };
+    let runs = vec![run(Brush::Plain), run(Brush::Sparks), run(Brush::Multiply), run(Brush::Pool(0))];
+    s.view().flat = Some(Box::new(crate::FlatView { runs, ..flat(s.out) }));
+    s.view().leave_out(&Frill::EVERY);
+    let w = s.view().flat.as_ref().unwrap();
+    assert_eq!((w.lit, w.bounce, w.runs.len()), (false, 0.0, 2));
+    Ok(())
+}
+#[test]
 fn distant_trees_become_pictures_without_mesh_shaders_and_rays() -> Result<()> {
     let mut s = Stage::weak()?;
     s.frames(2)?;
@@ -53,7 +90,7 @@ fn distant_trees_become_pictures_without_mesh_shaders_and_rays() -> Result<()> {
     let mut taken = vec![];
     for _ in 0..6 {
         s.frames(1)?;
-        taken.push(s.does("run 20x20x1 raster_far_shrink.slang:shrink"));
+        taken.push(s.does("run 20x20x1 raster_far_shrink.slang:shrink_sheet"));
     }
     assert!(taken.contains(&16) && taken.iter().all(|n| n % 16 == 0), "a sheet is taken as a whole: {taken:?}");
     assert_eq!(taken.last(), Some(&0), "and then stays: {taken:?}");

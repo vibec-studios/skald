@@ -179,6 +179,9 @@ Over vol_fs(Box b) {
     int n = int(lerp(40, 14, saturate((t0 / v.half.x - 4) / 40)));
 #endif
     float st = min(v.half.x * 2.6, t1 - t0 + v.half.x * .4) / n, j = blue2(f, uint2(b.pos.xy), f->number & 7).x;
+#ifdef RASTER
+    st = max(st, max((t1 - t0) / (n * 2), 1e-3));
+#endif
     float s = dot(d, f->sun_dir), size = v.half.x;
     float phase = .55 * .64 / pow(1.36 - 1.2 * s, 1.5) + .45 * .84 / pow(1.16 + .8 * s, 1.5);
     float fire_k = .62 / max(f->exposure, .01);

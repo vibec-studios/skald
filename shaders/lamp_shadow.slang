@@ -5,23 +5,15 @@ static float LAMP_TURN = 0;
 static const uint LAMP_FACES = 7;
 static const float LAMP_SEARCH = 1.5, LAMP_SOFT = 2.5, LAMP_WIDEST = 16;
 
-float2 on_map(MapSpot s, float2 at) { return clamp(at, 2, s.size - 2); }
 float half_shadow(MapSpot s, float wide, float most) {
-    float n = 0, sum = 0, open = 0;
-    for (uint k = 0; k < 5; k++) {
-        float a = LAMP_TURN + float(k) * 2.39996323;
-        float2 at = floor(on_map(s, s.at + float2(cos(a), sin(a)) * sqrt(float(k) / 5) * most) + .5);
-        float4 z = closest_to_sun(s, at), hides = 1 - reaches(s, at, z);
-        n += dot(hides, float4(1));
-        sum += dot(hides, z);
-    }
-    if (n <= 0) return 1;
-    if (n >= 20) return 0;
-    float soft = clamp((sum / n - s.z) * wide, LAMP_SOFT, most);
+    float2 way = in_the_way(s, most, LAMP_TURN);
+    if (way.x <= 0) return 1;
+    if (way.x >= 20) return 0;
+    float soft = clamp((way.y - s.z) * wide, LAMP_SOFT, most), open = 0;
     for (uint k = 0; k < 8; k++) open += one_texel(s, on_map(s, s.at + around_spot(k, 8, LAMP_TURN) * soft));
     return open / 8;
 }
-float lamp_open(Scene f, uint lamp, float3 p, float3 n) {
+float lamp_open(Scene f, uint lamp, float3 p, float3 n, bool sharp = false) {
     if (!given(f.shades)) return 1;
     View<Shades> all = view(f.shades);
     uint at = all.of_lamp[lamp];
@@ -66,5 +58,5 @@ float lamp_open(Scene f, uint lamp, float3 p, float3 n) {
     s.still = seen.map;
     s.moving = NONE;
     float most = min(m.wide * s.z * LAMP_SEARCH, LAMP_WIDEST);
-    return most > LAMP_SOFT ? half_shadow(s, m.wide, most) : even_edge(s);
+    return !sharp && most > LAMP_SOFT ? half_shadow(s, m.wide, most) : even_edge(s);
 }
