@@ -34,7 +34,9 @@ pub fn ui(ctx: &Context, cx: &mut Cx) {
             r.named(Role::TextInput, &p.title);
             if std::mem::take(&mut p.fresh) {
                 r.request_focus();
-                select_all(ui, r.id, p.text.chars().count());
+                if !p.text.ends_with(['.', '/']) {
+                    select_all(ui, r.id, p.text.chars().count());
+                }
             }
             yes |= r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
             ui.label(RichText::new(&p.hint).size(11.5).color(theme::WEAK));
