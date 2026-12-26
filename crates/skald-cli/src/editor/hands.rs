@@ -4,7 +4,7 @@ use super::{
     script::Spot,
 };
 use anyhow::{Context, Result, bail};
-use skald_core::script::Game;
+use skald_core::{input::Input, script::Game};
 use skald_editor::{
     Shell,
     egui::{Event, Modifiers, PointerButton, Pos2, Rect, vec2},
@@ -32,6 +32,7 @@ pub struct Notes {
     pub wrong: Vec<String>,
     pub rests: Vec<Rest>,
     pub costs: Vec<Cost>,
+    pub keys: Input,
 }
 impl Default for Hand {
     fn default() -> Self {

@@ -1,0 +1,53 @@
+[screen]
+event = "lost"
+modal = true
+pause = true
+dim = 0.55
+margin = 24
+back = false
+time = 0.4
+
+[[block]]
+name = "NAME"
+kind = "panel"
+w = 420
+pad = [34, 40]
+gap = 12
+color = "text"
+narrow = { w = "grow", pad = 16 }
+
+[[block]]
+name = "NAME/title"
+kind = "text"
+text = "You lost"
+style = "heading"
+color = "text"
+at = "center"
+
+[[block]]
+name = "NAME/rule"
+kind = "rule"
+w = "grow"
+
+[[block]]
+name = "NAME/again"
+kind = "button"
+text = "Try again"
+on = "restart"
+w = "grow"
+first = true
+
+[[block]]
+name = "NAME/menu"
+kind = "button"
+text = "To the main menu"
+on = "main_menu"
+w = "grow"
+
+[[block]]
+name = "NAME/keys"
+kind = "hint"
+action = "menu_ok"
+text = "Choose"
+style = "caption"
+at = "center"

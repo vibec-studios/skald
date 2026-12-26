@@ -1,7 +1,7 @@
 use crate::{
     Kind,
     keys::{Is, Key, owners},
-    names, whole,
+    names, ready, whole,
 };
 use std::{borrow::Borrow, fmt::Display};
 use toml::Value;
@@ -36,8 +36,8 @@ fn wanted(is: Is) -> String {
         Is::Text => "a text".into(),
         Is::Phrase => "a name in texts/ such as \"menu.back\"".into(),
         Is::Color => "four numbers from 0 to 1 or a color of ui.toml such as \"accent\" or \"accent 0.5\"".into(),
-        Is::Call => "the name of a function such as \"buy\"".into(),
-        Is::Back => "false or the name of a function such as \"leave\"".into(),
+        Is::Call => "the name of a function such as \"buy\", \"restart\" or \"scene:cave\"".into(),
+        Is::Back => "false or the name of a function such as \"leave\" or \"main_menu\"".into(),
         Is::Each => "the name of a list in values such as \"goods\"".into(),
         Is::Narrow | Is::Table(_) => "a table such as { scale = 1.2 }".into(),
         Is::Word(list) => or(&list.iter().map(|w| format!("\"{w}\"")).collect::<Vec<_>>()),
@@ -47,6 +47,9 @@ fn wanted(is: Is) -> String {
             or(&n.iter().map(one).collect::<Vec<String>>())
         }
     }
+}
+fn is_word(t: &str) -> bool {
+    whole(&format!("{{{t}}}")).is_some()
 }
 fn fits(is: Is, v: &Value) -> bool {
     match is {
@@ -60,7 +63,8 @@ fn fits(is: Is, v: &Value) -> bool {
             Value::Array(a) => a.len() == 4 && a.iter().all(number),
             v => v.as_str().is_some_and(|t| color(t).is_some()),
         },
-        Is::Call | Is::Each => v.as_str().is_some_and(|t| whole(&format!("{{{t}}}")).is_some()),
+        Is::Each => v.as_str().is_some_and(is_word),
+        Is::Call => v.as_str().is_some_and(|t| is_word(t) || ready(t).is_some()),
         Is::Back => v.as_bool() == Some(false) || fits(Is::Call, v),
         Is::Narrow | Is::Table(_) => v.is_table(),
         Is::Word(list) => v.as_str().is_some_and(|t| list.contains(&t)),

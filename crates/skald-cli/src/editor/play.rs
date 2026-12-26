@@ -1,6 +1,6 @@
 use super::{
     desk::{Desk, live},
-    halt::follow,
+    halt::{follow, leave},
     rewind::Rewind,
     sound,
     views::is_weak,
@@ -284,6 +284,7 @@ pub(super) fn frame(
         false
     };
     follow(ed);
+    leave(ed, &s.e.game.world.borrow());
     let p = &mut ed.play;
     p.time = s.e.game.world.borrow().time as f32;
     p.captured &= s.error.is_none();

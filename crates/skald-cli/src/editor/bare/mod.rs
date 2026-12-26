@@ -99,7 +99,8 @@ impl Bare {
         let raw = perform::input(&self.o, self.time, std::mem::take(&mut self.hand.events));
         let mut done = (LONG, false);
         if let Some(t) = &mut self.table {
-            done = t.frame(raw, self.o.size, Input { dt: FRAME, ..Default::default() });
+            let keys = Input { dt: FRAME, ..self.hand.notes.keys.clone() };
+            done = t.frame(raw, self.o.size, keys);
         } else if let Some(f) = &mut self.front {
             done.0 = f.frame(raw, self.o.size).again;
         }

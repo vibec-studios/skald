@@ -114,4 +114,12 @@ fn a_screen_that_shows_itself_has_no_script() {
     wrong(go, 8, "on = \"go\" needs a script");
     assert!(faults(&go.replace("\"go\"", "\"close\"")).is_empty());
     assert!(faults(&go.replace("true", "false")).is_empty());
+    for call in ["restart", "main_menu", "new_game:cave", "scene:cave", "screen:shop/till", "quit"] {
+        assert!(faults(&go.replace("\"go\"", &format!("\"{call}\""))).is_empty(), "{call}");
+    }
+    for opens in ["begin = true", "action = \"pause\"", "event = \"won\""] {
+        let part = format!("{} opens the screen without one", opens.split(' ').next().unwrap());
+        wrong(&go.replace("start = true", opens), 8, &part);
+    }
+    wrong(&go.replace("\"go\"", "\"scene:\""), 8, "the name of a function such as");
 }

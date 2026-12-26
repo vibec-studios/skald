@@ -4,6 +4,7 @@
 - An agent reaches nearly every command over MCP now, begins a game itself, changes every text file of it with `skald data`, and plays, pauses and stops the game in the open editor. [A small game only with commands](https://github.com/{repo}/blob/{commit}/docs/en/game-by-commands.md) shows the way.
 - *Ask first* in the editor holds for every command that changes the game, not only for objects. A new model or a landscape waits for your yes as well.
 - 2D games in a browser have a stick and buttons on a phone. `touch` in `input.toml` names a button.
+- A first menu, a pause and an end without a script: *New screen* in the editor has them ready, and *What it does* beside a button offers play again, main menu, next scene, settings and quit. [Menus without a script](https://github.com/{repo}/blob/{commit}/docs/en/screens.md#menus-without-a-script) says how.
 - `skald model` makes a coin, a key and a heart to collect, and a lever and a plate to switch something.
 - [From 0.2 to 0.3](https://github.com/{repo}/blob/{commit}/docs/en/upgrade-to-0-3.md) is a new guide for games of an older version. The website and the guides show the editor as it looks today.
 - [Your first game in the editor](https://github.com/{repo}/blob/{commit}/docs/en/first-game-editor.md) is a new guide: a court with walls, coins and a door, nearly without typing. *Object* › *Figure to play* puts a figure into the scene that walks at once.

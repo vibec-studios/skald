@@ -7,12 +7,18 @@ use skald_core::{
         Game,
         debug::{Go, Held, Turn, turn},
     },
+    world::World,
 };
-use skald_editor::Editor;
+use skald_editor::{Ask, Editor};
 
 pub(super) fn follow(ed: &mut Editor) {
     if let Some(on) = ed.halts() {
         paused(ed, on);
+    }
+}
+pub(super) fn leave(ed: &mut Editor, w: &World) {
+    if w.quit {
+        ed.ask(Ask::Stop);
     }
 }
 

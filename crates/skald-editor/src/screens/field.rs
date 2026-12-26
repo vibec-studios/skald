@@ -1,4 +1,4 @@
-use super::{fields::Row, look};
+use super::{does, fields::Row, look};
 use crate::{
     editor::Cx,
     inspector::{form::Change, text, value},
@@ -49,6 +49,9 @@ pub fn field(ui: &mut Ui, cx: &mut Cx, what: &str, name: &str, r: &Row) -> Optio
         Is::Word(words) if !bound => pick(ui, words.to_vec(), r),
         Is::Name(what) if !bound => names(ui, cx, what, r),
         Is::Color => color(ui, cx, r),
+        Is::Call | Is::Back => {
+            does::menu(ui, cx, &r.key).or_else(|| text::line(ui, &written(now), true).map(|t| read(&t)))
+        }
         Is::Text | Is::Phrase => {
             let old = now.and_then(Value::as_str).unwrap_or_default();
             text::long(ui, old, true).map(|t| json!(t))
@@ -91,7 +94,10 @@ fn pick(ui: &mut Ui, mut words: Vec<&str>, r: &Row) -> Option<Value> {
 }
 fn names(ui: &mut Ui, cx: &Cx, what: What, r: &Row) -> Option<Value> {
     match &cx.live {
-        Some(live) => pick(ui, look::names(live.a, what), r),
+        Some(live) => {
+            let all = look::names(live.a, what);
+            pick(ui, all.iter().map(String::as_str).collect(), r)
+        }
         None => text::line(ui, &written(r.own.as_ref()), true).map(|t| read(&t)),
     }
 }

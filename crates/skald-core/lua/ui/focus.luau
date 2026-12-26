@@ -73,6 +73,16 @@ function F.now()
     return nil
 end
 
+function F.place(id)
+    local t = F.top()
+    for _, s in spots do
+        if t and s.key == t.name .. "/" .. id and not s.node.disabled then
+            return s.left + s.wide / 2, s.top + s.high / 2
+        end
+    end
+    return nil
+end
+
 local SPILL = 4
 function F.scroll(key, n, x, y, w, h)
     local over = math.max((n._inner or 0) - h, 0)

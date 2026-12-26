@@ -59,9 +59,13 @@ impl Look for Sizer {
 pub fn values(s: &Screen) -> Table {
     s.preview.clone().unwrap_or_else(|| s.samples(false))
 }
-pub fn names(a: &Assets, what: What) -> Vec<&str> {
-    fn of<'a, T>(all: &'a BTreeMap<String, T>, more: &[&'a str]) -> Vec<&'a str> {
-        all.keys().map(String::as_str).chain(more.iter().copied()).collect()
+fn screens(a: &Assets) -> Vec<String> {
+    let short = |f: String| Some(f.strip_prefix("screens/")?.strip_suffix(".toml")?.to_string());
+    a.list("screens", "toml").into_iter().chain(a.below("screens", "toml").into_iter().filter_map(short)).collect()
+}
+pub fn names(a: &Assets, what: What) -> Vec<String> {
+    fn of<T>(all: &BTreeMap<String, T>, more: &[&str]) -> Vec<String> {
+        all.keys().cloned().chain(more.iter().map(|n| n.to_string())).collect()
     }
     let d = &a.kit.desc;
     let all = match what {
@@ -72,7 +76,9 @@ pub fn names(a: &Assets, what: What) -> Vec<&str> {
         What::Color => of(&d.color, &[]),
         What::Box => of(&d.boxes, &["button"]),
         What::Picture => of(&a.kit.pictures, &[]),
-        What::Action => a.desk.settings.actions.names(),
+        What::Action => a.desk.settings.actions.names().into_iter().map(String::from).collect(),
+        What::Scene => a.list("scenes", "toml"),
+        What::Screen => screens(a),
     };
     BTreeSet::from_iter(all).into_iter().collect()
 }
@@ -86,9 +92,11 @@ pub fn missing(a: &Assets, u: &Use) -> Option<String> {
         What::Box => "ui.toml has no box",
         What::Picture => "ui/ has no picture",
         What::Action => "there is no action",
+        What::Scene => "scenes/ has no scene",
+        What::Screen => "screens/ has no screen",
     };
     let have = names(a, u.what);
-    if u.name.is_empty() || have.contains(&u.name.as_str()) {
+    if u.name.is_empty() || have.contains(&u.name) {
         return None;
     }
     let all = if have.is_empty() { String::new() } else { format!(". Available: {}", have.join(", ")) };

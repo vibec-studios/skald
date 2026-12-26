@@ -80,7 +80,7 @@ A saved file is reloaded while the game runs, like a scene or a script. `skald c
 
 ### Options of the screen
 
-`start = true` shows the screen [without a script](#a-display-without-a-script). `modal`, `pause`, `dim`, `anchor`, `margin`, `x`, `y`, `w`, `order`, `time` and `rise` are those of [`U.show`](ui.md#layers). `closed` and `page` name a function of the script. `back` names one too, or is `false`: then the key for back does nothing. `narrow` is the width below which the [values for small screens](#small-screens-and-large-text) count, 1080 if it is missing.
+`start`, `begin`, `action` and `event` open the screen [without a script](#menus-without-a-script). `modal`, `pause`, `dim`, `anchor`, `margin`, `x`, `y`, `w`, `order`, `time` and `rise` are those of [`U.show`](ui.md#layers). `closed` and `page` name a function of the script. `back` names one too, or is `false`: then the key for back does nothing. `narrow` is the width below which the [values for small screens](#small-screens-and-large-text) count, 1080 if it is missing.
 
 ### A display without a script
 
@@ -106,7 +106,49 @@ coins = 125
 
 `skald screen new coins --like counter` makes such a display with a sign in front of the number, in the editor it is *Counter …* in the list of screens.
 
-There is no script behind it, so a button can only `"close"` it, everything else is an error. A script can take over at any time: `U.show("coins", U.screen("coins", { … }))` replaces the display by one with values and functions of its own, `U.hide("coins")` takes it away, in a title screen for example.
+There is no script behind it, so a button can only run something [ready](#what-a-button-can-do-by-itself), everything else is an error. A script can take over at any time: `U.show("coins", U.screen("coins", { … }))` replaces the display by one with values and functions of its own, `U.hide("coins")` takes it away, in a title screen for example.
+
+### Menus without a script
+
+Four keys of `[screen]` open a screen by themselves, in every scene:
+
+| Key | The screen opens |
+|---|---|
+| `start = true` | at the start of every scene, and stays: a display |
+| `begin = true` | when the game begins: the first menu. Only in the scene that `game.toml` starts with, and not again while the same game goes on in it |
+| `action = "pause"` | when the player presses this [action](settings.md#keys-inputtoml). The same key closes it. If a script opens a menu of its own on this key, that one stays away |
+| `event = "won"` | when something sends this event: a [part](building-blocks.md) with `sends = "won"`, or a script with `emit("won", { secs = 12 })`. `{secs}` is then a value of the screen |
+
+A small game needs four such files, and the four ready ones fit together:
+
+```sh
+skald screen new menu --like menu      # continue, new game, settings, quit
+skald screen new pause --like pause    # continue, play again, settings, to the main menu
+skald screen new won --like won        # play again, to the main menu
+skald screen new lost --like lost
+```
+
+What is missing is somebody who sends `won` and `lost`. A flag at the end of the way is an object with `trigger = { sends = "won" }`, and a hero with `health = { hp = 3, sends = "lost" }` ends the game when nothing is left. Whoever wants to count, such as eight coins, writes one line where the script counts them: `if store.coins == 8 then emit("won") end`.
+
+The names in braces come from the event first, then from `store`. `{saved}` is true as soon as there is a saved game, so `when = "{saved}"` hides *Continue* until then. Displays with `start` wait until the first menu is gone. While a screen with `begin` or `event` is open, no other opens by itself. A script can still open any of them with `U.show`.
+
+### What a button can do by itself
+
+`on` and `back` take one of these without a script behind them. If the script has a function of the same name, that one runs.
+
+| `on` | |
+|---|---|
+| `close` | Closes the screen, the game goes on |
+| `restart` | The scene from its beginning, with `store` as it was then |
+| `new_game` | Empties `store` and goes to the first scene. `new_game:cave` goes to the scene `cave` |
+| `continue_game` | Loads the [saved game](saving.md) that was written last |
+| `scene:cave` | Goes to the scene `cave` and keeps `store`: the next level |
+| `screen:shop` | Opens `screens/shop.toml` on top |
+| `main_menu` | Empties `store` and goes to the first scene, where the screen with `begin = true` opens |
+| `settings` | The [settings](settings.md) of the player |
+| `quit` | Ends the game. In the editor it ends playing |
+
+`skald check` looks up the scene and the screen after the colon. In the editor the sign beside `on`, *What it does*, offers all of this as a menu.
 
 ## Blocks
 
@@ -178,7 +220,7 @@ Keys that run something hold the name of a function, without braces.
 | `make` | in every frame, for `slot` | |
 | `closed`, `page`, `back` in `[screen]` | as in `U.show` | `page`: −1 or 1 |
 
-In a list the entry and its number follow after these. `on = "close"` closes the screen, unless the script has a `close` of its own. `U.screen` reports a name the script does not have at once, not only when somebody presses the button.
+In a list the entry and its number follow after these. `on` also takes what is [ready](#what-a-button-can-do-by-itself), such as `"close"`, unless the script has a function of that name. `U.screen` reports a name the script does not have at once, not only when somebody presses the button.
 
 ## Lists
 
@@ -290,7 +332,7 @@ skald object delete pause/go_2 --in pause
 skald edit undo                                          # while the editor or skald dev runs
 ```
 
-`list`, `get`, `add`, `set`, `unset`, `rename`, `move`, `copy`, `group` and `delete` take `--in`. `kind` decides what `add` makes, it starts with values one can see. `group` puts blocks that stand in the same block into a new `column`, `row`, `stack`, `grid`, `scroll` or `panel`. It stands where the first of them stood and takes over its place and a width such as `"grow"`. `--dry` only says what would change. If a script names a block that is renamed or moved, `warnings` lists the lines: the script stays as it is. `skald screen new shop --like stall` copies a screen of the game, `--like menu`, `pause`, `counter`, `health` and `dialogue` begin with a ready one. `skald screen script stall` prints the lines that open a screen, with a place for each of its functions.
+`list`, `get`, `add`, `set`, `unset`, `rename`, `move`, `copy`, `group` and `delete` take `--in`. `kind` decides what `add` makes, it starts with values one can see. `group` puts blocks that stand in the same block into a new `column`, `row`, `stack`, `grid`, `scroll` or `panel`. It stands where the first of them stood and takes over its place and a width such as `"grow"`. `--dry` only says what would change. If a script names a block that is renamed or moved, `warnings` lists the lines: the script stays as it is. `skald screen new shop --like stall` copies a screen of the game, `--like menu`, `pause`, `won`, `lost`, `counter`, `health` and `dialogue` begin with a ready one. `skald screen script stall` prints the lines that open a screen, with a place for each of its functions.
 
 The first sample value brings the others along: `[preview]` has to name them all, so each gets something of its kind. Agents have the same as the tools `object`, with `in`, and `screen`.
 
@@ -321,7 +363,7 @@ Every mistake is one sentence with file and line, and all mistakes of a file com
 | `'a/b' is a text, and 'pad' belongs to …` | The key exists, but not for this kind |
 | `'a/b' takes 'coin' from values, and [preview] has only coins` | Correct the name, or add it to `[preview]` |
 | `screens/stall.toml calls 'buy', but U.screen("stall", …) has no function of this name` | Add it to the table in the script |
-| `on = "buy" needs a script, and start = true shows the screen without one` | Take `start` away and open the screen with `U.show`, or let the button `close` it |
+| `on = "buy" needs a script, and start opens the screen without one` | Take `start` away and open the screen with `U.show`, or choose something [ready](#what-a-button-can-do-by-itself) such as `restart` |
 | `ui.toml has no color 'pink'` | A name from `[color]`, or four numbers |
 | `screens/stall.toml is a screen, its values are not set one by one here` | `skald object set … --in stall`, or `Project::change_screen` in a program |
 

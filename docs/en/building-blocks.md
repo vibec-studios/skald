@@ -270,6 +270,7 @@ Event `picked`: `who, by, name`.
 | `team` | `""` | Members of a team do not hurt each other |
 | `safe` | 0 | Seconds nothing can hurt it after a hit |
 | `gone` | −1 | Seconds after death until the thing disappears, −1 = never |
+| `sends` | `""` | Event that it sends as well when it dies: `sends = "lost"` opens a [screen with this event](screens.md#menus-without-a-script) |
 
 A figure also needs `hurt` in its [character file](scene-format.md#characters): the capsules that a blow can hit. Without them it is never struck, and `skald check` says so as soon as somebody attacks.
 

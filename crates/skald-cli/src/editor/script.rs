@@ -66,6 +66,8 @@ pub enum Step {
     },
     Key(String),
     Type(String),
+    Press(String),
+    Choose(String),
     Run(String),
     Scene(String),
     Project(PathBuf),
@@ -131,6 +133,8 @@ impl dyn Hands + '_ {
                 self.frames(20)
             }
             Step::Key(k) => self.key(Chord::parse(&k).with_context(|| format!("'{k}' is not a key"))?),
+            Step::Press(action) => self.button(&action),
+            Step::Choose(block) => self.choose(&block),
             Step::Type(t) => {
                 self.hand().events.push(Event::Text(t));
                 self.frames(3)

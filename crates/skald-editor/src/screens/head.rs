@@ -23,6 +23,8 @@ pub const SIZES: &[(&str, [u32; 2])] = &[
     ("Tablet", [2048, 1536]),
 ];
 
+const TALL: f32 = 420.0;
+
 pub fn ui(ui: &mut Ui, cx: &mut Cx) {
     ui.add_space(3.0);
     ui.horizontal(|ui| {
@@ -73,22 +75,22 @@ fn screens(ui: &mut Ui, cx: &mut Cx) {
     let short = |file: &str| file.trim_start_matches("screens/").trim_end_matches(".toml").to_string();
     let shown = if now.is_empty() { "Choose a screen".to_string() } else { short(&now) };
     let mut open = None;
-    let list =
-        ComboBox::from_id_salt("screens").width(130.0).selected_text(shown).icon(widgets::caret).show_ui(ui, |ui| {
-            for file in cx.ed.docs.p.screens() {
-                if ui.selectable_label(file == now, short(&file)).clicked() {
-                    open = Some(file);
-                }
+    let list = ComboBox::from_id_salt("screens").width(130.0).height(TALL).selected_text(shown).icon(widgets::caret);
+    let list = list.show_ui(ui, |ui| {
+        for file in cx.ed.docs.p.screens() {
+            if ui.selectable_label(file == now, short(&file)).clicked() {
+                open = Some(file);
             }
-            ui.separator();
-            ui.label(RichText::new("New screen").size(11.5).color(theme::WEAK));
-            for (like, help, _) in READY {
-                let r = ui.selectable_label(false, format!("{}  {} …", icons::PLUS, large(like)));
-                if r.on_hover_text(*help).clicked() {
-                    deeds::ask_new(cx, like);
-                }
+        }
+        ui.separator();
+        ui.label(RichText::new("New screen").size(11.5).color(theme::WEAK));
+        for (like, help, _) in READY {
+            let r = ui.selectable_label(false, format!("{}  {} …", icons::PLUS, large(like)));
+            if r.on_hover_text(*help).clicked() {
+                deeds::ask_new(cx, like);
             }
-        });
+        }
+    });
     list.response.named(egui::Role::ComboBox, "Screen");
     if let Some(file) = open {
         cx.ed.open_screen(&file);

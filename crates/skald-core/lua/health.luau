@@ -27,6 +27,7 @@ local function die(h, hit)
     local p = who.of(h.e)
     if p then p.dead = true end
     emit("died", hit)
+    if h.sends and h.sends ~= "" then emit(h.sends, hit) end
 end
 
 function H.hurt(e, amount, o)
