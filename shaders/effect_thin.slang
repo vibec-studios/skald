@@ -41,8 +41,13 @@ void lay_on(Cover s, float weight) {
             InterlockedAdd(pc.count->tiles[y * FIELDS.x + x], uint(within(s, x, y) * weight * s.good * WHOLE + .5));
 }
 void even_out() {
-    float room = float(pc.n) * WHOLE * FIELDS.x * FIELDS.y, most = float(pc.n) * WHOLE;
-    for (uint turn = 0; turn < 8; turn++) {
+    float room = float(pc.n) * WHOLE * FIELDS.x * FIELDS.y, most = float(pc.n) * WHOLE, all = 1, top = 1;
+    for (uint k = 0; k < FIELDS.x * FIELDS.y; k++) {
+        all += float(pc.count->tiles[k]);
+        top = max(top, float(pc.count->tiles[k]));
+    }
+    if (all < room) most = top * room / all;
+    for (uint turn = 0; turn < 8 && all >= room; turn++) {
         float used = 0, full = 0;
         for (uint k = 0; k < FIELDS.x * FIELDS.y; k++) {
             float lies = float(pc.count->tiles[k]);
