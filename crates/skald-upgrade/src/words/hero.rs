@@ -1,14 +1,12 @@
 use super::{
-    Told,
+    Pages, Told,
     list::*,
     place::{Place, Script},
     tables::every,
 };
 use crate::text::{Edits, Page, Span};
 use anyhow::Result;
-use std::collections::{BTreeMap, BTreeSet};
-
-type Pages = BTreeMap<String, Page>;
+use std::collections::BTreeSet;
 
 const HANDS: &str = "the main figure is called 'hero' since Skald 0.3.0. Here it is not clear whether 'held' means the \
     figure, so nothing was renamed: call it 'hero' everywhere yourself, or leave it, Skald still finds it";

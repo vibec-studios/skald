@@ -1,11 +1,14 @@
+mod asks;
 mod blow;
 mod code;
 mod files;
 mod hero;
 mod list;
+mod marks;
 mod place;
 mod tables;
 
+pub use asks::{marks_asked, marks_of, renamed_mark};
 pub use files::{is_sound, programs};
 
 use crate::{
@@ -17,8 +20,11 @@ use anyhow::{Result, ensure};
 use list::*;
 use std::collections::{BTreeMap, BTreeSet};
 
+type Pages = BTreeMap<String, Page>;
+
 pub struct Told {
     fights: bool,
+    both: bool,
     names: BTreeSet<String>,
     crowds: bool,
 }
@@ -36,14 +42,19 @@ pub struct Spoken {
 }
 
 pub fn words(files: &Files) -> Result<Spoken> {
-    let mut pages = BTreeMap::new();
+    let mut pages = Pages::new();
     for (file, bytes) in files.iter().filter(|(f, _)| !f.starts_with("packages/")) {
         if file.ends_with(".toml") || file.ends_with(".luau") {
             pages.insert(file.clone(), Page::new(&open(file, bytes)?.0));
         }
     }
     let luau = |has: fn(&str) -> bool| pages.iter().any(|(f, page)| f.ends_with(".luau") && has(&page.text));
-    let told = Told { fights: luau(fights), names: hero::names(&pages), crowds: luau(code::walks_unclear) };
+    let (fights, crowds) = (luau(fights), luau(code::walks_unclear));
+    let doubt = if fights { marks::doubt(&pages) } else { None };
+    let told = Told { fights, both: doubt.is_some(), names: hero::names(&pages), crowds };
+    if let Some((file, at)) = doubt {
+        pages.get_mut(&file).into_iter().for_each(|page| page.note(at, marks::BOTH));
+    }
     if told.fights {
         blow::silent(&mut pages, files);
     }
@@ -110,10 +121,9 @@ fn note(said: &str, told: &Told) -> Option<String> {
     if !told.fights {
         return None;
     }
-    match (new(MARKS, said), new(STATES, said)) {
-        (Some(new), _) => is("a marker of a clip", new),
-        (_, Some(new)) => is("the state of a fighter", new),
-        _ if said == BLOW.0 => is("the sound of a blow", BLOW.1),
-        _ => None,
+    match new(STATES, said) {
+        Some(new) => is("the state of a fighter", new),
+        None if said == BLOW.0 => is("the sound of a blow", BLOW.1),
+        None => None,
     }
 }

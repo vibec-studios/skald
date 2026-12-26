@@ -77,6 +77,43 @@ impl<'t> Script<'t> {
         let start = code.text[..code.all[i].at.start].rfind('\n').map_or(0, |n| n + 1);
         (0..i).rev().take_while(|k| code.all[*k].at.start >= start).any(|k| code.word(k) == word)
     }
+    pub fn compares(&self, i: usize, field: &str) -> bool {
+        let code = &self.code;
+        let plain = |i: usize| i == 0 || !matches!(code.word(i - 1), "." | ":");
+        let Some(name) = i.checked_sub(2).filter(|at| plain(*at)).and_then(|at| code.name(at)) else { return false };
+        let sign = matches!(code.word(i - 1), "==" | "~=");
+        let mut all = (0..code.len()).filter(|k| code.name(*k) == Some(name) && plain(*k));
+        let given = |k: usize| code.word(k + 1) == "=" && !self.is_field(k);
+        let taken = |k: usize| {
+            code.name(k + 2).is_some()
+                && code.is(k + 3, &[".", field])
+                && !matches!(code.word(k + 5), "." | ":" | "(" | "..")
+        };
+        sign && all.clone().any(given) && all.all(|k| !self.is_new(k) && (!given(k) || taken(k)))
+    }
+    fn is_field(&self, i: usize) -> bool {
+        (0..i).rev().find(|k| self.code.all[*k].pair > i).is_some_and(|k| self.code.word(k) == "{")
+    }
+    fn is_new(&self, i: usize) -> bool {
+        let code = &self.code;
+        let open = (0..i).rev().find(|k| code.all[*k].pair > i && code.word(*k) == "(");
+        let listed = code.word(i + 1) == "," || i > 0 && code.word(i - 1) == "," || code.word(i + 1) == "in";
+        let head = |open: usize| open > 0 && (code.word(open - 1) == "function" || self.defines(open - 1));
+        open.is_some_and(head) || listed && self.begins(i)
+    }
+    fn begins(&self, i: usize) -> bool {
+        let code = &self.code;
+        let way =
+            |k: &usize| code.name(*k).is_some() && !matches!(code.word(*k), "local" | "for") || code.word(*k) == ",";
+        (0..i).rev().find(|k| !way(k)).is_some_and(|k| matches!(code.word(k), "local" | "for"))
+    }
+    pub fn defines(&self, mut i: usize) -> bool {
+        let code = &self.code;
+        while i > 1 && matches!(code.word(i - 1), "." | ":") {
+            i -= 2;
+        }
+        i > 0 && code.word(i - 1) == "function"
+    }
     pub fn required(&self, module: &str) -> Vec<&'t str> {
         let code = &self.code;
         let loads = |i: usize| code.string(i) == Some(module) && i > 0;
@@ -137,6 +174,28 @@ mod tests {
             ("t[\"x\"] = 1", "Other"),
         ] {
             assert_eq!(place(text), is, "{text}");
+        }
+    }
+    #[test]
+    fn a_variable_that_only_holds_a_name_is_known() {
+        let held = |text: &str| {
+            let script = Script::read(text);
+            let i = (0..script.code.len()).find(|i| script.code.string(*i) == Some("x")).unwrap();
+            script.compares(i, "name")
+        };
+        assert!(held("local n = ev.name if n == \"x\" then end"));
+        assert!(held("n = ev.name f({ n = 1 }) return n ~= \"x\""));
+        for no in [
+            "local n = ev.name n = 1 if n == \"x\" then end",
+            "function f(n) if n == \"x\" then end end n = ev.name",
+            "function A.f(a, n) n = ev.name if n == \"x\" then end end",
+            "local n, v = ev.name, ev.value if n == \"x\" then end",
+            "for n in all do n = ev.name if n == \"x\" then end end",
+            "n = ev.name() if n == \"x\" then end",
+            "n = ev.name if a.n == \"x\" then end",
+            "if n == \"x\" then end",
+        ] {
+            assert!(!held(no), "{no}");
         }
     }
     #[test]
