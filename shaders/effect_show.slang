@@ -70,9 +70,7 @@ void fx_place(uint3 id: SV_DispatchThreadID) {
     InterlockedAdd(pc.count->bins[b], 1, at);
 #ifdef RASTER
     Part p = pc.parts[i];
-    FxKind* k = kind_of(p);
-    float share = pc.n > 0 && weight_of(k) > 0 ? share_of(cover_of(p, k)) : 1;
-    i |= uint(max(share * SHARES, 1)) << 18;
+    i |= thinned(i, p, kind_of(p));
 #endif
     pc.lists[pc.cap * 3 + at] = i;
 }

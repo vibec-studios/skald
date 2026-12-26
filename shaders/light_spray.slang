@@ -78,12 +78,17 @@ Wet froth_at(Frame* f, Fall a, uint vi, uint who) {
     o.color = float4(c, .85);
     return o;
 }
+float ridge(float3 p) {
+    float n = 1 - abs(vnoise(p) * 2 - 1);
+    return n * n * n * n * n * n;
+}
 float froth(Wet v, float t) {
-    float2 p = v.at - float2(0, t * .7);
-    float3 q = float3(p + v.seed * 13, t * .35);
-    float lace = 1 - abs(vnoise(q * float3(1.7, 1.7, 1)) * 2 - 1);
-    float n = lace * .55 + vnoise(q * float3(4.3, 4.3, 1.6)) * .45, near = smoothstep(1, .1, length(v.uv));
-    return smoothstep(0, .5, n + near * 1.05 - 1);
+    float2 p = v.at - float2(0, t * .5);
+    float3 q = float3(p + v.seed * 13, t * .3);
+    q.xy += (float2(vnoise(q * 1.3), vnoise(q * 1.3 + 19)) - .5) * .9;
+    float web = max(ridge(q * float3(1.1, 1.1, 1)), ridge(q * float3(2.7, 2.7, 1.4) + 7) * .8);
+    float near = smoothstep(1, .05, length(v.uv)), grain = vnoise(q * float3(9, 9, 2));
+    return smoothstep(.12, .62, web * (.25 + near) + near * near * (.2 + .45 * grain)) * smoothstep(0, .25, near);
 }
 [shader("vertex")]
 Wet spray_vs(uint vi: SV_VertexID, uint who: SV_InstanceID) {
