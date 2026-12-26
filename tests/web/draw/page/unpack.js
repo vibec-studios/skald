@@ -21,7 +21,8 @@ const flowing = (from, name, skald, more) => {
       if (done && skald.whole(one)) return null;
       if (done) throw broken(name);
       more(value.length);
-      new Uint8Array(skald.memory.buffer, skald.room(one, value.length), value.length).set(value);
+      const room = skald.room(one, value.length);
+      new Uint8Array(skald.memory.buffer, room, value.length).set(value);
       const size = skald.unpack(one);
       if (size < 0) throw broken(name);
       if (size) return new Uint8Array(skald.memory.buffer, skald.made(one), size).slice();

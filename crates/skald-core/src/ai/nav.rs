@@ -93,6 +93,9 @@ fn read(f: &std::path::Path) -> Option<Store> {
     skald_nav::read_tiles(&zstd::decode_all(&b[..]).ok()?).ok()
 }
 async fn bake(q: &Quarry, all: &[Want]) -> Vec<Made> {
+    if crate::FLAT {
+        return vec![];
+    }
     match in_pieces() {
         true => one_by_one(all, |w| q.make(*w)).await,
         false => all.par_iter().map(|w| q.make(*w)).collect(),

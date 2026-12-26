@@ -161,24 +161,10 @@ jobs:
         with:
           name: skald
           path: target/debug
-      - name: Meadow and Jumper
+      - name: Meadow, Jumper and Lamps
         run: |
           chmod +x target/debug/skald
-          skald=$PWD/target/debug/skald
-          mkdir -p "$RUNNER_TEMP/games"
-          make() {
-            cd "$RUNNER_TEMP/games"
-            "$skald" new "$1" --kind "$2"
-            cd "$1"
-            sed -i "s|^title = .*|title = \"$3\"|; s|^id = .*|id = \"$1-online\"|" game.toml
-            printf '\n[build.web]\nabout = "%s"\n' "$4" >> game.toml
-            grep -c "^id = \"$1-online\"" game.toml
-            cp "$GITHUB_WORKSPACE/crates/skald-start/games/$2/kind.jpg" cover.jpg
-            "$skald" build --web --out "$GITHUB_WORKSPACE/cache/web/made/$1"
-          }
-          make meadow topdown2d Meadow "Bring three crystals to the stone circle"
-          make jumper platformer2d Jumper "Run, swim and dash through a glowing forest and open the gate"
-          cd "$GITHUB_WORKSPACE"
+          bash scripts/web/games.sh target/debug/skald cache/web/made "$RUNNER_TEMP/games"
           python3 scripts/web/play.py cache/play cache/web/play cache/web/made | tee cache/web/changes.md
           { echo "### What changes in skaldengine/play"; cat cache/web/changes.md; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
@@ -200,6 +186,8 @@ jobs:
         include:
           - { name: After the page that is online now, run: online.py cache/play cache/web/play, as: online }
           - { name: The overview and Jumper on a computer, run: games.py cache/web/play, as: computer }
+          - { name: Jumper from the start to the end, run: finish.py cache/web/play, as: finish }
+          - { name: Lamps on a phone, run: phone.py cache/web/play lamps, as: phone-lamps }
           - { name: Meadow on a phone, run: phone.py cache/web/play meadow, as: phone-meadow }
           - { name: Jumper on a phone, run: phone.py cache/web/play jumper, as: phone-jumper }
           - { name: Jumper on slow phones, run: speed.py cache/play cache/web/play jumper, as: speed-jumper }

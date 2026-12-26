@@ -7,7 +7,8 @@ from kept import READY
 from thumb import SIDEWAYS, UPRIGHT, Phone
 from watch import tell
 
-GAMES = {"meadow": ["Strike", "Roll", "Use"], "jumper": ["Jump", "Dash", "Use"]}
+GAMES = {"meadow": ["Strike", "Roll", "Use"], "jumper": ["Jump", "Dash", "Use"],
+         "lamps": ["Strike", "Roll", "Use"]}
 SHOWN = "return [...document.querySelectorAll('#keys p')].filter((p) => p.getClientRects().length)" \
     ".map((p) => p.innerText).join(' ')"
 LABELS = "return [...document.querySelectorAll('.pushes .push')].map((e) => e.textContent)"

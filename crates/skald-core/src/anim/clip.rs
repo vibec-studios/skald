@@ -1,5 +1,5 @@
 use super::{acts::Shape, beast::BeastPose, math::smooth, motion::BoneClip, pose::Pose};
-use anyhow::Result;
+use anyhow::{Result, ensure};
 use glam::Vec3;
 use serde::Deserialize;
 use skald_asset::motion::Spot;
@@ -60,6 +60,7 @@ pub struct ClipSet(pub BTreeMap<String, Arc<Clip>>);
 
 impl Clip {
     pub fn baked(self: &Arc<Self>) -> Result<BoneClip> {
+        ensure!(!crate::FLAT, "recorded moves are 3D, and this program plays 2D scenes only");
         if let Some(b) = self.baked.get() {
             return Ok(b.clone());
         }

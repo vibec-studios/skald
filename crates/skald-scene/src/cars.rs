@@ -1,5 +1,5 @@
 use crate::SceneDesc;
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, bail, ensure};
 use skald_drive::{
     CarDesc,
     desc::{PRESETS, Tune, TyreDesc},
@@ -21,6 +21,7 @@ pub struct Make {
 }
 impl Make {
     pub fn read(a: &Folder, name: &str) -> Result<Self> {
+        ensure!(!cfg!(feature = "flat"), "the car '{name}' is 3D, and this program plays 2D scenes only");
         let file = format!("cars/{name}.toml");
         a.switched_on("cars", &format!("The car '{name}'"))?;
         let text = if a.has(&file) {
