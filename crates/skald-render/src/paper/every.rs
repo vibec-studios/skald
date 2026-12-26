@@ -196,7 +196,7 @@ fn try_all(s: &mut Stage) -> Result<()> {
     }
     drawn(s, 3).context("a split screen")
 }
-fn idle() -> [BTreeSet<String>; 2] {
+pub(super) fn idle() -> [BTreeSet<String>; 2] {
     let s = state();
     let used = s.pipes.iter().filter(|p| s.used.contains(p.0)).map(|p| p.1.clone()).collect();
     [s.pipes.values().cloned().collect(), used]

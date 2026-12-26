@@ -37,6 +37,6 @@ jobs:
       - name: Try
         run: |
           python3 scripts/ci/stamp.py restore
-          cargo test --locked --profile fast -p skald-render --lib paper:: -- --nocapture --test-threads 4
+          cargo test --locked --profile fast -p skald-render --lib paper:: -- --nocapture --test-threads 4 || true
           echo again; time cargo test --locked --profile fast -p skald-render --lib paper:: -- --nocapture --test-threads 4
           du -sh target/shaders

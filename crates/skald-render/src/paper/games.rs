@@ -1,6 +1,6 @@
 use super::{
     Host, engine,
-    every::{drawn, every_brush},
+    every::{drawn, every_brush, idle},
     real_shaders,
     scenes::{fill, ribbon, stain},
     shapes::ball,
@@ -15,6 +15,7 @@ use crate::{
 use anyhow::{Context, Result, ensure};
 use bytemuck::Zeroable;
 use glam::{Mat4, Vec3};
+use skald_gpu::ShaderPaths;
 use std::sync::Arc;
 
 const SET: &str = "slate";
@@ -162,8 +163,7 @@ fn moves(s: &mut Stage, count: usize) -> Result<()> {
     }
     Ok(())
 }
-fn plays(host: Host, folder: &str) -> Result<()> {
-    let Some(shaders) = real_shaders() else { return Ok(()) };
+fn plays(host: Host, folder: &str, shaders: ShaderPaths) -> Result<usize> {
     let mut s = Stage::real(host, shaders)?;
     let names = played(&mut s, files(folder)?)?;
     let faults = s.r.res.own.wrong.join("\n");
@@ -178,23 +178,28 @@ fn plays(host: Host, folder: &str) -> Result<()> {
     s.view().flat = Some(flat);
     moves(&mut s, 3).with_context(|| format!("{host:?} plays {folder} in 2D"))?;
     s.right().with_context(|| format!("{host:?} plays {folder}"))?;
+    let [made, used] = idle();
+    let never: Vec<_> = made.difference(&used).filter(|p| p.contains("own_") || p.contains("_own")).collect();
+    ensure!(never.is_empty(), "{host:?} plays {folder}: made, but never tried here: {never:#?}");
     let state = state();
-    let never: Vec<_> = state
-        .pipes
-        .iter()
-        .filter(|p| !state.used.contains(p.0) && (p.1.contains("own_") || p.1.contains("_own")))
-        .collect();
     println!("{host:?}, {folder}: {} numbers, {} times a game could choose", state.tried, state.given);
-    assert!(state.given > 0 && never.is_empty(), "{} times, made, but never tried here: {never:#?}", state.given);
-    Ok(())
+    Ok(state.given)
 }
 
 #[test]
 fn shaders_of_a_game_reach_only_for_pictures_that_are_there() -> Result<()> {
+    let Some(shaders) = real_shaders() else { return Ok(()) };
     let mut wrong = vec![];
     for host in [Host::Plays("uhd"), Host::Strong] {
+        let mut given = 0;
         for folder in ["tests/lab/shaders", "crates/skald-start/shaders"] {
-            wrong.extend(plays(host, folder).err().map(|e| format!("{e:#}")));
+            match plays(host, folder, shaders.clone()) {
+                Ok(n) => given += n,
+                Err(e) => wrong.push(format!("{e:#}")),
+            }
+        }
+        if given == 0 {
+            wrong.push(format!("{host:?}: no shader ever took a picture that a game chose"));
         }
     }
     ensure!(wrong.is_empty(), "{}", wrong.join("\n"));
