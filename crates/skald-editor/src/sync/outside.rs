@@ -82,6 +82,7 @@ impl Editor {
     }
     pub fn disk_changed_by_me(&mut self, label: &str) {
         self.sync.own = Some(label.into());
+        self.wrote_files();
         self.disk_changed();
     }
     pub fn disk_changed(&mut self) {

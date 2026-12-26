@@ -30,6 +30,11 @@ struct Stock {
     secs: f32,
     versions: usize,
 }
+impl Desk {
+    pub fn is_busy(&self) -> bool {
+        self.now.is_some()
+    }
+}
 #[derive(Default)]
 pub struct Desk {
     open: Option<Stock>,

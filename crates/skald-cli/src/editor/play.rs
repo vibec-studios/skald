@@ -76,6 +76,7 @@ impl Desk {
     pub(super) fn changed(&mut self) {
         let (files, remade) = (take(&mut self.dev.changed), take(&mut self.dev.remade));
         self.shell.ed.disk_changed();
+        self.tell_strange(&files);
         if files.iter().any(|p| self.dev.is_art(p) || self.dev.is_shader(p)) {
             self.studio.outdated();
         }
@@ -271,7 +272,7 @@ pub(super) fn frame(
     let input = if s.e.is_stopped() { input } else { rewind.step(s, ed, input, step)? };
     s.paused = ed.play.winding.is_some() || (ed.play.mode == Mode::Paused && !step);
     if let Some((n, _)) = s.note.take() {
-        ed.toasts.add(Tone::Agent, n);
+        ed.toasts.add(Tone::Info, n);
     }
     if let Some(b) = s.banner.take() {
         ed.toasts.add(Tone::Bad, b);

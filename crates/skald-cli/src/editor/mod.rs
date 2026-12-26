@@ -24,6 +24,7 @@ mod script;
 mod shades;
 mod snap;
 mod sound;
+mod strange;
 mod studio;
 mod together;
 mod views;

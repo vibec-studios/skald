@@ -18,10 +18,6 @@ file = "scripts/ci/nightly.md"
 has = "Skald 0.2.2 and older cannot join"
 
 [[stays]]
-file = "scripts/ci/nightly.md"
-has = "Skald 0.2.2 and older cannot join"
-
-[[stays]]
 file = "CONTRIBUTING.md"
 has = "What only the nightly build has is called so"
 
@@ -89,11 +85,6 @@ then = "Version VERSION, ZIP, SIZE MB."
 file = "site/llms.txt"
 now = "Version 0.2.2 has a graphical editor"
 then = "Version VERSION has a graphical editor"
-
-[[text]]
-file = "docs/en/first-game-editor.md"
-now = "> The source of the engine and its nightly builds can do this. In version 0.2.2 some of the menus are missing.\n\n"
-then = ""
 
 [[text]]
 file = "README.md"

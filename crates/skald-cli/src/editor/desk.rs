@@ -141,6 +141,7 @@ impl Desk {
     }
     pub fn pump(&mut self, wait: bool) -> Result<()> {
         self.shell.ed.back_up();
+        self.shell.ed.heed_own_work();
         self.obey();
         if let Some(j) = self.job.take_if(|j| wait || j.is_finished()) {
             let l = j.join().unwrap_or_else(|_| anyhow::bail!("Loading crashed"));

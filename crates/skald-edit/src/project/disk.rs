@@ -40,6 +40,9 @@ impl Project {
     pub fn unsaved_files(&self) -> Vec<String> {
         self.files.iter().filter(|(_, f)| f.is_unsaved()).map(|(n, _)| n.clone()).collect()
     }
+    pub fn wrote(&self, file: &str) -> bool {
+        self.files.get(file).is_some_and(|f| f.disk.as_ref().map_or(f.is_blank(), |d| d.mine))
+    }
     pub fn save(&mut self) -> Result<Saved> {
         self.save_as(false)
     }
@@ -120,7 +123,7 @@ impl Project {
             let text = f.text();
             write(&path, &f.disk.as_ref().map_or_else(|| text.clone(), |d| d.written(&text)))?;
             let (crlf, bom) = f.disk.as_ref().map_or((false, false), |d| (d.crlf, d.bom));
-            f.disk = Some(Disk { blocks: f.blocks.clone(), text: text.into(), crlf, bom });
+            f.disk = Some(Disk { blocks: f.blocks.clone(), text: text.into(), crlf, bom, mine: true });
         }
         Ok(())
     }
