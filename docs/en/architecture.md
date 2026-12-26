@@ -210,7 +210,7 @@ A draw that needs another picture for every call, such as the sprites of a 2D sc
 | `pack KIND NAME FILE` | Makes a starter game and puts it into one pack |
 | `play PACK SHADERS FOLDER` | Plays that pack the way the page does, with keys and then with the bot to the end, and draws it with `wgpu` |
 
-The page (`page/`) loads the pack into memory and starts the game from it: `round/` holds the game, the keys and the sound without a window. A picture takes one step of the game. The sound is mixed in the same program and handed to an audio worklet, 0.09 s ahead. It begins with the click on *Play*, because browsers forbid it earlier. A browser translates the shaders for the card only when they are drawn with for the first time, which took more than two seconds on an Intel card under Windows. So the page draws behind the title until ten pictures in a row come quickly, and shows *Play* only then. When pictures come slower than 40 times a second, the page draws fewer points. Not there yet: gamepads, touch, scenes in 3D. `tests/web/watch.py` opens the page in Chrome without a window, presses keys, listens, and opens it once more without WebGPU, where it has to say what is missing. A real card rounds the edges of small letters differently from the card in software on GitHub: 0.1 % of the points were more than 8 of 255 apart on an Intel card under Windows. Up to 0.5 % count as the same picture. A branch named `ci-web-draw…` runs all of it on GitHub, the folder of the page is its artifact `play`.
+The page (`page/`) loads the pack into memory and starts the game from it: `round/` holds the game, the keys and the sound without a window. A picture takes one step of the game. The sound is mixed in the same program and handed to an audio worklet, 0.09 s ahead. It begins with the click on *Play*, because browsers forbid it earlier. A browser translates the shaders for the card only when they are drawn with for the first time, which took more than two seconds on an Intel card under Windows. So the page draws behind the title until ten pictures in a row come quickly, and shows *Play* only then. When pictures come slower than 40 times a second, the page draws fewer points. Not there yet: gamepads, scenes in 3D. `tests/web/watch.py` opens the page in Chrome without a window, presses keys, listens, and opens it once more without WebGPU, where it has to say what is missing. A real card rounds the edges of small letters differently from the card in software on GitHub: 0.1 % of the points were more than 8 of 255 apart on an Intel card under Windows. Up to 0.5 % count as the same picture. A branch named `ci-web-draw…` runs all of it on GitHub, the folder of the page is its artifact `play`.
 
 ### The page of `skald build --web`
 
@@ -220,11 +220,12 @@ The page (`page/`) loads the pack into memory and starts the game from it: `roun
 - `page/packs.js` loads the packs, compares size and checksum and tries three times. A pack of a later scene is asked for until it comes, and the game waits for it. The bytes stay outside of the memory of the program, `src/ship.rs` reads from them. `files::add` hands in a pack while the game runs.
 - `world:load` of a scene whose pack is not there yet stays where it is, `Game::stands_still` says so, and the page asks for that pack next. On a computer all packs are there from the start, so nothing changes.
 - `page/saves.js` holds the saved games. The database of the browser cannot be read in the middle of a step, so all files are read before the start into `files::user::Shelf`, and every change goes out again in one transaction. Only one tab writes, it holds a lock. The transaction ends with `commit()`: without it Chrome may throw away what is written while the page closes. The page writes every second of the clock, not of the game, because a slow computer plays slower than the clock.
+- `page/thumbs.js` draws the stick and the buttons of a phone as parts of the page, not of the game: they stay sharp and quick when the game draws slowly. Which buttons there are and what a finger means is decided by the engine, `skald-ui/src/input/touch.rs` and `finger.rs`. A tap in a menu counts when the finger leaves, otherwise a swipe through a list would press the row it begins on. Upright the picture is at most as high as it is wide: with less than 1080 units of `ui` across, menus would not fit.
 - `page/needs.js` says what a browser lacks. What keeps `start.js` itself from running, a missing file, a double click, an old browser, is said by the only script inside `index.html`. The page allows it by its checksum, and a test compares the two.
 - `licences.txt` in the player holds the licence of every package that `cargo metadata` names for it, made by `scripts/licences.py`. A package without a file of its licence gets the usual text of it with the names of its authors. What is no package, such as the C library, is in `docs/licences/`. `tests/web/named.py` compares the text with `cargo tree` and with the packages the program itself names. The page links the file and does not load it, so it is not in the numbers of `skald build --web`.
 - Program and shaders are stored with gzip under the ending `.bin` and unpacked by the page: many servers do not compress, and some unpack a `.gz` on the way without being asked.
 
-`node --test tests/web/page.test.mjs` tests the scripts without a browser. A branch named `ci-web-build…`, `ci-web-saves…` or `ci-web-licences…` builds a game from `skald new` and plays its page in Chrome. `tests/web/kept.py` saves, loads the page again and opens a second tab. It also opens the licences: Chrome then asks the server for `/favicon.ico`, as it does for every bare text file, and only that one request may fail. `tests/web/trouble.py` tries what goes wrong: saves into a file and into another browser, storage that is full, a pack that comes late or never, a browser without WebGPU or without a card, an address without https, a double click on the file, an upload with parts missing.
+`node --test tests/web/page.test.mjs` tests the scripts without a browser. A branch named `ci-web-build…`, `ci-web-saves…` or `ci-web-licences…` builds a game from `skald new` and plays its page in Chrome. `tests/web/kept.py` saves, loads the page again and opens a second tab. `tests/web/phone.py` plays as a phone, its fingers come from `Input.dispatchTouchEvent` of Chrome. `kept.py` also opens the licences: Chrome then asks the server for `/favicon.ico`, as it does for every bare text file, and only that one request may fail. `tests/web/trouble.py` tries what goes wrong: saves into a file and into another browser, storage that is full, a pack that comes late or never, a browser without WebGPU or without a card, an address without https, a double click on the file, an upload with parts missing.
 
 Chrome on GitHub draws with SwiftShader, a card in software. With `--use-angle=vulkan --disable-vulkan-surface` it finished none of its frames there: the page went on at 60 pictures a second, up to 94 frames waited, and after a few seconds the card was gone, in 31 of 39 sessions. With `--use-angle=swiftshader` none of 21 lost it, and never more than four frames waited. So that one is the first in `WAYS` of `tests/web/look.py`.
 
@@ -298,6 +299,8 @@ git diff crates/skald-render/tests/frames
 ```
 
 With `SKALD_FRAMES_FULL=FOLDER` the tests also write everything they saw there, with push constants, addresses and stages of the barriers. Two versions of the engine whose folders are equal give the card the same commands. After a change of the size two buffers of equal size may swap their addresses by chance, then record once more. The list says nothing about what a shader computes, for that there is `skald compare`.
+
+The same card carries [`skald dev --headless` without a graphics card](cli.md#without-a-graphics-card) and lists the shaders for `skald build`. There it writes nothing down. `Gpu::is_paper` asks for it, and whoever wants to read a picture back has to: everything it hands out is empty.
 
 ### Rays
 
@@ -387,7 +390,7 @@ What it leaves behind for the steps that follow:
 
 Grass is the same grass as on other cards: the same seeds in the same places, the same models with their levels of detail, the same wind. `seed_shape.slang` decides for both ways how far a copy is seen, how many are left in the distance and what its row in the table of instances says. Only the choice before it is shorter. The processor looks which blocks of 64 copies are near enough and in the picture (`fields/low.rs`), and one compute step goes through these blocks. Copies behind something else are not sorted out there, that happens with their clusters like with everything else. At `low` grass ends 6 m from the camera (`quality.grass`), because its pixels cost more than its triangles: a meadow takes 0.11 ms more in `materials` on an Arc A750 at 1280x720, but only 0.03 ms more in `geometry` and `recheck`. That limit is for models up to 2.5 m high. Trees from a field are drawn like grass, and further away as [pictures of themselves](#pictures-of-distant-trees). They cast no shadow of the sun yet, so a distant tree always darkens its own lower part, as others do beyond the reach of the rays.
 
-Missing so far: shadows of trees from fields, relief, decals, glass, hair, water, particles and effects.
+Missing so far: shadows of trees from fields, relief, glass, hair.
 
 ### Light without rays
 
@@ -405,6 +408,7 @@ Material and light need nothing but what the [table above](#drawing-without-mesh
 | `raster waves` | `raster_waves.slang` | Only with water, once: a tile of 256² with waves and foam that every water uses |
 | `raster water` | `raster_water.slang` | Only while water lies in the view: its surface, then its colour and reflection, see [below](#water-without-rays) |
 | `raster rain` | `raster_rain.slang` | Only with `[weather]` or `snowfall`: rain, snow, hail, sand, splashes and drips, see [below](#rain-and-snow-without-rays) |
+| `raster ribbons`, `effects`, `volumes`, `fires` | `raster_ribbons.slang`, `light_effects.slang`, `light_volume.slang`, `light_fire.slang` | Only while there are any: slashes, particles, clouds of smoke and flames, see [below](#decals-and-effects-without-rays) |
 | `raster lamps` | `raster_lamp_grid.slang` | Which lamps reach which cell of the grid, see [Lamps without rays](#lamps-without-rays) |
 | `raster smooth` | `raster_smooth.slang` | Smooth edges and upscaling. Like `taa.slang`, with 5 neighbours instead of 9 and without the memory for thin things |
 
@@ -412,7 +416,7 @@ Material and light need nothing but what the [table above](#drawing-without-mesh
 
 The shader of a material is large, so there are few variants, and a scene that needs only `shade_plain` never builds the others: `shade_rich` for paint, `fabric` and layers, `shade_marked` for the ground plan, `shade_land` for landscapes, `shade_far` for distant trees. If a scene has both kinds of materials, each variant leaves the pixels of the other one alone.
 
-These shaders write `#define RASTER` before their first `#include`. In files that both ways share it leaves out what needs rays or images that this way does not fill. Missing so far: decals, remembered light.
+These shaders write `#define RASTER` before their first `#include`. In files that both ways share it leaves out what needs rays or images that this way does not fill. Missing so far: remembered light.
 
 #### Sky, fog and clouds without rays
 
@@ -460,6 +464,24 @@ Lakes and rivers of `[[water]]` and of landscapes are drawn in two steps of the 
 The waves do not come from the simulation of the full way. One tile is computed when the first water appears and then moves over the surface twice, in two sizes and directions, along the current in rivers. The reflection is the map of the sky. From `graphics.reflections` at `half` on, the picture of the frame before lies on top of it, as on wet ground. A camera below the surface sees everything through the colour of the water.
 
 Missing so far: the swell of an open sea and water that runs, both stay level; waves around somebody who walks through; the ground shifted by refraction; light patterns on the ground; spray; lamps on the water; shaders of a game for water. Half a picture of water at `low` is estimated at 0.5 to 0.8 ms per frame on an HD 620. Nobody has measured it.
+
+#### Decals and effects without rays
+
+**Decals** are found in a table instead of a structure for rays. `decals/cells.rs` divides space into cubes of 2, 8, 32 and 128 m, puts every decal into the cubes it touches, of the size that fits it, and writes that as one list that is only made anew when a decal comes or goes. A point looks at four cubes at most. Among those that cover it, the eight newest count, as on the full way. Scenes without decals use the shader without them.
+
+**Particles** are the ones of the full way, `effects.slang`, stepped, sorted and lit on the card. What rays answer there is answered here by `effect_plain.slang`:
+
+| Question | Answer without rays |
+|---|---|
+| What does a spark hit? | Whatever the depth image shows on its way. What is not in the picture stops nothing |
+| Does the sun reach it? | The shadow maps, looked up as for the fog |
+| Which lamps reach it? | The first eight of its cell, with the shadow of the strongest |
+| What colour is the dust of this ground? | That of the last picture at this place, without its light |
+| Where does somebody burn? | At a point of the figure. On things that do not move their limbs, at a place that is seen |
+
+**Fire** and the clouds of explosions are followed through their boxes in 18 steps at most, instead of 44 and 40. **Slashes** and other ribbons are the same.
+
+Smoke that is computed and flows around walls (`[flow]` of an effect) is not there: such effects show their particles and volumes, as with `graphics.smoke` at `off`. Missing are also dust in the light, and shaders of a game for particles, ribbons and decals. A few hundred particles that do not fill the picture are estimated at 0.3 ms per frame on an HD 620, a cloud of smoke in front of the whole camera at several. Nobody has measured either.
 
 #### Shadows of the sun
 
