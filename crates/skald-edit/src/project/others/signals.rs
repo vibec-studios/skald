@@ -53,7 +53,7 @@ fn is_name(name: &str) -> bool {
 fn said(text: &str) -> Vec<String> {
     let code = text.lines().map(|l| l.split("--").next().unwrap_or_default());
     code.flat_map(|line| {
-        line.match_indices("signal(").filter_map(|(at, word)| {
+        line.match_indices("signal(").filter_map(move |(at, word)| {
             let before = line[..at].chars().next_back();
             let rest = line[at + word.len()..].trim_start();
             let quote = rest.chars().next().filter(|c| "\"'".contains(*c))?;
