@@ -34,7 +34,7 @@ GUIDES = [
     ("first-shader.md", None, "Ready to take along"),
     ("first-screen.md", None, None),
     ("game-by-commands.md", None, "See it"),
-    ("kinds-of-games.md", "A figure in an empty game", "factory"),
+    ("kinds-of-games.md", "A figure in an empty game", "empty2d"),
     ("2d.md", "Your first 2D game", "What to do next"),
     ("../../README.md", "What a game looks like", "Quick start"),
 ]
