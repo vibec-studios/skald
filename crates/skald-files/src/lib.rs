@@ -19,7 +19,7 @@ mod tests;
 pub use format::{BLOCK, Entry, is_pack};
 pub use layer::File;
 pub use manifest::{MANIFEST, Manifest, PackId, own_pack, seal};
-pub use names::{check_name, place, stays, within};
+pub use names::{check_name, lent, place, reach, stays, within};
 pub use pack::{Bytes, Pack};
 pub use packs::Packs;
 pub use release::RELEASE;

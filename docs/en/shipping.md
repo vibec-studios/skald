@@ -327,6 +327,7 @@ The prepared files in `cache/` stay, so a build after a small change is much sho
 | What you see | Why | What to do |
 |---|---|---|
 | `Fix these errors first:` | The check found something | The list below it is that of `skald check`, with file and line |
+| `A finished game brings its own files along, but these are links that lead out of the folder of the game: …` | Models, textures or sounds [lie elsewhere](scripting.md#large-files-elsewhere), which is fine only while you make the game | Copy the files themselves into the game |
 | `The folder … cannot be created. Choose one you may write into with --out` | No right to write there | `skald build --out D:/release` |
 | `… contains other files, nothing was deleted. Choose another folder with --out` | The folder is no build, or somebody put it together by hand | Another folder, or empty this one yourself |
 | `could not delete …. Is the game running?` | Windows does not delete a running program | Close the game, also in the task manager |

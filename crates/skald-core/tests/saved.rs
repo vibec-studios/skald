@@ -85,6 +85,19 @@ fn a_flat_scene_keeps_its_bodies_and_its_camera() {
     assert_eq!(g.eval("return canvas:free(v2(0, 1), v2(0.5, 0.5)), world:find('box').pos.x").unwrap(), "true 6");
 }
 #[test]
+fn a_lamp_survives_the_way_of_a_save_through_the_steps_of_migrate() {
+    let scene = "[[entity]]\nname = \"lamp\"\nlight = { power = 5 }\n";
+    let a = game("stand_lamp", &[("scenes/s.toml", scene), ("scripts/s.luau", "")]);
+    let mut g = Game::new(&a, "s", Default::default()).unwrap();
+    g.eval("world:find('lamp'):light{ range = 7, fog = 0.5 }; _saves.write('one')").unwrap();
+    for load in ["_saves.load('one')", "local _, data = _saves.read('one'); data.gold = 3; _saves.load('one', data)"] {
+        g.eval("world:find('lamp'):light{ range = 30, fog = 1 }").unwrap();
+        g.eval(load).unwrap();
+        run(&mut g, &a, 3);
+        assert_eq!(g.eval("local l = world:find('lamp'):light() return l.range, l.fog").unwrap(), "7 0.5", "{load}");
+    }
+}
+#[test]
 fn doors_stay_open_and_locked() {
     let door = |n: &str, x: u32| {
         format!(

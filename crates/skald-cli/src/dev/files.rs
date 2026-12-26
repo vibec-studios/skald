@@ -85,6 +85,9 @@ impl Files {
         for dir in named.iter().filter(|d| d.is_dir()) {
             w.watch(dir, RecursiveMode::Recursive)?;
         }
+        for dir in skald_core::files::lent(&game).iter().map(|n| game.join(n)).filter(|d| d.is_dir()) {
+            w.watch(&dir, RecursiveMode::Recursive)?;
+        }
         w.watch(&root.engine("shaders"), RecursiveMode::NonRecursive)?;
         for d in ["models", "textures", "sounds", "motions"].iter().filter(|_| !root.is_single()) {
             let d = root.join("cache/art").join(d);

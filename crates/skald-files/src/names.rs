@@ -1,7 +1,10 @@
 use std::{
+    fs::DirEntry,
     io::{Error, ErrorKind, Result},
     path::{Path, PathBuf},
 };
+
+const LENT: [&str; 6] = ["models", "motions", "skies", "sounds", "textures", "volumes"];
 
 pub fn check_name(name: &str) -> Result<()> {
     let climbs = |part: &str| part.matches('.').count() > 1 && part.chars().all(|c| c == '.' || c == ' ');
@@ -44,6 +47,34 @@ pub fn stays(dir: &Path, path: &Path) -> bool {
     }
     true
 }
+fn may_be_a_link(name: &str) -> bool {
+    LENT.contains(&name.split('/').next().unwrap_or_default()) || name.ends_with(".hgt") && !name.contains('/')
+}
+pub fn reach(game: &Path, name: &str) -> Result<PathBuf> {
+    check_name(name)?;
+    if may_be_a_link(name) { Ok(game.join(name)) } else { within(game, name) }
+}
+pub fn lent(game: &Path) -> Vec<String> {
+    let mut out = vec![];
+    for e in std::fs::read_dir(game).into_iter().flatten().flatten() {
+        let name = e.file_name().to_string_lossy().into_owned();
+        if may_be_a_link(&name) {
+            leading_out(game, &e, name, &mut out);
+        }
+    }
+    out.sort();
+    out
+}
+fn leading_out(game: &Path, e: &DirEntry, name: String, out: &mut Vec<String>) {
+    let Ok(kind) = e.file_type() else { return };
+    if kind.is_symlink() {
+        out.extend((!stays(game, &e.path())).then_some(name));
+    } else if kind.is_dir() {
+        for e in std::fs::read_dir(e.path()).into_iter().flatten().flatten() {
+            leading_out(game, &e, format!("{name}/{}", e.file_name().to_string_lossy()), out);
+        }
+    }
+}
 fn ends_inside((path, dir): (PathBuf, PathBuf)) -> bool {
     path.starts_with(dir)
 }
@@ -57,6 +88,7 @@ fn refused(why: String) -> Error {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::exists;
     use std::fs;
 
     fn folder(name: &str) -> PathBuf {
@@ -135,6 +167,24 @@ mod tests {
         assert!(within(&game, "again/a.toml").is_ok() && within(&game, "scripts/a.toml").is_ok());
         link(&game, &d.join("shared"));
         assert!(within(&d.join("shared"), "scripts/a.toml").is_ok());
+        fs::remove_dir_all(d).ok();
+    }
+    #[test]
+    fn models_and_sounds_of_a_game_may_be_links() {
+        let d = folder("lent");
+        let (game, other) = (d.join("game"), d.join("other"));
+        fs::create_dir_all(game.join("sounds")).unwrap();
+        assert!(lent(&game).is_empty());
+        link(&other, &game.join("models"));
+        link(&other, &game.join("sounds").join("steps"));
+        link(&other, &game.join("scenes"));
+        link(&game.join("scripts"), &game.join("textures"));
+        assert!(reach(&game, "models/notes.toml").is_ok_and(exists));
+        assert!(reach(&game, "models/../scenes/notes.toml").is_err());
+        assert!(reach(&game, "scenes/notes.toml").unwrap_err().to_string().contains("a link that leads out of"));
+        assert!(reach(&game, "scenes/far.hgt").is_err() && reach(&game, "far.hgt").is_ok());
+        assert!(within(&game, "models/notes.toml").is_err());
+        assert_eq!(lent(&game), ["models", "sounds/steps"]);
         fs::remove_dir_all(d).ok();
     }
 }

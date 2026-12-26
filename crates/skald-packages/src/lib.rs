@@ -156,15 +156,13 @@ impl Packages {
     }
     pub fn raw(&self, rel: &str) -> Option<PathBuf> {
         files::check_name(rel).ok()?;
-        let packs = self.dirs().filter(|_| !is_hidden(Path::new(rel)));
-        let mut all = std::iter::once(self.game.as_path()).chain(packs).map(|d| (d, d.join(rel)));
-        all.find(|(d, p)| files::exists(p) && files::stays(d, p)).map(|f| f.1)
+        let own = files::reach(&self.game, rel).ok().filter(|p| files::exists(p));
+        let mut packs = self.dirs().filter(|_| !is_hidden(Path::new(rel))).map(|d| (d, d.join(rel)));
+        own.or_else(|| packs.find(|(d, p)| files::exists(p) && files::stays(d, p)).map(|f| f.1))
     }
     pub fn allows(&self, rel: &str) -> std::io::Result<()> {
-        self.places().try_for_each(|d| files::within(d, rel).map(drop))
-    }
-    pub fn places(&self) -> impl Iterator<Item = &Path> {
-        std::iter::once(self.game.as_path()).chain(self.dirs())
+        files::reach(&self.game, rel)?;
+        self.dirs().try_for_each(|d| files::within(d, rel).map(drop))
     }
     pub fn list(&self, dir: &str, ext: &str) -> Vec<String> {
         let names = |all: Vec<PathBuf>| {
