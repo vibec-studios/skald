@@ -8,6 +8,7 @@ pub(super) const GROOM: u32 = 1 << 15;
 pub(super) const SECOND: u32 = 4;
 pub(super) const UV_A: u32 = 1;
 pub(super) const RICH: u32 = 1 << 16;
+pub(super) const METRES: u32 = 1 << 17;
 pub(super) const UV_B: u32 = 2;
 pub(super) const TERRAIN: u32 = 16;
 
@@ -67,6 +68,7 @@ pub(super) fn flags(name: &str, d: &MaterialDesc) -> Result<u32> {
         (d.fabric.is_some(), FABRIC),
         (d.shader.is_some(), OWN),
         (d.grain, 1024),
+        (d.metres, METRES),
         (d.evergreen, 8192),
     ] {
         flags |= if on { f } else { 0 };
@@ -138,6 +140,11 @@ pub(super) fn wear(d: &MaterialDesc) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_a_surface_that_asks_for_it_keeps_its_size_in_metres() {
+        let of = |metres| flags("wall", &MaterialDesc { metres, ..Default::default() }).unwrap() & METRES;
+        assert_eq!([of(false), of(true)], [0, METRES]);
+    }
     #[test]
     fn only_terrain_ages_unless_told_otherwise() {
         let of = |special: &str, w| wear(&MaterialDesc { special: special.into(), wear: w, ..Default::default() });

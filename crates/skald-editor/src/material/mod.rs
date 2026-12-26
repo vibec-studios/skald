@@ -72,7 +72,7 @@ fn create(cx: &mut Cx, name: &str, copy: bool) {
     let old = cx.ed.material.thing.filter(|_| copy);
     let set = cx.ed.library.names(AssetKind::Texture).find(|n| *n == "rock").map(String::from);
     let set = set.or_else(|| cx.ed.library.names(AssetKind::Texture).next().map(String::from));
-    let new = json!({ "a": { "set": set.unwrap_or("snow_packed".into()) } });
+    let new = json!({ "a": { "set": set.unwrap_or("snow_packed".into()) }, "metres": true });
     let done = cx.ed.edit(&format!("New material {name}"), |p| {
         let v = old.and_then(|o| p.values(o).cloned()).unwrap_or(new);
         let file = old.and_then(|o| p.info(o)).map_or("materials.toml".into(), |i| i.file.to_string());

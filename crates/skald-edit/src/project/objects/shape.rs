@@ -20,7 +20,7 @@ impl Project {
             return Ok(());
         }
         self.open_or_create("materials.toml")?;
-        let look = json!({ "a": { "set": forms::MATERIAL, "size": 1.0 } });
+        let look = json!({ "a": { "set": forms::MATERIAL, "size": 1.0 }, "metres": true });
         self.add_table("materials.toml", forms::MATERIAL, false, look).map(drop)
     }
     pub(crate) fn add_shape(&mut self, stage: &Stage, kind: &str, mut new: New, dry: bool) -> Result<String> {

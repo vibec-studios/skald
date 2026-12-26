@@ -37,6 +37,14 @@ struct Work {
     float snowed;
 };
 
+float3 stretch(InstanceView i) {
+    return max(float3(length(float3(i.m0.x, i.m1.x, i.m2.x)), length(float3(i.m0.y, i.m1.y, i.m2.y)),
+        length(float3(i.m0.z, i.m1.z, i.m2.z))), 1e-4);
+}
+float3 stretch(Work w) {
+    return (w.m.flags & M_METRES) != 0 && !given(w.i.skinned) ? stretch(w.i) : 1;
+}
+
 struct GOut {
     float4 albedo;
     float4 normal;

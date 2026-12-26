@@ -116,7 +116,13 @@ Point patch_corner(Shard q, int2 g, out float3 w, out float3 wp) {
         float foot = dist / q.f->lod_px;
         if ((q.mt->flags & M_TERRAIN) != 0)
             lift *= ground_height(q.f, q.mt, w - q.f->origin, up, color, foot);
-        else
+        else if ((q.mt->flags & M_METRES) != 0 && !given(q.i->skinned)) {
+            float3 s = stretch(q.i);
+            Point even = o;
+            even.pos *= s;
+            even.normal /= s;
+            lift *= object_height(q.mt, even, color, foot);
+        } else
             lift *= object_height(q.mt, o, color, foot / q.i->scale) * q.i->scale;
         w += up * lift;
         wp += up * lift;

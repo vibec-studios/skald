@@ -17,8 +17,9 @@ struct StackLayer {
 
 float term_value(uint b, float size, Work w, VOut v, float height) {
     if (b == 4) {
-        float foot = max(length(w.lx), length(w.ly)) * size;
-        return fbm_seen(v.local * size + w.i.variation * 37, 4, foot) / .94;
+        float3 k = stretch(w);
+        float foot = max(length(w.lx * k), length(w.ly * k)) * size;
+        return fbm_seen(v.local * k * size + w.i.variation * 37, 4, foot) / .94;
     }
     float x = w.i.variation;
     if (b == 0) x = height;

@@ -785,6 +785,7 @@ snow = 0.0
 | `groom` | – | Lets single hairs grow on the skin of figures: coat, head, beard, stubble. See [Hair and fur](hair.md) |
 | `skin` | – | Pores, fine lines, uneven blood and sweat, with `special = "skin"`. See [Skin](faces.md#skin) |
 | `grain` | false | Wood grain runs along each beam. Needs a direction in the UVs, which `art/woodgrain.py` computes. |
+| `metres` | false | The surface keeps its size in metres on a thing that is made longer, wider or higher with `scale`: a wall of ten metres has more bricks, not longer ones. New materials from stock, from [Poly Haven](free-assets.md) and of the [simple shapes](editor.md#simple-shapes) have it. It does nothing where the surface uses the UVs of the model, and for figures |
 | `wear` | automatic | 0–1: dirt in corners, water streaks, rubbed edges, stains. On `terrain`, where it is 1 if not set: patches of old snow, ridges of hard crust and glazed ice, or old and fresh earth. 0 = everywhere the same |
 | `folds` | automatic | Wrinkles in cloth, 0 = none |
 | `moss` | 0 | 0–1: moss in joints and on ledges, and lichen on open stone. On terrain it grows on the rock. Its texture comes with the engine. Visible up to about 160 m. |
