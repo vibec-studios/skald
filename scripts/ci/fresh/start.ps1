@@ -22,13 +22,15 @@ function Find-Setup($name) {
         $sum = "sha256:$((Get-FileHash $file).Hash.ToLower())"
         return @{ url = ([uri]$file.FullName).AbsoluteUri; sum = $sum }
     }
-    $all = (gh release view $name --repo skaldengine/hub --json assets | ConvertFrom-Json).assets
+    $tag = @($name | Where-Object { $_ -ne 'latest' })
+    $all = (gh release view @tag --repo skaldengine/hub --json assets | ConvertFrom-Json).assets
     $file = $all | Where-Object name -Like '*-windows-x86_64-setup.exe'
     @{ url = $file.url; sum = $file.digest }
 }
 $plan = @{ setup = Find-Setup $env:HUB; old = $env:OLD.TrimStart('v'); new = $env:NEW.TrimStart('v') }
 if ($env:BEFORE) {
     $plan.over = $plan.setup
+    $plan.itself = $env:HUB -eq 'latest'
     $plan.setup = Find-Setup $env:BEFORE
 }
 $plan | ConvertTo-Json | Set-Content "$place\plan.json" -Encoding utf8

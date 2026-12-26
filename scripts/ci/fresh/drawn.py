@@ -1,12 +1,13 @@
 import json
 import os
-import shutil
 import subprocess
 
 import screen
+from hub import drawn_hub
 from making import finished, opens
 from over import nobody_waits
-from tell import HERE, OUT, run
+from screen import press
+from tell import HERE, OUT
 
 LIFT = "Bring the game up to date"
 
@@ -17,11 +18,6 @@ def card():
     told["ICD"]["library_path"] = str(HERE / "mesa/vulkan_lvp.dll")
     file.write_text(json.dumps(told), "utf8")
     return {"VK_DRIVER_FILES": str(file), "VK_ICD_FILENAMES": str(file)}
-
-
-def press(name, *more, seconds=120):
-    call = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", HERE / "press.ps1"]
-    return run(*call, "-Window", "Skald", "-Name", name, "-Seconds", seconds, *more, limit=seconds + 60)
 
 
 def lift_in_a_window(t):
@@ -51,21 +47,12 @@ def lift_in_a_window(t):
 
 
 def window_of_the_hub(t):
-    names = ("opengl32.dll", "libgallium_wgl.dll")
-    for name in names:
-        shutil.copy(HERE / "mesa" / name, t.app)
-    with open(OUT / "hub_window.txt", "wb") as log:
-        more = os.environ | {"GALLIUM_DRIVER": "llvmpipe"}
-        process = subprocess.Popen([t.app / "skald-hub-app.exe"], stdout=log, stderr=log, env=more)
-    shown = press("New project", "-Look", seconds=40)
-    screen.picture("hub_drawn")
-    seen = [w.words()[:300] for w in screen.windows() if w.who == process.pid]
-    more = f"{shown.last}. Its windows: {seen}. Its end: {process.poll()}"
-    t.r.check(shown.good, "The window of the Hub shows the projects", more)
-    process.kill()
-    process.wait()
-    for name in names:
-        (t.app / name).unlink()
+    with drawn_hub(t) as process:
+        shown = press("New project", "-Look", seconds=40)
+        screen.picture("hub_drawn")
+        seen = [w.words()[:300] for w in screen.windows() if w.who == process.pid]
+        more = f"{shown.last}. Its windows: {seen}. Its end: {process.poll()}"
+        t.r.check(shown.good, "The window of the Hub shows the projects", more)
 
 
 def windows(t):

@@ -1,13 +1,15 @@
 import hashlib
 import os
+import shutil
 import subprocess
 import time
 import urllib.request
 import winreg
+from contextlib import contextmanager
 from pathlib import Path
 
 import screen
-from tell import run
+from tell import HERE, OUT, run
 
 PAGES = ("OK", "Next", "Install", "Finish")
 
@@ -60,6 +62,29 @@ def entries():
             return [rf"HKCU\{place}\{winreg.EnumKey(key, i)}" for i in range(winreg.QueryInfoKey(key)[0])]
     except FileNotFoundError:
         return []
+
+
+def listed():
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, entries()[0].removeprefix("HKCU\\")) as key:
+        return winreg.QueryValueEx(key, "DisplayVersion")[0]
+
+
+@contextmanager
+def drawn_hub(t):
+    names = ("opengl32.dll", "libgallium_wgl.dll")
+    for name in names:
+        shutil.copy(HERE / "mesa" / name, t.app)
+    with open(OUT / "hub_window.txt", "ab") as log:
+        more = os.environ | {"GALLIUM_DRIVER": "llvmpipe"}
+        process = subprocess.Popen([t.app / "skald-hub-app.exe"], stdout=log, stderr=log, env=more)
+    try:
+        yield process
+    finally:
+        subprocess.run(["taskkill", "/IM", "skald-hub-app.exe", "/F"], capture_output=True)
+        process.wait(30)
+        time.sleep(1)
+        for name in names:
+            (t.app / name).unlink()
 
 
 def wizard(r, process, name):

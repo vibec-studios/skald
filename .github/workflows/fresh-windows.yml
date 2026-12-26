@@ -23,7 +23,7 @@ concurrency:
   group: fresh-windows-${{ github.ref }}
   cancel-in-progress: true
 env:
-  HUB: ${{ inputs.hub || 'run:51963776569' }}
+  HUB: ${{ inputs.hub || 'latest' }}
   BEFORE: ${{ inputs.before || (github.event_name == 'push' && 'v0.1.1' || '') }}
   OLD: ${{ inputs.old || 'v0.2.2' }}
   NEW: ${{ inputs.new || 'nightly' }}
