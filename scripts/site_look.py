@@ -21,6 +21,7 @@ SIZES = {"desktop": (1440, 900), "phone": (390, 844)}
 SHOWN = ("index", "docs/getting-started", "docs/first-game-editor", "docs/editor", "docs/browser", "404")
 SPEEDS = {"fast": None, "phone on slow 4G": (1.6e6 / 8, 150)}
 NO_FILMS = ("webkit",)
+TALLEST = 15000
 TIMES = """() => new Promise((done) => {
   const seen = { largest: 0, moved: 0 };
   const watch = (type, act) =>
@@ -93,6 +94,7 @@ def scroll(page):
       }
       const late = [...document.images].filter((i) => !i.complete);
       await Promise.race([Promise.all(late.map((i) => new Promise((r) => (i.onload = i.onerror = r)))), pause(20000)]);
+      await Promise.race([Promise.allSettled([...document.images].map((i) => i.decode())), pause(10000)]);
       scrollTo({ top: 0, behavior: "instant" });
     }""")
 
@@ -167,7 +169,9 @@ def look(name, scheme, size, pages, home, out):
             wrong += page.evaluate(MEASURE)
             if path in SHOWN:
                 shot = out / f"{path.rsplit('/', 1)[-1]}-{size}-{scheme}-{name}.jpg"
-                page.screenshot(path=shot, full_page=True, type="jpeg", quality=70)
+                tall = min(TALLEST, page.evaluate("document.documentElement.scrollHeight"))
+                part = {"x": 0, "y": 0, "width": view["width"], "height": tall}
+                page.screenshot(path=shot, full_page=True, clip=part, type="jpeg", quality=70)
             if path == "index" and scheme == "light":
                 seen = ", ".join(films(page, name, wrong)) or "no films"
                 told.append(f"{name} {browser.version}, {size}: {seen}")
@@ -176,6 +180,13 @@ def look(name, scheme, size, pages, home, out):
             page.close()
         browser.close()
     return problems, told
+
+
+def outcome(job):
+    try:
+        return job.result()
+    except Exception as e:
+        return [f"the look ended early: {str(e).splitlines()[0]}"], []
 
 
 def measure(home):
@@ -230,7 +241,7 @@ def main():
     with concurrent.futures.ProcessPoolExecutor() as many:
         jobs = [many.submit(look, *r, home, o.out) for r in rounds(o.browsers, pages)]
         count, problems = outside(home, pages)
-        parts = [j.result() for j in jobs]
+        parts = [outcome(j) for j in jobs]
         rows = many.submit(measure, home).result() if "chromium" in o.browsers else []
     text = ["# The website in real browsers", "", f"{len(pages)} pages, {count} links to other sites.", ""]
     for bad, told in parts:

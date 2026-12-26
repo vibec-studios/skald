@@ -14,7 +14,7 @@ It reads and writes the same text files as everybody else, see [Working beside o
 
 ## Your first game, step by step
 
-From a double click to a finished game, without a command line.
+From a double click to a finished game, without a command line, in five short steps. [Your first game in the editor](first-game-editor.md) takes about twenty minutes and shows every step in a picture: walls, coins, a door, a display and a mistake to find.
 
 ### 1. Create a project
 

@@ -233,3 +233,11 @@ fn everything_that_can_be_clicked_has_a_name() {
 fn a_small_game_is_made_by_clicks_from_the_first_window_to_the_last_check() {
     Project::cellar("first_game").run("first_game.json", &["--projects", "--size", "1366x768"]);
 }
+#[test]
+fn the_guide_to_the_first_game_shows_what_the_clicks_type() {
+    let page = include_str!("../../../docs/en/first-game-editor.md");
+    let steps: Vec<serde_json::Value> = serde_json::from_str(include_str!("elements/first_game.json")).unwrap();
+    let typed = steps.iter().filter_map(|s| s["type"].as_str()).filter(|t| t.contains('\n'));
+    let missing: Vec<_> = typed.filter(|t| !page.contains(t.trim_end())).collect();
+    assert!(missing.is_empty(), "docs/en/first-game-editor.md does not show this script:\n{}", missing.join("\n"));
+}

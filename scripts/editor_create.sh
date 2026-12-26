@@ -23,9 +23,4 @@ while [ $# -ge 2 ]; do
   done
   shift 2
 done
-rm -rf first && mkdir first
-(cd first && "$skald" edit --mute --projects --script "$from/../../elements/first_game.json" --size 1366x768) || bad=1
-for picture in first/cache/editor/test/*.png; do
-  [ -e "$picture" ] && mv "$picture" "$out/"
-done
 [ -z "$bad" ]

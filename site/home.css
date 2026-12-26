@@ -50,6 +50,7 @@ figcaption button.stopped::before { background: currentColor; clip-path: polygon
 .play figure > a { display: block; }
 
 .beside { display: grid; gap: 2.5rem clamp(2rem, 5vw, 5rem); align-items: center; }
+.beside > * { min-width: 0; }
 .beside h2 + p { margin: 1.25rem 0 1.75rem; }
 .beside .note { margin-top: 1rem; }
 
