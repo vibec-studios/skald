@@ -40,6 +40,16 @@ Others work around these on Intel under Windows, and the simple way uses none of
 
 A crash is described without a dump: `crates/skald-gpu/src/fault.rs` names module and offset and walks up the stack. The struct for `MiniDumpWriteDump` is packed to 4 bytes; without that every `crash.dmp` is empty.
 
+## What Vulkan in the processor gets wrong
+
+llvmpipe of Mesa, read in the source of 26.3.3 and met in `skald shot` on GitHub:
+
+| What | What happens | What is done instead | Where |
+|---|---|---|---|
+| A value is read through an address that is the same for all pixels, in a branch that is not taken: `sea ? l->ocean->height : 0` | Crash if the address is 0. `visit_load_global` in `lp_bld_nir_soa.c` reads without asking who is active, short branches are carried out without a jump, and so is the rest of a loop after its last turn, also `for (i = 0; i < n; i++) list[i]` with `n` = 0 | No address is 0. An empty list is one empty entry with a count of 0, something missing is an empty block with a number beside it that says so: `moves` for moving water, `sea` for the open sea | `frame/water/swash.rs`, `water_live.slang`, `water_types.slang` |
+
+An address that differs from pixel to pixel is safe there, so most shaders never met this. `scripts/ci/draw_water.py` draws every kind of water that way, see `water.yml`. An Arc A750 drew a lake from below without a crash and without a message of the validation layer. But a driver may read ahead as well, see the row about `never_null` above.
+
 ## Shader compiling
 
 - **Large compute steps ask for 8 lanes** on Intel. The driver compiles each for 8, 16 and 32, and takes the 8 in the end because the registers do not suffice (with 16 the frame takes twice as long). Asking for 8 at once saves a third of the time. Small steps are often faster when wide, so the driver decides there. `pipeline/build.rs`

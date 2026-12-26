@@ -1,6 +1,7 @@
 use super::{
     Told,
     list::*,
+    marks::is_mark,
     note,
     place::{Place, Script},
 };
@@ -105,19 +106,23 @@ fn turned(script: &Script, i: usize, told: &Told) -> Turned {
     if let Some(new) = named(place, said, script, i, told) {
         return Turned::New(inner, new);
     }
-    let other = match place {
+    let other = elsewhere(place) || new(MARKS, said).is_some() && is_mark(script, i);
+    if other { Turned::Same } else { note(said, told).map_or(Turned::Same, Turned::Unclear) }
+}
+pub fn elsewhere(place: Place) -> bool {
+    match place {
         Place::Given(key) | Place::Listed(key) => OTHER_KEYS.contains(&key),
         Place::Called(object, name, _) => matches!(name, "require" | "play") && object != "audio",
         _ => false,
-    };
-    if other { Turned::Same } else { note(said, told).map_or(Turned::Same, Turned::Unclear) }
+    }
 }
 fn named(place: Place, said: &str, script: &Script, i: usize, told: &Told) -> Option<String> {
     use Place::*;
     if said == HAND.0 {
         return Some(HAND.1.into());
     }
-    if let Some(mark) = said.strip_prefix("clip:").filter(|_| told.fights) {
+    let renames = told.fights && !told.both;
+    if let Some(mark) = said.strip_prefix("clip:").filter(|_| renames) {
         return new(MARKS, mark).map(|new| format!("clip:{new}"));
     }
     if let Some(front) = said.strip_suffix(WEAPON.0) {
@@ -129,7 +134,7 @@ fn named(place: Place, said: &str, script: &Script, i: usize, told: &Told) -> Op
     }
     let word = match place {
         Given("ease") | Compared("ease") => new(EASE, said),
-        Given("until") | Compared("name") if told.fights => new(MARKS, said),
+        _ if renames && is_mark(script, i) => new(MARKS, said),
         Given("kind" | "effect" | "fx") | Listed("effect" | "fx") | Called("fx", _, 0) => new(EFFECTS, said),
         _ => None,
     };

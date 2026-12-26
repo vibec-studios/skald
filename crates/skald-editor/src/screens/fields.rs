@@ -90,7 +90,7 @@ fn of_block(ui: &mut Ui, cx: &mut Cx, b: &Block) {
     title(ui, head::sign(b.kind), head::title(b.kind), b.kind.help());
     line(ui, "name", "What scripts and the keyboard know it by", false, |ui| {
         if let Some(new) = text::line(ui, b.last(), true) {
-            deeds::rename(cx, &new);
+            deeds::rename(cx, &b.name, &new);
         }
         false
     });

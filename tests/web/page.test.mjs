@@ -225,6 +225,23 @@ test("a browser that cannot show the game says what to do", async () => {
   assert.match(await said(true), /no WebGPU\. Update the browser, or open this page in a current Chrome or Edge/);
   assert.match(await said(true, { requestAdapter: async () => null }), /graphics acceleration/);
   assert.equal(await said(true, { requestAdapter: async () => ({}) }), "");
+  const seen = async (agent, gpu, touches = 0) => {
+    [navigator.userAgent, navigator.maxTouchPoints] = [agent, touches];
+    return said(true, gpu);
+  };
+  const phone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)";
+  assert.match(await seen(`${phone} Version/18.7 Mobile/15E148 Safari/604.1`), /no WebGPU\. On an iPhone.*iOS 26/);
+  assert.match(await seen(`${phone} CriOS/143.0.0.0 Mobile/15E148 Safari/604.1`), /Another browser on the same/);
+  const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)";
+  assert.match(await seen(`${mac} Version/18.6 Safari/605.1.15`), /macOS 26/);
+  assert.match(await seen(`${mac} Version/18.6 Safari/605.1.15`, undefined, 5), /iPad/);
+  assert.match(await seen(`${mac} Chrome/112.0.0.0 Safari/537.36`), /Update the browser/);
+  assert.match(await seen(phone, { requestAdapter: async () => null }), /does not let the game draw/);
+  const real = WebAssembly.validate;
+  WebAssembly.validate = () => false;
+  assert.match(await seen(phone, { requestAdapter: async () => ({}) }), /too old for the game\. On an iPhone/);
+  WebAssembly.validate = real;
+  await seen("", undefined);
   assert.match(plain(new WebAssembly.CompileError("x")), /cannot read the program of the game \(x\)\. Update/);
   assert.equal(plain(new Error("y")), "y");
 });

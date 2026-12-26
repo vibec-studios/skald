@@ -10,6 +10,7 @@ use super::{
     traverse,
 };
 use crate::{
+    FLAT,
     assets::Height,
     world::{Goto, Seam, World},
 };
@@ -72,11 +73,14 @@ impl UserData for WorldU {
     }
     fn add_methods<M: UserDataMethods<Self>>(m: &mut M) {
         things(m);
-        super::guide::pairs(m);
         places(m);
         super::shade::world(m);
         physics::world(m);
-        super::fire::world(m);
+        if FLAT {
+            super::absent::world(m);
+        } else {
+            solid(m);
+        }
         m.add_method("mood", |lua, _, (n, secs): (Option<String>, Option<f32>)| {
             attempt(lua, |w| w.set_mood(n.as_deref().unwrap_or(""), secs.unwrap_or(0.0)).map_err(err))
         });
@@ -144,6 +148,12 @@ fn places<M: UserDataMethods<WorldU>>(m: &mut M) {
     m.add_method("ground", |lua, _, (x, z, y): (f32, f32, Option<f32>)| {
         with(lua, |w| y.map_or_else(|| w.ground(x, z), |y| w.below(x, z, y).y))
     });
+    m.add_method("ray", ray);
+}
+fn solid<M: UserDataMethods<WorldU>>(m: &mut M) {
+    super::guide::pairs(m);
+    super::fire::world(m);
+    physics::solid(m);
     super::water::places(m);
     super::shoot::methods(m);
     m.add_method("track", |lua, _, ()| super::car::track(lua));
@@ -164,22 +174,23 @@ fn places<M: UserDataMethods<WorldU>>(m: &mut M) {
     m.add_method("ripple", |lua, _, (at, size, power): (V3, Option<f32>, Option<f32>)| {
         with(lua, |w| w.drops.push([at.0.x, at.0.z, size.unwrap_or(0.3), -0.05 * power.unwrap_or(1.0)]))
     });
-    m.add_method("ray", |lua, _, (from, dir, max, o): (V3, V3, f32, Option<Value>)| {
-        let table = match o {
-            Some(Value::UserData(u)) => Some(lua.create_table_from([("ignore", u)])?),
-            Some(Value::Table(t)) => Some(t),
-            None | Some(Value::Nil) => None,
-            _ => return bad("world:ray: the fourth value is an entity to ignore or a table of options"),
-        };
-        let (sight, soil) = physics::sight(table)?;
-        if with(lua, |w| w.is_flat())? {
-            return super::flat_map::ray(lua, from, dir, max, sight.ignore);
-        }
-        let cast = |w: &mut World| {
-            let ground = w.height.as_deref().unwrap_or(Height::flat());
-            w.phys.look(from.0, dir.0, max, Some(ground).filter(|_| soil), &sight)
-        };
-        let h = with(lua, cast)?;
-        h.map(|h| physics::hit_table(lua, h)).transpose()
-    });
+}
+type Beam = (V3, V3, f32, Option<Value>);
+fn ray(lua: &Lua, _: &WorldU, (from, dir, max, o): Beam) -> R<Option<Table>> {
+    let table = match o {
+        Some(Value::UserData(u)) => Some(lua.create_table_from([("ignore", u)])?),
+        Some(Value::Table(t)) => Some(t),
+        None | Some(Value::Nil) => None,
+        _ => return bad("world:ray: the fourth value is an entity to ignore or a table of options"),
+    };
+    let (sight, soil) = physics::sight(table)?;
+    if with(lua, |w| w.is_flat())? {
+        return super::flat_map::ray(lua, from, dir, max, sight.ignore);
+    }
+    let cast = |w: &mut World| {
+        let ground = w.height.as_deref().unwrap_or(Height::flat());
+        w.phys.look(from.0, dir.0, max, Some(ground).filter(|_| soil), &sight)
+    };
+    let h = with(lua, cast)?;
+    h.map(|h| physics::hit_table(lua, h)).transpose()
 }

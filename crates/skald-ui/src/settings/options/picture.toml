@@ -23,6 +23,7 @@ preview = "brightness"
 
 [[option]]
 key = "picture.fov"
+part = "3d"
 label = { en = "Field of view", de = "Sichtfeld" }
 help = { en = "Added to what the camera of the game chooses.", de = "Kommt zu dem dazu, was die Kamera des Spiels wählt." }
 range = [-10, 25]
@@ -33,6 +34,7 @@ default = 0
 
 [[option]]
 key = "picture.motion_blur"
+part = "3d"
 label = { en = "Motion blur", de = "Bewegungsunschärfe" }
 help = { en = "How long the shutter stays open, for the camera and for every moving thing. 50 % is the look of film.", de = "Wie lange die Blende offen bleibt, für die Kamera und alles, was sich bewegt. 50 % sieht aus wie im Film." }
 range = [0, 100]
@@ -45,6 +47,7 @@ gpu = 1
 
 [[option]]
 key = "picture.depth_of_field"
+part = "3d"
 label = { en = "Depth of field", de = "Tiefenschärfe" }
 help = { en = "What the camera does not look at becomes blurred.", de = "Was die Kamera nicht ansieht, wird unscharf." }
 default = true
@@ -93,6 +96,7 @@ help = { en = "The picture darkens towards its corners.", de = "Das Bild wird zu
 
 [[option]]
 key = "picture.sharpness"
+part = "3d"
 label = { en = "Sharpening", de = "Schärfen" }
 help = { en = "Makes up for the softness of a low render resolution.", de = "Gleicht aus, dass eine kleine Renderauflösung weich aussieht." }
 range = [0, 200]
@@ -103,6 +107,7 @@ default = 100
 
 [[option]]
 key = "picture.hdr"
+part = "desktop"
 label = "HDR"
 help = { en = "Brighter highlights on a screen that can show them. The operating system must have HDR switched on.", de = "Hellere Lichter auf einem Bildschirm, der sie zeigen kann. Im Betriebssystem muss HDR eingeschaltet sein." }
 default = false
@@ -110,6 +115,7 @@ needs = "hdr"
 
 [[option]]
 key = "picture.hdr_peak"
+part = "desktop"
 label = { en = "HDR peak brightness", de = "HDR-Spitzenhelligkeit" }
 help = { en = "The brightest your screen can get, see its manual.", de = "So hell kann dein Bildschirm höchstens werden, siehe seine Anleitung." }
 range = [400, 4000]
@@ -121,6 +127,7 @@ when = { "picture.hdr" = true }
 
 [[option]]
 key = "picture.hdr_paper"
+part = "desktop"
 label = { en = "HDR paper white", de = "HDR-Papierweiß" }
 help = { en = "Brightness of texts and of ordinary daylight.", de = "Helligkeit von Schrift und gewöhnlichem Tageslicht." }
 range = [80, 400]
