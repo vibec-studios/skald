@@ -56,6 +56,7 @@ logic.add("xp", V.gain)
 local U = require("skald/ui")
 local M = require("skald/motion")
 local last, up = -99, nil
+local EDGE = 0.07
 on("xp", function(e) if e.whose == "" then last = M.now end end)
 on("level", function(e) if e.whose == "" then up = { at = M.now, level = e.level, text = e.text } end end)
 on_draw(function()
@@ -68,21 +69,24 @@ on_draw(function()
         local k = M.spring("level.share", V.share(), 7)
         ui:rect(x, y, w, 5, { 0, 0, 0, 0.5 * a }, 2.5)
         if k > 0.005 then ui:rect(x, y, math.max(w * k, 5), 5, { C.accent[1], C.accent[2], C.accent[3], a }, 2.5) end
-        ui:label(x - 14, y - 7, tostring(V.now()), { style = "small", align = 1, color = C.accent, alpha = a })
+        local o = { style = "small", align = 1, color = C.accent, alpha = a, outline = EDGE }
+        ui:label(x - 14, y - 7, tostring(V.now()), o)
     end
     if up and M.now - up.at < 4.5 then
         local t = M.now - up.at
         local k = smooth(math.min(t / 0.5, (4.5 - t) / 0.7, 1))
         local x = ui.width / 2
         local head = tr("ui.level_up", nil, "Level") .. " " .. up.level
-        local w = ui:label(x, 300, head, { style = "title", align = 0.5, alpha = k, color = C.accent, shadow = 0.9 })
+        local o = { style = "title", align = 0.5, alpha = k, color = C.accent, shadow = 0.9, outline = EDGE }
+        local w = ui:label(x, 300, head, o)
         local r = (w / 2 + 90) * k
         local none = { C.accent[1], C.accent[2], C.accent[3], 0 }
         local full = { C.accent[1], C.accent[2], C.accent[3], 0.8 * k }
         ui:gradient(x - r, 376, r, 1.5, none, full, false)
         ui:gradient(x, 376, r, 1.5, full, none, false)
         if up.text ~= "" then
-            ui:label(x, 394, up.text, { style = "body", size = 20, align = 0.5, alpha = k, shadow = 0.9 })
+            local more = { style = "body", size = 20, align = 0.5, alpha = k, shadow = 0.9, outline = EDGE }
+            ui:label(x, 394, up.text, more)
         end
     end
 end, 25)

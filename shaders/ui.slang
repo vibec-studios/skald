@@ -76,8 +76,12 @@ float4 fs(V v): SV_Target {
         float sh = smoothstep(0, .62, d);
         sh *= sh * i.soft;
         float k = a * i.color.a;
-        float s = sh * (1 - k) * i.color.a;
-        return float4(i.color.rgb * k, k + s) * framed(v, i.frame);
+        float4 c = float4(i.color.rgb * k, k);
+        if (i.edge > 0) {
+            float e = smoothstep(.5 - i.edge - w, .5 - i.edge + w, d + i.param) * i.color2.a * i.color.a;
+            c = over(c, float4(i.color2.rgb * e, e));
+        }
+        return over(c, float4(0, 0, 0, sh * i.color.a)) * framed(v, i.frame);
     }
     if (i.kind == 4) return letter(i, v.q) * framed(v, i.frame);
     if (i.kind == 5) return picture(i, v.q) * framed(v, i.frame);

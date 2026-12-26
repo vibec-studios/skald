@@ -1,3 +1,6 @@
+#[path = "starters.rs"]
+mod starters;
+
 use super::{Editor, Project};
 use serde_json::{Value, json};
 use std::fs::{self, File};

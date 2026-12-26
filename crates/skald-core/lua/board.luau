@@ -3,13 +3,14 @@ local panes = require("skald/panes")
 local B = {}
 B.style = {
     color = { 0.97, 0.97, 0.95, 1 },
-    dim = { 0.97, 0.97, 0.95, 0.6 },
+    dim = { 0.86, 0.87, 0.88, 0.92 },
     accent = { 0.98, 0.76, 0.34, 1 },
     bad = { 0.95, 0.30, 0.24, 1 },
     back = { 0.02, 0.025, 0.035, 0.55 },
     radius = 7,
     margin = 46,
     gap = 12,
+    outline = 0.07,
 }
 local used, stamp = {}, -1
 local banner, notes, pops = {}, {}, {}
@@ -40,7 +41,8 @@ local function place(o, w, h, at)
 end
 B.place = place
 local function text(x, y, t, size, align, color, a)
-    ui:text(x, y + size * 0.36, t, { size = size, align = align, color = fade(color, a or 1), shadow = 0.7 })
+    local o = { size = size, align = align, color = fade(color, a or 1), shadow = 0.8, outline = B.style.outline }
+    ui:text(x, y + size * 0.36, t, o)
 end
 
 function B.bar(k, o)
@@ -80,7 +82,7 @@ function B.count(n, o)
         last[key] = n
     end
     local pop = 1 + 0.3 * M.spring(key, 0, 9, 1)
-    if o.icon then ui:icon(o.icon, x, y, size * 0.95, o.color or s.accent, 0.7) end
+    if o.icon then ui:icon(o.icon, x, y, size * 0.95, o.color or s.accent, 0.8, s.outline) end
     ui:push({ x = 0, y = 0, pivot = { x + icon + 10, y + size / 2 }, scale = pop })
     text(x + icon + 10, y + size / 2, t, size, 0, s.color)
     ui:pop()
@@ -94,7 +96,7 @@ function B.hearts(n, most, o)
         local k = clamp(n - i + 1, 0, 1)
         local full = M.spring(`board.heart{o.key or ""}{o.view or ""}.{i}`, k, 12)
         local px = x + (i - 1) * (size + 6)
-        ui:icon("heart", px, y, size, { 0, 0, 0, 0.45 }, 0.6)
+        ui:icon("heart", px, y, size, { 0, 0, 0, 0.45 }, 0.6, B.style.outline)
         local s = size * (0.55 + 0.45 * full)
         if full < 0.02 then continue end
         ui:icon("heart", px + (size - s) / 2, y + (size - s) / 2, s, fade(o.color or B.style.bad, full))

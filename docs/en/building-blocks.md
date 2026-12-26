@@ -768,7 +768,7 @@ end
 | `board.press(action, text, { size, a })` | One key and what it does now, at the bottom: "E Play again" |
 | `board.note(text, secs, view)` | Short message at the bottom, also once. On a split screen in every picture, or only in `view` |
 
-All in `draw()` take `at`: `"top left"`, `"top"`, `"top right"`, `"center"`, `"bottom left"`, `"bottom"`, `"bottom right"`. Several in one corner stand below each other. `x`, `y` say the place exactly, one of them alone moves it only in that direction, `view = 2` puts it into the second picture of a split screen (without `view` it belongs to the whole screen), and `key` keeps two of the same kind apart. The font follows [`ui.toml`](texts.md#fonts), colours are in `board.style`: `color, dim, accent, bad, back`.
+All in `draw()` take `at`: `"top left"`, `"top"`, `"top right"`, `"center"`, `"bottom left"`, `"bottom"`, `"bottom right"`. Several in one corner stand below each other. `x`, `y` say the place exactly, one of them alone moves it only in that direction, `view = 2` puts it into the second picture of a split screen (without `view` it belongs to the whole screen), and `key` keeps two of the same kind apart. The font follows [`ui.toml`](texts.md#fonts), colours are in `board.style`: `color, dim, accent, bad, back`. Text and icons have a dark edge, so that they can be read on snow as well as at night: `board.style.outline = 0.07`, 0 takes it away.
 
 ```lua
 board.keys({ { "move", "Walk" }, { "look", "Look around" }, { "attack", "Strike" } }, { secs = 14 })

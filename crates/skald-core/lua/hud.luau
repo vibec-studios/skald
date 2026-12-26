@@ -5,6 +5,7 @@ local panes = require("skald/panes")
 local H = { show = { objective = true, toasts = true, compass = true, markers = true, hint = true }, alpha = 1 }
 local marks = Q.marks
 local GOLD = U.color.accent
+local EDGE = 0.07
 local hint = nil
 
 function H.mark(name, m) marks[name] = m end
@@ -59,7 +60,7 @@ local function compass(v, list, a)
         local px, k = at(d[1])
         if k > 0 then
             local o = { style = "caption", size = 14, align = 0.5, spacing = 0, alpha = k * a }
-            o.color = { 1, 0.97, 0.9, 1 }
+            o.color, o.outline = { 1, 0.97, 0.9, 1 }, EDGE
             ui:label(px, y - 4, d[2](), o)
         end
     end
@@ -67,7 +68,7 @@ local function compass(v, list, a)
         local deg = -yaw_to(from, t.pos)
         local px, k, d = at(deg)
         if k <= 0 then px, k = x + (if d < 0 then -1 else 1) * wide / 2, 0.6 end
-        ui:icon(t.icon, px - 9, y + 20, 18, faded(t.color, k * a), 0.6)
+        ui:icon(t.icon, px - 9, y + 20, 18, faded(t.color, k * a), 0.6, EDGE)
     end
 end
 local function markers(v, list, a)
@@ -92,9 +93,10 @@ local function markers(v, list, a)
         local near = clamp((far - 3.2) / 2, 0, 1)
         local mid = clamp(vector.magnitude(v3(x - cx, y - cy, 0)) / 170, 0.35, 1)
         local c = faded(t.color, a * near * mid)
-        ui:icon(t.icon, x - s / 2, y - s / 2, s, c, 0.7)
-        ui:label(x, y + s / 2 + 7, `{math.floor(far + 0.5)} m`, { style = "small", size = 12, align = 0.5, color = c })
-        if t.name then ui:label(x, y - s / 2 - 22, t.name, { style = "small", size = 13, align = 0.5, color = c }) end
+        ui:icon(t.icon, x - s / 2, y - s / 2, s, c, 0.7, EDGE)
+        local o = { style = "small", size = 13, align = 0.5, color = c, outline = EDGE }
+        ui:label(x, y + s / 2 + 7, `{math.floor(far + 0.5)} m`, o)
+        if t.name then ui:label(x, y - s / 2 - 22, t.name, o) end
     end
 end
 local function objective(a)
@@ -108,7 +110,7 @@ local function objective(a)
             gap = 10,
             align = "center",
             U.icon({ icon = "quest", size = 17, color = GOLD }),
-            U.text(Q.title(id), "speaker", { wrap = false }),
+            U.text(Q.title(id), "speaker", { wrap = false, outline = EDGE }),
         }),
     }
     for _, s in Q.steps(id) do
@@ -121,10 +123,10 @@ local function objective(a)
             pad = { 0, 0, 0, 3 },
             enter = { x = -18, time = 0.45 },
             U.icon({ icon = "dot", size = 11, color = { 1, 1, 1, 0.5 } }),
-            U.text(text, "small", { w = 520 }),
+            U.text(text, "small", { w = 520, outline = EDGE }),
         }))
         if s.hint and H.show.hint then
-            local o = { w = 460, size = 14, enter = { time = 0.8 } }
+            local o = { w = 460, size = 14, enter = { time = 0.8 }, outline = EDGE }
             table.insert(rows, U.text("<dim>" .. s.hint .. "</>", "small", o))
         end
     end
@@ -159,9 +161,9 @@ local function toasts(a)
     local head = HEAD[t.kind]
     local small = long < 3
     local color = if t.kind == "failed" then U.color.bad else GOLD
-    local o = { style = "caption", align = 0.5, alpha = k, color = color }
+    local o = { style = "caption", align = 0.5, alpha = k, color = color, outline = EDGE }
     local size = if small then 22 else 34
-    local big = { style = "heading", size = size, align = 0.5, alpha = k, shadow = 0.9 }
+    local big = { style = "heading", size = size, align = 0.5, alpha = k, shadow = 0.9, outline = EDGE }
     panes.each(function(v)
         local x, y = v.x + v.w / 2, v.y + (if small then 200 else 214) * v.h / 1080
         ui:label(x, y, head(), o)
@@ -200,7 +202,8 @@ on_draw(function()
     local h = M.spring("hud.hint", if hint and M.now - hint.at < 0.1 and not busy then 1 else 0, 16, 0)
     if hint and h > 0.01 then
         local text = "<key:" .. hint.action .. ">  " .. hint.text
-        ui:label(ui.width / 2, 880 + (1 - h) * 10, text, { style = "button", align = 0.5, alpha = h, shadow = 1 })
+        local o = { style = "button", align = 0.5, alpha = h, shadow = 1, outline = EDGE }
+        ui:label(ui.width / 2, 880 + (1 - h) * 10, text, o)
     end
 end, 20)
 
