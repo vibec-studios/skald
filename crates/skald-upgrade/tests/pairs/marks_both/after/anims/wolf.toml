@@ -1,0 +1,13 @@
+[bite]
+key = [{ t = 0.0 }, { t = 1.0 }]
+event = [{ t = 0.1, name = "an" }, { t = 0.1, name = "on" }, { t = 0.2, name = "aus" }, { t = 0.2, name = "off" }, { t = 0.5, name = "frei" }, { t = 0.5, name = "free" }]
+
+[lunge]
+key = [{ t = 0.0 }, { t = 1.0, ease = "smooth" }]
+
+[[lunge.event]]
+t = 0.3
+name = "drehen_aus"
+[[lunge.event]]
+t = 0.3
+name = "turn_off"

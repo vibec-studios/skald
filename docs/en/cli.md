@@ -77,7 +77,9 @@ Creates the folder `NAME` where you are, or `games/NAME` in a [workspace](#which
 skald new duel --kind arena
 ```
 
-`skald new --list` answers with all kinds as JSON: `default`, and `kinds` with `name`, `title` and `about` of each.
+`skald new NAME --example EXAMPLE` begins with a whole game from the internet instead of a kind: [Examples](examples.md). `EXAMPLE` is a name from the list or the folder of an example, `../examples/puzzle`. Without `NAME` the folder is called like the example. `--untested` also takes one that was made for another Skald than yours.
+
+`skald new --list` answers with all kinds and examples as JSON: `default`, `kinds` with `name`, `title` and `about` of each, and `examples` with the same and `version`, and with `why_not` for those that do not suit this Skald. `warnings` says so if the list of examples could not be loaded.
 
 What it prints and which files it writes: [What `skald new` writes](kinds-of-games.md#what-skald-new-writes).
 
@@ -707,7 +709,7 @@ Scenes, prefabs and scripts keep their form, unless you ask for the new one: `--
 
 Some parts of the engine became [packages](packages.md), the hero of 2D platform games for example. If the game uses one of them and does not have the package, the answer names it in `missing`, with the command in `to_add`. In a terminal you are asked whether to add it, `--packages` adds it without a question, and then it is in `added`. The scripts of the game stay as they are.
 
-The answer has `changed` (the files), `look_at` (`file`, `line` and `why`: places that need a person) and `old_files`, the folder in `cache/upgrade/` with every file as it was. All new files are written beside the old ones first and take their place only when everything is converted. Then every scene, every prefab, also one that no scene uses, and every rewritten script is read once. If something goes wrong there, the old files come back. A mistake that was in a file before the upgrade stops nothing and is in `look_at`.
+The answer has `changed` (the files), `look_at` (`file`, `line` and `why`: places that need a person, the ones that may stop the game first, and `also` with the other places of the same reason) and `old_files`, the folder in `cache/upgrade/` with every file as it was. All new files are written beside the old ones first and take their place only when everything is converted. Then every scene, every prefab, also one that no scene uses, and every rewritten script is read once. If something goes wrong there, the old files come back. A mistake that was in a file before the upgrade stops nothing and is in `look_at`.
 
 After a power cut `skald upgrade --undo` puts the old files back, and so does the next `skald upgrade`. What it needs for that lies in the folder of the game, which may have moved in the meantime. Until then `skald dev`, `play`, `test`, `build` and the editor say that only some of the files are new.
 

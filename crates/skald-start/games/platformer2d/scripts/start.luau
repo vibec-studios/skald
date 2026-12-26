@@ -233,11 +233,12 @@ function draw()
         ui:text(w / 2, 330, "TITLE", { size = 84, align = 0.5, spacing = 10, color = { 0.92, 1, 0.95, smooth(k) } })
         if state ~= "done" and hint.text ~= "" then board.press(hint.key, hint.text, { a = hint.k * 0.9, y = 930 }) end
         board.keys({ { "sides", "Run" }, { "jump", "Jump, in the air once more" }, { "dodge", "Dash" } }, { secs = 14 })
+        local y = if w < 1700 then 140 else 60
         for i = 1, total do
             local on = i <= #taken
             local x = 60 + (i - 1) * 30
-            ui:ring(x, 60, 9, 2, 1, { 0.5, 0.9, 0.8, if i <= NEED then 0.55 else 0.25 })
-            if on then ui:rect(x - 6, 54, 12, 12, { 0.7, 1, 0.85, 0.95 }, 6) end
+            ui:ring(x, y, 9, 2, 1, { 0.5, 0.9, 0.8, if i <= NEED then 0.55 else 0.25 })
+            if on then ui:rect(x - 6, y - 6, 12, 12, { 0.7, 1, 0.85, 0.95 }, 6) end
         end
     end
     if state == "done" and gate.glow > 2 then

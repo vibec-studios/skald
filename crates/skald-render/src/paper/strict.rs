@@ -1,5 +1,6 @@
 use super::{
     cmd::{layout, slice},
+    reach,
     state::{MARK, State, raw, state},
 };
 use skald_gpu::vk::{self, ImageLayout as L, ImageUsageFlags as U};
@@ -11,6 +12,8 @@ pub(super) struct Look {
     pub usage: U,
     pub format: vk::Format,
     pub mip: u32,
+    pub mips: u32,
+    pub solid: bool,
 }
 #[derive(Clone, Default, PartialEq)]
 pub(super) struct Surface {
@@ -157,6 +160,7 @@ pub(super) fn works(c: vk::CommandBuffer, draws: bool) {
         }
         (false, None) => {}
     }
+    reach::check(&mut s, c);
 }
 pub(super) fn shows(w: &vk::WriteDescriptorSet<'_>) {
     let want = match w.descriptor_type {
@@ -168,7 +172,8 @@ pub(super) fn shows(w: &vk::WriteDescriptorSet<'_>) {
     if s.quiet {
         return;
     }
-    for i in unsafe { slice(w.p_image_info, w.descriptor_count) } {
+    for (k, i) in (0..).zip(unsafe { slice(w.p_image_info, w.descriptor_count) }) {
+        s.shown.insert((w.dst_binding, w.dst_array_element + k), (raw(i.image_view), i.image_layout));
         let v = s.views.get(&raw(i.image_view)).map(|v| (v.name.clone(), v.usage));
         match v {
             None => s.fault(vk::CommandBuffer::null(), "a shader is shown a view that does not exist".into()),

@@ -76,7 +76,10 @@ impl Screens {
                 log::warn!("{said}");
             }
         }
-        self.pictures.plan(cmd, v, whole, &self.watch, rows)
+        self.pictures.plan(cmd, v, whole, &self.watch, rows)?;
+        #[cfg(test)]
+        crate::paper::finished(self.pictures.finished());
+        Ok(())
     }
     pub fn record(&mut self, cmd: &mut Cmd, x: &Ctx, at: ScreenAt, visible: u64) -> Result<()> {
         let Some(pipe) = self.pipe else { return Ok(()) };

@@ -1,4 +1,5 @@
 pub mod art;
+mod copy;
 pub mod figure;
 mod kinds;
 pub mod models;
@@ -12,8 +13,9 @@ pub mod sounds;
 mod terrain;
 pub mod textures;
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 pub use kinds::{KINDS, Kind};
+use names::title;
 pub use names::{name_ok, slug};
 pub use once::Once;
 pub use place::NewGame;
@@ -29,19 +31,60 @@ pub const FIGURE: [&str; 2] = [
     include_str!("../games/thirdperson/anims/wanderer.toml"),
 ];
 
+pub const EXAMPLES: [&str; 19] = [
+    "arena",
+    "cards",
+    "factory",
+    "firstperson",
+    "football",
+    "metroidvania",
+    "platformer",
+    "platformer2d",
+    "puzzle",
+    "racing",
+    "rhythm",
+    "rpg2d",
+    "story",
+    "strategy",
+    "survival",
+    "tactics",
+    "topdown",
+    "town",
+    "wildlife",
+];
+
 pub fn kind(name: &str) -> Result<&'static Kind> {
-    let all = || KINDS.iter().map(|k| k.name).collect::<Vec<_>>().join(", ");
-    KINDS.iter().find(|k| k.name == name).with_context(|| format!("There is no kind '{name}'. There are: {}", all()))
+    if let Some(kind) = KINDS.iter().find(|k| k.name == name) {
+        return Ok(kind);
+    }
+    ensure!(!EXAMPLES.contains(&name), "{}", moved(name));
+    let all = KINDS.iter().map(|k| k.name).collect::<Vec<_>>().join(", ");
+    bail!("There is no kind '{name}'. There are: {all}. Whole games to begin with: skald new --list")
 }
+fn moved(name: &str) -> String {
+    format!(
+        "'{name}' is an example now and is loaded from the internet. Write --example instead of --kind: \
+         skald new mygame --example {name}"
+    )
+}
+const LOOK: &str = "ui.toml";
+const LETTERS: &str = "\
+# Letters, icons and boxes of displays and menus. Fonts, styles and what else fits here: skald docs ui
+text_outline = 0.04         # thin dark edge of the letters of ui:text, a share of their size. 0 = none
+";
+
 pub type Assets<'a> = &'a dyn Fn(&Path, &Kind) -> Result<()>;
 
 pub fn create(dir: &Path, name: &str, kind: &Kind) -> Result<()> {
     create_with(dir, name, kind, &assets)
 }
 pub fn create_with(dir: &Path, name: &str, kind: &Kind, assets: Assets) -> Result<()> {
+    within(dir, || fill(dir, name, kind, assets))
+}
+pub(crate) fn within(dir: &Path, fill: impl FnOnce() -> Result<()>) -> Result<()> {
     free(dir)?;
     let made = std::fs::create_dir_all(dir).map_err(anyhow::Error::from);
-    let r = made.and_then(|()| fill(dir, name, kind, assets)).with_context(|| {
+    let r = made.and_then(|()| fill()).with_context(|| {
         format!(
             "The game could not be written to {}. Check that you may write there and that the disk has room",
             dir.display()
@@ -57,8 +100,7 @@ pub(crate) fn free(dir: &Path) -> Result<()> {
     Ok(())
 }
 fn fill(dir: &Path, name: &str, kind: &Kind, assets: Assets) -> Result<()> {
-    let mut title = name.replace(['_', '-'], " ");
-    title[..1].make_ascii_uppercase();
+    let title = title(name);
     assets(dir, kind)?;
     for (f, t) in kind.files {
         let p = dir.join(f);
@@ -72,12 +114,15 @@ fn fill(dir: &Path, name: &str, kind: &Kind, assets: Assets) -> Result<()> {
             Err(_) => std::fs::write(p, t)?,
         }
     }
+    if !kind.files.iter().any(|f| f.0 == LOOK) {
+        std::fs::write(dir.join(LOOK), LETTERS)?;
+    }
     Ok(())
 }
 fn with_id(text: &str, name: &str) -> String {
-    const LETTERS: &[u8; 32] = b"abcdefghijklmnopqrstuvwxyz234567";
+    const SIGNS: &[u8; 32] = b"abcdefghijklmnopqrstuvwxyz234567";
     let n = RandomState::new().build_hasher().finish();
-    let tail: String = (0..8).map(|i| LETTERS[(n >> (5 * i)) as usize % 32] as char).collect();
+    let tail: String = (0..8).map(|i| SIGNS[(n >> (5 * i)) as usize % 32] as char).collect();
     let id = format!("id = \"{name}-{tail}\"  # folder of the player's saved games, leave it as it is");
     text.replacen('\n', &format!("\n{id}\n"), 1)
 }
@@ -124,6 +169,14 @@ mod tests {
         }
     }
     #[test]
+    fn letters_of_a_new_game_can_be_read_on_bright_ground() {
+        let own = KINDS.iter().filter_map(|k| k.files.iter().find(|f| f.0 == LOOK));
+        for text in own.map(|f| std::str::from_utf8(f.1).unwrap()).chain([LETTERS]) {
+            let t: toml::Table = text.parse().unwrap();
+            assert!(t["text_outline"].as_float().is_some_and(|o| o > 0.0), "{text}");
+        }
+    }
+    #[test]
     fn kinds_are_complete() {
         for k in KINDS.iter() {
             assert!(k.models.iter().all(|m| models::find(m).is_some()), "{}: models", k.name);
@@ -135,6 +188,17 @@ mod tests {
             assert!(k.files.iter().any(|x| x.0 == "game.toml"), "{}: game.toml is missing", k.name);
             assert!(k.files.iter().any(|x| x.0.starts_with("bots/")), "{}: no bot", k.name);
         }
-        assert!(kind(DEFAULT).is_ok() && kind("chess").is_err());
+    }
+    #[test]
+    fn a_kind_that_moved_says_how_to_get_it() {
+        let why = |name: &str| kind(name).err().unwrap().to_string();
+        assert!(kind(DEFAULT).is_ok());
+        assert!(why("chess").contains("There are: ") && why("chess").ends_with("skald new --list"));
+        assert!(moved("puzzle").ends_with("skald new mygame --example puzzle"));
+        for name in EXAMPLES.iter().filter(|n| KINDS.iter().all(|k| k.name != **n)) {
+            assert_eq!(why(name), moved(name));
+        }
+        let stay = KINDS.iter().map(|k| k.name).filter(|n| !EXAMPLES.contains(n)).collect::<Vec<_>>();
+        assert_eq!(stay, ["empty", "thirdperson", "topdown2d"]);
     }
 }

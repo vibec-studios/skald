@@ -49,7 +49,7 @@ def crates(root, start="skald-cli", host=None, locked=True):
         seen.add(i)
         todo += [d["pkg"] for d in nodes[i]["deps"] if any(k["kind"] != "dev" for k in d["dep_kinds"])]
     foreign = sorted((by_id[i] for i in seen if by_id[i]["source"]), key=lambda p: (p["name"], p["version"]))
-    texts, rows = {}, []
+    texts, rows, shared, bare = {}, [], {}, []
     for p in foreign:
         name = f"{p['name']} {p['version']}"
         rows.append(f"{name}: {p['license'] or 'see its text'}, {p['repository'] or 'crates.io'}")
@@ -59,8 +59,15 @@ def crates(root, start="skald-cli", host=None, locked=True):
                 text = f.read_text("utf8", errors="replace").replace("\r\n", "\n").strip()
                 texts.setdefault(text, []).append(f"{name}, {f.relative_to(home).as_posix()}")
                 own = True
+                shared.setdefault(p["repository"], (text, p["name"]))
         if not own and (text := usual(p)):
             texts.setdefault(text, []).append(f"{name}, which has no file of its own, the usual text of its licence")
+        elif not own:
+            bare.append((name, p["repository"]))
+    for name, repository in bare:
+        if repository and repository in shared:
+            text, other = shared[repository]
+            texts[text].append(f"{name}, which has no file of its own, the text of {other} from the same repository")
     out = "Skald contains these packages from crates.io. Their licence texts follow below.\n\n" + "\n".join(rows) + "\n"
     return out + "".join(section(names, text) for text, names in texts.items())
 

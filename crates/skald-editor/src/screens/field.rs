@@ -1,7 +1,4 @@
-use super::{
-    fields::{PREVIEW, Row},
-    look,
-};
+use super::{fields::Row, look};
 use crate::{
     editor::Cx,
     inspector::{form::Change, text, value},
@@ -36,7 +33,7 @@ fn from_script(ui: &mut Ui, name: &str) -> Option<Option<Value>> {
     }
     Some(new)
 }
-pub fn field(ui: &mut Ui, cx: &mut Cx, what: &str, r: &Row) -> Option<Value> {
+pub fn field(ui: &mut Ui, cx: &mut Cx, what: &str, name: &str, r: &Row) -> Option<Value> {
     let now = r.own.as_ref().or(r.usual.as_ref());
     let bound = now.and_then(Value::as_str).is_some_and(|t| t.contains('{'));
     let chosen = matches!(r.is, Is::Flag | Is::Word(_) | Is::Name(_)) && !bound;
@@ -48,9 +45,7 @@ pub fn field(ui: &mut Ui, cx: &mut Cx, what: &str, r: &Row) -> Option<Value> {
         return new;
     }
     match r.is {
-        Is::Flag if !bound => {
-            toggle(ui, r.key.strip_prefix(PREVIEW).unwrap_or(&r.key), now.and_then(Value::as_bool).unwrap_or(false))
-        }
+        Is::Flag if !bound => toggle(ui, name, now.and_then(Value::as_bool).unwrap_or(false)),
         Is::Word(words) if !bound => pick(ui, words.to_vec(), r),
         Is::Name(what) if !bound => names(ui, cx, what, r),
         Is::Color => color(ui, cx, r),

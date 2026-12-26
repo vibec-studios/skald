@@ -6,7 +6,7 @@ static const float LENS = .11;
 float level_near(float3 p) {
     Tide* t = pc.s->tide;
     float y = pc.s->eye_level;
-    if (t != nullptr && pc.s->above == t->main && covers(t, p.xz)) {
+    if (pc.s->moves != 0 && pc.s->above == t->main && covers(t, p.xz)) {
         float2 v = T2[t->level].SampleLevel(S_LINEAR, in_window(t, p.xz), 0).xy;
         if (v.x > y - 9) y = v.x;
     }

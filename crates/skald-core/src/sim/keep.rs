@@ -39,6 +39,9 @@ impl World {
         }
     }
     pub(crate) fn restore_sim(&mut self) {
+        if crate::FLAT {
+            return;
+        }
         let saved = self.store.get("_sim").and_then(|s| Some(s.get(&self.scene_name)?.as_str()?.to_string()));
         self.forget_sim();
         let Some(t) = saved else { return };

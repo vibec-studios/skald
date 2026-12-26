@@ -93,8 +93,7 @@ pub fn delete(ed: &mut Editor) {
         ed.select.clear();
     }
 }
-pub fn rename(ed: &mut Editor, name: &str) {
-    let Some(item) = one(ed) else { return };
+pub fn rename(ed: &mut Editor, item: Item, name: &str) {
     ed.act_select("object.rename", &[item], json!({ "name": name.trim() }));
 }
 pub fn group(ed: &mut Editor) {
@@ -107,8 +106,8 @@ pub fn group(ed: &mut Editor) {
     let name = free(&ed.docs.p, &file, parent, "group");
     ed.act_select("object.group", &items, json!({ "name": name }));
 }
-pub fn prefab(ed: &mut Editor, name: &str) {
-    let items = tops(&ed.docs.p, ed.select.items());
+pub fn prefab(ed: &mut Editor, items: &[Item], name: &str) {
+    let items = tops(&ed.docs.p, items);
     ed.act_select("prefab.make", &items, json!({ "name": name.trim() }));
 }
 pub fn unpack(ed: &mut Editor) {
@@ -128,9 +127,10 @@ pub fn unpack(ed: &mut Editor) {
         ed.select.set(new);
     }
 }
-pub fn own_name(ed: &Editor) -> Option<String> {
-    let (all, i) = ed.docs.p.object_at(one(ed)?)?;
-    Some(if all.is_named(i) { all.name(i).into() } else { String::new() })
+pub fn own_name(ed: &Editor) -> Option<(Item, String)> {
+    let item = one(ed)?;
+    let (all, i) = ed.docs.p.object_at(item)?;
+    Some((item, if all.is_named(i) { all.name(i).into() } else { String::new() }))
 }
 pub fn is_copy(ed: &Editor) -> bool {
     let of = |i: &Item| ed.docs.p.object_at(*i).is_some_and(|(all, i)| all.prefab(i).is_some() && !all.is_root(i));

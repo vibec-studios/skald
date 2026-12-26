@@ -57,7 +57,7 @@ Relief relief_live(Spot s, float waves, float rain) {
     Live* l = pc.s->tide->list + (uint(s.id + .5) - 1);
     Relief r = {};
     float amount = waves * (1 + min(s.speed, 4) * .35) * smoothstep(0, .35, s.thick);
-    bool wide = l->ocean != nullptr && s.sea >= 1;
+    bool wide = l->sea != 0 && s.sea >= 1;
     if (!wide) r.wave = open_waves(s, amount);
     float2 g = s.fine && !wide ? level_slope(s.p.xz) : float2(0);
     if (s.sea > 0 && l->trains_n > 0) {
@@ -65,7 +65,7 @@ Relief relief_live(Spot s, float waves, float rain) {
         g = lerp(g, w.xy, s.sea);
         r.crest = smoothstep(.55, .22, w.z + (vnoise(float3(s.rest * .6, pc.f->time * .4)) - .5) * .25) * s.sea;
     }
-    if (s.sea > 0 && l->ocean != nullptr) {
+    if (s.sea > 0 && l->sea != 0) {
         OpenSea q = open_sea(l, s, rain);
         float gust = .7 + .6 * vnoise(float3(s.p.xz * .05 - l->ocean->wind * pc.f->time * .12, pc.f->time * .05));
         float room = s.bed_z > 0 ? smoothstep(0, .35, s.thick) : 1;

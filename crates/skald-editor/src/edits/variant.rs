@@ -33,7 +33,10 @@ fn make(cx: &mut Cx, name: &str) {
     let args = Args::from(json!({ "prefab": prefab, "name": name.trim() }));
     let done = cx.ed.docs.p.act("prefab.variant", &args);
     let Some(answer) = cx.ed.told(done) else { return };
-    cx.ed.library.again();
     let file = answer.more.get("file").and_then(|f| f.as_str()).unwrap_or_default();
+    if let Err(e) = cx.ed.docs.p.save_only(file) {
+        return cx.ed.toasts.add(Tone::Bad, format!("{e:#}"));
+    }
+    cx.ed.library.again();
     cx.ed.toasts.add(Tone::Good, format!("Made {file}. Drag it from the library into the scene"));
 }

@@ -1,7 +1,8 @@
 use super::Cmd;
-use crate::Buffer;
+use crate::{Buffer, Gpu};
 use ash::vk;
 use gpu_allocator::MemoryLocation;
+use std::ops::Range;
 
 const MORE: u64 = 16 << 20;
 
@@ -21,6 +22,25 @@ pub(super) struct Put {
     pub addr: u64,
     pub raw: vk::Buffer,
     pub at: u64,
+}
+impl Gpu {
+    fn keep_piece(&self, addr: u64, size: u64) {
+        let Some(all) = &self.pieces else { return };
+        let mut all = all.lock();
+        let old: Vec<u64> = all.range(addr..addr + size.max(1)).map(|p| *p.0).collect();
+        for at in old {
+            all.remove(&at);
+        }
+        all.insert(addr, size);
+    }
+    pub fn piece(&self, buffer: Range<u64>, at: u64) -> Option<u64> {
+        let all = self.pieces.as_ref()?.lock();
+        if all.range(buffer.clone()).next().is_none() {
+            return buffer.end.checked_sub(at);
+        }
+        let (start, size) = all.range(buffer.start..=at).next_back()?;
+        (start + size).checked_sub(at).filter(|left| *left > 0)
+    }
 }
 impl Cmd {
     pub fn data<T: bytemuck::NoUninit>(&self, d: &[T]) -> u64 {
@@ -42,6 +62,7 @@ impl Cmd {
         unsafe {
             std::ptr::copy_nonoverlapping(b.as_ptr(), r.to.add(at as usize), b.len())
         };
+        self.gpu.keep_piece(r.addr + at, b.len() as u64);
         Put { addr: r.addr + at, raw: r.raw, at }
     }
     fn another(&self, size: u64) -> Room {

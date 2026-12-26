@@ -1,6 +1,7 @@
 use super::{
     Host,
     burning::{cards, effects, frames_of_smoke, smoke},
+    real_shaders,
     scenes::{fill, flat},
     shapes::face,
     stage::Stage,
@@ -18,8 +19,11 @@ use skald_asset::{
     Format, volume,
     weave::{Thread, Weave},
 };
-use skald_gpu::Menus;
-use std::{collections::BTreeSet, sync::Arc};
+use skald_gpu::{Menus, vk};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
 
 const WAYS: [Menus; 4] = [Menus::Rich, Menus::Plain, Menus::Bare, Menus::Painted];
 
@@ -69,7 +73,7 @@ fn every_thing(v: &mut View) {
     v.ui = menu();
     v.sheets = vec![Arc::new(Sheet::picture([4, 4], vec![255; 64]))];
 }
-fn every_brush(out: [u32; 2]) -> Box<FlatView> {
+pub(super) fn every_brush(out: [u32; 2]) -> Box<FlatView> {
     let white = || Levels { px: vec![255; 4 * 4 * 4], offsets: vec![0] };
     let art =
         Art { id: 1, name: "leaf".into(), size: [4; 2], color: white(), normal: Some(white()), glow: Some(white()) };
@@ -110,8 +114,7 @@ fn dressed(s: &mut Stage) -> Result<()> {
     s.r.res.skinned[who as usize].face.as_mut().context("a face that cannot smile")?.look.morphs = vec![1.0];
     Ok(())
 }
-fn everywhere(host: Host, way: Option<Menus>) -> Result<Stage> {
-    let mut s = Stage::on(host, way)?;
+fn everywhere(mut s: Stage) -> Result<Stage> {
     s.r.res.volumes.insert("smoke".into(), frames_of_smoke());
     s.r.fire_tex = Some(frames_of_smoke());
     s.r.set_font(&volume([4, 4, 1], Format::R8, vec![255; 16]))?;
@@ -123,7 +126,7 @@ fn everywhere(host: Host, way: Option<Menus>) -> Result<Stage> {
     s.view().instances[0].flags = I_TERRAIN;
     Ok(s)
 }
-fn drawn(s: &mut Stage, count: usize) -> Result<()> {
+pub(super) fn drawn(s: &mut Stage, count: usize) -> Result<()> {
     for _ in 0..count {
         for v in &mut s.views {
             (v.effects.nr, v.effects.now) = (v.effects.nr + 1, v.effects.now + 1.0 / 60.0);
@@ -195,7 +198,7 @@ fn try_all(s: &mut Stage) -> Result<()> {
     }
     drawn(s, 3).context("a split screen")
 }
-fn idle() -> [BTreeSet<String>; 2] {
+pub(super) fn idle() -> [BTreeSet<String>; 2] {
     let s = state();
     let used = s.pipes.iter().filter(|p| s.used.contains(p.0)).map(|p| p.1.clone()).collect();
     [s.pipes.values().cloned().collect(), used]
@@ -226,7 +229,7 @@ fn every_card_draws_everything_in_every_way() -> Result<()> {
     let ways = WAYS.map(|way| (Host::Intel, Some(way)));
     let (mut made, mut used, mut wrong) = (BTreeSet::new(), BTreeSet::new(), vec![]);
     for (host, way) in played.into_iter().chain(ways) {
-        let mut s = everywhere(host, way)?;
+        let mut s = everywhere(Stage::on(host, way)?)?;
         if let Err(e) = try_all(&mut s) {
             wrong.push(format!("{host:?} with menus {:?}, {e:#}", s.r.gpu.menus()));
         }
@@ -237,5 +240,40 @@ fn every_card_draws_everything_in_every_way() -> Result<()> {
     ensure!(wrong.is_empty(), "{}", wrong.join("\n"));
     let never: Vec<_> = made.difference(&used).collect();
     assert!(never.is_empty(), "made, but never tried here: {never:#?}");
+    Ok(())
+}
+#[test]
+fn every_number_leads_a_shader_to_a_picture() -> Result<()> {
+    let Some(shaders) = real_shaders() else { return Ok(()) };
+    let mut wrong = vec![];
+    for host in [Host::Plays("uhd"), Host::Strong] {
+        let mut s = everywhere(Stage::real(host, shaders.clone())?)?;
+        if let Err(e) = try_all(&mut s).and_then(|()| s.right()) {
+            wrong.push(format!("{host:?}, {e:#}"));
+        }
+        let s = state();
+        let read: BTreeMap<_, _> = s.read.values().map(|r| (&r.name, r.count())).collect();
+        let [all, lost] = read.values().fold([0; 2], |a, b| [a[0] + b[0], a[1] + b[1]]);
+        println!("{host:?}: {} numbers at {all} places of {} shaders, {lost} not found", s.tried, read.len());
+        assert!(s.tried > 1000 && lost * 50 < all, "{:#?}", read.iter().filter(|r| r.1[1] > 0).collect::<Vec<_>>());
+    }
+    ensure!(wrong.is_empty(), "{}", wrong.join("\n"));
+    Ok(())
+}
+#[test]
+fn a_number_without_a_picture_is_noticed() -> Result<()> {
+    let Some(shaders) = real_shaders() else { return Ok(()) };
+    let mut s = Stage::real(Host::Plays("uhd"), shaders)?;
+    s.wrong = None;
+    s.scenery()?;
+    s.frames(3)?;
+    let shown = state().shown.clone();
+    state().shown.retain(|(table, n), _| *table != 0 || *n == 0);
+    let why = s.frames(1).expect_err("no picture is there").to_string();
+    assert!(why.contains("nothing was ever put there"), "{why}");
+    state().shown = shown;
+    state().shown.values_mut().for_each(|s| s.1 = vk::ImageLayout::TRANSFER_DST_OPTIMAL);
+    let why = s.frames(1).expect_err("every picture is written").to_string();
+    assert!(why.contains("has to be copied to there"), "{why}");
     Ok(())
 }

@@ -128,6 +128,18 @@ fn the_note_about_a_half_upgraded_game_goes_once_its_files_are_back() {
     assert!(gone, "the note stays although no upgrade is open");
 }
 #[test]
+fn the_page_start_offers_it_too_because_it_hides_the_picture() {
+    let game = Game::old("start");
+    let mut h = game.open();
+    hint(&mut h);
+    h.shell.ed.show.push("start".into());
+    h.frames(6);
+    h.at("Good to know");
+    h.at("Not now");
+    h.click(UPGRADE);
+    assert_eq!(asked(&h).unwrap(), "upgrade --packages");
+}
+#[test]
 fn a_game_with_old_words_is_brought_up_to_date_with_one_click() {
     let game = Game::old("words");
     let mut h = game.open();

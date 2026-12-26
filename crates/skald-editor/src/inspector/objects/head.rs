@@ -37,7 +37,7 @@ pub fn ui(ui: &mut Ui, cx: &mut Cx, sheet: &Sheet) {
             field.inner
         });
         if let Some(new) = new.inner.filter(|n| n.trim() != name) {
-            objects::rename(cx.ed, &new);
+            objects::rename(cx.ed, last, &new);
         }
     });
     if !many {

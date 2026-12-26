@@ -60,6 +60,7 @@ use gpu_allocator::{
 use parking_lot::Mutex;
 use role::Role;
 use std::{
+    collections::BTreeMap,
     ffi::CString,
     sync::{
         Arc,
@@ -88,7 +89,7 @@ pub struct Gpu {
     pub limits: Limits,
     pub(crate) menus: AtomicU8,
     pub(crate) role: Option<Role>,
-    paper: bool,
+    pub(crate) pieces: Option<Mutex<BTreeMap<u64, u64>>>,
     pub messages: Arc<Messages>,
     pub set_layout: vk::DescriptorSetLayout,
     pub layout: vk::PipelineLayout,
@@ -190,7 +191,7 @@ impl Gpu {
             side,
             menus: AtomicU8::new(menus as u8),
             limits,
-            paper: card.is_paper(),
+            pieces: card.is_paper().then(Default::default),
             role: card.role,
             messages,
             set_layout: all.set_layout,
@@ -226,7 +227,7 @@ impl Gpu {
         Ok(Arc::new(gpu))
     }
     pub fn is_paper(&self) -> bool {
-        self.paper
+        self.pieces.is_some()
     }
     fn families(&self) -> Vec<u32> {
         std::iter::once(self.family).chain(self.side.as_ref().map(|s| s.family)).collect()

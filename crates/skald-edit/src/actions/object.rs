@@ -128,7 +128,12 @@ pub(super) fn copy(p: &mut Project, args: &Args) -> Result<Answer> {
     answer.more.insert("paths".into(), json!(paths));
     Ok(answer)
 }
+pub(super) const BOX: Arg =
+    Arg::flag("kind", Kind::Text, "With --in, what the new block is: column, row, stack, grid, scroll or panel");
 pub(super) fn group(p: &mut Project, args: &Args) -> Result<Answer> {
+    if args.get("kind").is_some() {
+        bail!("only a block of a screen has a kind, and which screen is said with --in");
+    }
     let what = what(args);
     let stage = p.stage(args.text("scene"), first(&what))?;
     p.group_objects(&stage, &what, args.text("name").unwrap_or_default()).map(told)

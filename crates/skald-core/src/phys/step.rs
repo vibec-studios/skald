@@ -5,6 +5,9 @@ use skald_work::Instant;
 
 impl Phys {
     pub fn step(&mut self, dt: f32, mut f: impl FnMut(u32, Vec3, Quat)) {
+        if crate::FLAT {
+            return;
+        }
         self.heard.clear();
         self.rolled.clear();
         if self.bodies.is_empty() && self.others == 0 {
