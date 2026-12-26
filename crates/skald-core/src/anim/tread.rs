@@ -49,7 +49,7 @@ fn feel(f: &Frame, probe: Probe, at: Vec3, yaw: f32) -> Tread {
     let (ball, heel) = (at + ahead * 0.11, at - ahead * 0.06);
     let (a, b) = (probe(ball.x, ball.z, away), probe(heel.x, heel.z, away));
     let wide = |y: f32, n: Vec3| {
-        let sideways = f.i.hold.is_some_and(|h| h.walks);
+        let sideways = f.i.hold.is_some_and(|h| h.walks) && std::env::var_os("SKALD_OLD").is_none();
         at.with_y(y + if sideways { edges(probe, at.with_y(y), n, ahead, away) } else { 0.0 })
     };
     if a.entity == 0 && b.entity == 0 {
