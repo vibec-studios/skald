@@ -35,7 +35,7 @@ pub(super) fn effects() -> EffectsView {
         ..Default::default()
     }
 }
-fn smoke() -> VolumeView {
+pub(super) fn smoke() -> VolumeView {
     VolumeView {
         file: "smoke".into(),
         pos: Vec3::new(1.0, 0.0, 2.0),
@@ -50,11 +50,11 @@ fn smoke() -> VolumeView {
         tint: [1.0; 3],
     }
 }
-fn frames_of_smoke() -> VolumeTex {
+pub(super) fn frames_of_smoke() -> VolumeTex {
     let (lo, size) = ([-0.5, 0.0, -0.5], [1.0; 3]);
     VolumeTex { first: 0, frames: 8, wide: 1.0, lo, size, pace: 24.0, rise: 1.0, gas: false }
 }
-fn cards() -> Cards {
+pub(super) fn cards() -> Cards {
     let white = Levels { px: vec![255; 4], offsets: vec![0] };
     let art = Art { id: 1, name: "white".into(), size: [1; 2], color: white, normal: None, glow: None };
     let card = CardGpu { pos: [0.0, 1.0, 3.0], ax: [0.5, 0.0, 0.0], ay: [0.0, 0.5, 0.0], ..Zeroable::zeroed() };

@@ -13,6 +13,7 @@ pub const DRAW: u64 = 48;
 pub const SHOW: u64 = 64;
 pub const BANDS: u64 = 80;
 pub const COUNTS: u64 = 96;
+const TILES: u64 = 8 * 5;
 pub const SHADE: u64 = 3 * 64 * 64 * 64 * 4;
 const TRAILS: u64 = 4096;
 const TRAIL: u64 = 16 + 16 * 16;
@@ -52,7 +53,7 @@ impl Pool {
         Ok(Self {
             parts: gpu.gpu_buffer("effects", n * 80)?,
             lists: gpu.gpu_buffer("effect lists", n * 4 * 4 + SHADE)?,
-            count: gpu.gpu_buffer("effect counts", COUNTS + BINS * 4)?,
+            count: gpu.gpu_buffer("effect counts", COUNTS + (BINS + TILES) * 4)?,
             events: gpu.gpu_buffer("effect events", EVENTS * 32)?,
             trails: gpu.gpu_buffer("effect trails", TRAILS * (TRAIL + 4))?,
         })

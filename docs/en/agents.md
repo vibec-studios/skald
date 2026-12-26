@@ -243,7 +243,11 @@ Pictures arrive as JPEG in the answer. The full PNG remains in `cache/dev/`.
 
 ## Who did it
 
-If the [editor](editor.md) is open, its history says who changed something, and *Review* shows it to you. Over MCP the agent gives its name by itself. On the command line it says so with every command, or once for all of them:
+If the [editor](editor.md) is open, its history says who changed something, and *Review* shows it to you.
+
+![The panel Review beside the scene: Claude changed a lamp and a market stall, Codex moved a cart, each change has the old and the new value and buttons to accept or reject it](../media/site/editor-review.webp)
+
+Over MCP the agent gives its name by itself. On the command line it says so with every command, or once for all of them:
 
 ```sh
 skald --as Claude object set lamp light.power 9
@@ -261,6 +265,16 @@ skald edit end
 ```
 
 The answer to a change says in `review` what becomes of it. `open`: it counts, and the human will look at it. `none`: it counts, and nobody looks through a list. `waiting`: nothing has happened yet, the human is asked first, and `skald edit proposal p7` says later how it was decided. Such a command ends with exit code 3, so `skald build && ./upload.sh` uploads nothing that was not built. Over MCP the same answer is no error: do not repeat the call, look at the proposal. Packages, versions and `skald build` wait like this in every open editor, unless its human switched the questions off. An agent goes on meanwhile, its next command builds on what waits. So an agent does not ask for a review where there is none.
+
+*Ask first* holds for every command that changes the game: objects, old scenes, files, `place --apply`, `perf budget --write`, a new model, a landscape, a file written with `-o` into the folder of the game. Three kinds go without a question:
+
+| | Why |
+|---|---|
+| Commands that only read | Nothing changes |
+| `set`, `eval`, `settings`, `press`, `rewind` and what else counts in the running game only | It is gone after a reload, and no file knows about it. Whoever wants to keep such a value writes it into the file, and that asks |
+| What goes into `cache/`, such as pictures and reports | It is not part of the game |
+
+With *Review afterwards* all of this stands in the list, also files that a command made, changed or took away. *Reject* brings the files back as they were.
 
 While the editor is open, an answer also has `news`: what the human or another agent did since the last command, for example `human: market/campfire light.power 6 → 9`. So nobody works on an old state. If the human changed a value the agent has not seen yet, its command changes nothing and says `changed_meanwhile` with both values. The agent reads again and decides, or repeats the command with `--over`. *This one* is easy to say, too: the human selects a thing, and `skald object get selected` reads it. See [Working beside others](editor.md#working-beside-others).
 

@@ -130,7 +130,7 @@ impl Raster {
     }
     pub fn wanted_far(&self) -> impl Iterator<Item = Pipe> + use<> {
         let shade = self.shade.wanted(Kinds { far: true, ..Default::default() });
-        self.far.pipes().into_iter().chain(shade)
+        self.far.pipes().into_iter().chain(self.shadows.wood.pipes()).chain(shade)
     }
     pub(crate) fn visible(&self) -> &Buffer {
         &self.lists.visible
@@ -138,6 +138,9 @@ impl Raster {
     pub(super) fn shadows(&mut self, cmd: &mut Cmd, x: &Ctx, task: &Task, n: u64) -> Result<bool> {
         self.lists.begin(cmd);
         self.shadows.record(cmd, x, &self.lists.work, task.depth, n)
+    }
+    pub(super) fn woods(&mut self, cmd: &mut Cmd, x: &Ctx, sheets: u64) -> Result<()> {
+        if sheets == 0 { Ok(()) } else { self.shadows.woods(cmd, x, sheets) }
     }
     pub(super) fn geometry(&mut self, cmd: &mut Cmd, x: &Ctx, task: &Task, (n, asked): (u64, bool)) {
         let (t, hz) = (x.t, &x.t.hzb);

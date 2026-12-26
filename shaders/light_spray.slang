@@ -1,5 +1,6 @@
 #define RASTER
 #include "ambient.slang"
+#include "ground_maps.slang"
 #include "mask.slang"
 #include "noise.slang"
 #include "sun_shadow.slang"
@@ -22,6 +23,7 @@ struct Wet {
     [[vk::location(1)]] nointerpolation float4 color: COLOR;
     [[vk::location(2)]] nointerpolation float seed: SEED;
     [[vk::location(3)]] float w: W;
+    [[vk::location(4)]] float2 at: AT;
 };
 struct Flown {
     float3 pos;
@@ -55,13 +57,42 @@ Flown flown(Frame* f, Fall a, uint own, bool puff) {
     }
     return o;
 }
+bool still(Frame* f, float2 a, float2 b, out float level) {
+    level = water_at(f, a);
+    return level > -9000 && abs(water_at(f, b) - level) < .12;
+}
+Wet froth_at(Frame* f, Fall a, uint vi, uint who) {
+    Wet o = {};
+    float2 q = CORNER[vi], aside = float2(-a.dir.y, a.dir.x), heart = a.base.xz + a.dir * a.width * .45;
+    float level;
+    if (!still(f, heart, heart + a.dir * a.width * .5, level) || abs(level - a.base.y) > .7) return o;
+    o.at = q * a.width * float2(.95, 1.1);
+    float2 p = heart + aside * o.at.x + a.dir * o.at.y;
+    float3 at = float3(p.x, level + .04, p.y), mid = float3(heart.x, level + .3, heart.y);
+    float sun = sun_in_air(f, mid, a.width * .3) * saturate(f->sun_dir.y);
+    float3 c = ambient_foam(f, mid, normalize(f->cam - mid)) * .8 + f->sun_color * sun * .24;
+    o.uv = q;
+    o.seed = -1 - who;
+    o.pos = mul(f->vp, float4(at, 1));
+    o.w = o.pos.w;
+    o.color = float4(c, .85);
+    return o;
+}
+float froth(Wet v, float t) {
+    float2 p = v.at - float2(0, t * .7);
+    float3 q = float3(p + v.seed * 13, t * .35);
+    float lace = 1 - abs(vnoise(q * float3(1.7, 1.7, 1)) * 2 - 1);
+    float n = lace * .55 + vnoise(q * float3(4.3, 4.3, 1.6)) * .45, near = smoothstep(1, .1, length(v.uv));
+    return smoothstep(0, .5, n + near * 1.05 - 1);
+}
 [shader("vertex")]
 Wet spray_vs(uint vi: SV_VertexID, uint who: SV_InstanceID) {
     Frame* f = pc.f;
     Wet o = {};
     Fall a = pc.falls[who];
     uint k = vi / 6;
-    bool puff = k % 12 == 0;
+    if (k == 0) return froth_at(f, a, vi, who);
+    bool puff = k % 12 == 6;
     Flown s = flown(f, a, k + who * 7919, puff);
     float3 v = f->cam - s.pos, rt = float3(f->view[0].xyz), up = float3(f->view[1].xyz);
     float d = max(length(v), 1e-3), alpha;
@@ -98,7 +129,9 @@ Over spray_fs(Wet v) {
     float room = (z <= 0 ? 1e4 : f->near / z) - v.w;
     if (r > 1 || room < 0) discard;
     float a = smoothstep(1, .25, r);
-    if (v.seed > 0) {
+    if (v.seed < 0) {
+        a = froth(v, f->time) * saturate(room * 6);
+    } else if (v.seed > 0) {
         float n = vnoise(float3(v.uv * 1.8 + v.seed * 40, f->time * .4)) * .65
             + vnoise(float3(v.uv * 4.1 - v.seed * 23, f->time * .6)) * .35;
         a = smoothstep(1, .15, r) * smoothstep(.22, .75, n + .28 * (1 - r)) * saturate(room * 2.2);

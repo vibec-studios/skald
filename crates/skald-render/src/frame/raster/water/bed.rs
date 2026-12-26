@@ -12,16 +12,20 @@ use std::sync::Arc;
 const EVERY: usize = (COLS - 1) / SIDE as usize;
 const REACH: usize = 80;
 const FALLS: f32 = 0.2;
+const SAME: f32 = 0.6;
+const SOFT: f32 = 0.9;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Pod, Zeroable)]
 pub struct Bank {
-    pos: [f32; 3],
+    pub pos: [f32; 3],
     steep: f32,
     flow: [f32; 2],
     uv: [f32; 2],
     normal: [f32; 3],
     turb: f32,
+    pub rim: f32,
+    pad: [f32; 3],
 }
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Pod, Zeroable)]
@@ -62,7 +66,7 @@ impl Bed {
     pub fn new(gpu: &Arc<Gpu>, set: &Arc<WaterSet>) -> Result<Self> {
         let (mut banks, mut reaches) = (vec![], vec![]);
         for (k, d) in set.list.iter().enumerate() {
-            let new = banks_of(d);
+            let new = banks_of(d, &set.list);
             reaches.extend(reaches_of(&new, banks.len() as u32, k as u32));
             banks.extend(new);
         }
@@ -86,7 +90,19 @@ impl Bed {
     }
 }
 
-pub fn banks_of(d: &WaterDesc) -> Vec<Bank> {
+fn soft(x: f32) -> f32 {
+    let x = x.clamp(0.0, 1.0);
+    x * x * (3.0 - 2.0 * x)
+}
+fn on_a_lake(lakes: &[WaterDesc], p: Vec3) -> f32 {
+    let one = |l: &WaterDesc| {
+        let d = (p - l.pos).abs();
+        let side = (l.size[0] * 0.5 - d.x).min(l.size[1] * 0.5 - d.z);
+        soft(side) * soft((SAME - d.y) / SAME * 2.0)
+    };
+    lakes.iter().filter(|l| l.path.is_empty()).map(one).fold(0.0, f32::max)
+}
+pub fn banks_of(d: &WaterDesc, all_water: &[WaterDesc]) -> Vec<Bank> {
     let all = d.band();
     let rows = all.len() / COLS;
     let at = |r: usize, c: usize| Vec3::from(all[r * COLS + c].pos);
@@ -96,7 +112,15 @@ pub fn banks_of(d: &WaterDesc) -> Vec<Bank> {
         let along = at((r + 1).min(rows - 1), c) - at(r.saturating_sub(1), c);
         let n = across.cross(along).normalize_or(Vec3::Y);
         let normal = if n.y < 0.0 { -n } else { n };
-        Bank { pos: v.pos, steep: v.steep, flow: v.flow, uv: v.uv, normal: normal.into(), turb: v.turb }
+        let half = v.half.max(0.1);
+        let side = half * (1.0 - (c as f32 / (COLS - 1) as f32 * 2.0 - 1.0).abs());
+        let [a, z] = [0, rows - 1].map(|e| at(r, COLS / 2).distance(at(e, COLS / 2)));
+        let lake = on_a_lake(all_water, v.pos.into());
+        let open = lake.max(soft(v.drop));
+        let rim = soft(side / SOFT.min(half)).min(1.0 - lake * (1.0 - soft(a.min(z) / (2.0 * SOFT))));
+        let rim = 1.0 - open * (1.0 - rim);
+        let (normal, pad) = (normal.into(), [0.0; 3]);
+        Bank { pos: v.pos, steep: v.steep, flow: v.flow, uv: v.uv, normal, turb: v.turb, rim, pad }
     };
     (0..rows).flat_map(|r| (0..COLS).step_by(EVERY).map(move |c| (r, c))).map(|(r, c)| one(r, c)).collect()
 }
