@@ -3,7 +3,7 @@ use crate::theme;
 use egui::{Color32, FontId, TextFormat, Ui, text::LayoutJob};
 use std::sync::Arc;
 
-const WORDS: [&str; 22] = [
+pub(super) const WORDS: [&str; 22] = [
     "and", "break", "continue", "do", "else", "elseif", "end", "false", "for", "function", "if", "in", "local", "nil",
     "not", "or", "repeat", "return", "then", "true", "until", "while",
 ];
@@ -68,10 +68,10 @@ fn pieces(t: &str, put: &mut impl FnMut(&str, Color32)) {
 fn run(b: &[u8], from: usize, fits: impl Fn(u8) -> bool) -> usize {
     b[from..].iter().position(|c| !fits(*c)).map_or(b.len(), |n| from + n)
 }
-fn line_end(t: &str, from: usize) -> usize {
+pub(super) fn line_end(t: &str, from: usize) -> usize {
     t[from..].find('\n').map_or(t.len(), |n| from + n)
 }
-fn string_end(b: &[u8], from: usize) -> usize {
+pub(super) fn string_end(b: &[u8], from: usize) -> usize {
     let mut i = from + 1;
     while i < b.len() {
         match b[i] {
@@ -83,7 +83,7 @@ fn string_end(b: &[u8], from: usize) -> usize {
     }
     b.len()
 }
-fn long(t: &str, from: usize) -> Option<usize> {
+pub(super) fn long(t: &str, from: usize) -> Option<usize> {
     let rest = t.get(from..)?.strip_prefix('[')?;
     let n = rest.bytes().take_while(|c| *c == b'=').count();
     let body = rest[n..].strip_prefix('[')?;

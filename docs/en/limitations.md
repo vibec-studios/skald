@@ -98,7 +98,7 @@ Read this page before you plan a game, not after half a year. It says what does 
 - Only one dev mode per project at a time.
 - An open editor counts as that dev mode. The commands of the terminal then talk to it, see [working beside others](editor.md#working-beside-others).
 - The [debugger](debugging.md) for scripts makes them several times slower while it is on, and it has no step backwards: `skald rewind` goes back in time instead. In VS Code it was only tested through the protocol both speak.
-- The panel for scripts in the [editor](editor.md) does not complete words, [VS Code](completion.md) does. The [nodes](editor.md#nodes) are for surfaces only.
+- The panel for scripts in the [editor](editor.md#scripts) completes words of the engine and of the script. Names of the game, such as objects, models and sounds, it does not, and in TOML files nothing. [VS Code](completion.md) also explains a word one points at. The [nodes](editor.md#nodes) are for surfaces only.
 - `skald film` needs `ffmpeg` on the `PATH`.
 - `skald playtest` and [bots](testing.md) find where somebody gets stuck, falls out of the world or cannot win. Whether a game is fun they do not know.
 - Neither `skald.exe` nor a finished game is signed. Windows may warn at the first start.
