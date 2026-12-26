@@ -26,7 +26,7 @@ In Windows: right click on the ZIP, *Extract All …*. In the new folder is a fo
 
 The program is not signed. Windows may therefore warn at the first start: choose "More info", then "Run anyway".
 
-On Linux, and for work on the engine itself, [build Skald from its sources](#build-from-source).
+On Linux [other steps](#on-linux) take the place of these. Only for work on the engine itself do you [build Skald from its sources](#build-from-source).
 
 What the folder contains:
 
@@ -39,6 +39,45 @@ What the folder contains:
 | `docs/` | This documentation, also in the program: `skald docs` |
 | `LICENSE`, `licences/` | The licence of Skald and those of what it contains |
 | `README.txt` | The shortest start |
+
+On Linux the programs have no `.exe` at the end.
+
+### On Linux
+
+> Nobody has run Skald on Linux with a real graphics card yet. Every version is only tried there without one, and with a card that the processor imitates. [Tell us](graphics-cards.md#a-report-from-somebody-elses-computer) how it went on yours.
+
+Load `skald-nightly-linux-x86_64.tar.gz` from the [newest nightly](https://github.com/skaldengine/skald/releases/tag/nightly). No version before 0.3 has a package for Linux. It needs a system from 2022 or later on a processor from Intel or AMD. Open a terminal, unpack it into your home folder and give it a short name:
+
+```sh
+cd ~
+tar -xzf ~/Downloads/skald-nightly-linux-x86_64.tar.gz
+mv skald-*-linux-x86_64 Skald
+```
+
+To write only `skald` instead of the whole path, add the folder to your `PATH`, once:
+
+```sh
+echo 'export PATH="$HOME/Skald:$PATH"' >> ~/.bashrc
+```
+
+Open a new terminal, those that are open already do not know it yet. Then ask whether your computer can do what the engine needs:
+
+```sh
+skald doctor
+```
+
+An Ubuntu with a desktop has everything Skald needs. If the answer is `error while loading shared libraries` or `Vulkan is not installed`, one command brings what is missing:
+
+| System | |
+|---|---|
+| Ubuntu 24.04 or newer, Debian 13 | `sudo apt install libvulkan1 mesa-vulkan-drivers libasound2t64 libudev1 libxkbcommon-x11-0` |
+| Ubuntu 22.04, Debian 12 | `sudo apt install libvulkan1 mesa-vulkan-drivers libasound2 libudev1 libxkbcommon-x11-0` |
+| Fedora | `sudo dnf install vulkan-loader mesa-vulkan-drivers alsa-lib systemd-libs libxkbcommon-x11` |
+| Arch | `sudo pacman -S vulkan-icd-loader vulkan-swrast alsa-lib libxkbcommon-x11` |
+
+`mesa-vulkan-drivers` is the driver for cards from Intel and AMD. An NVIDIA card needs the driver of NVIDIA. On Arch take `vulkan-intel`, `vulkan-radeon` or `nvidia-utils` for your card.
+
+The rest of this page is the same as in Windows. `skald edit` opens the editor.
 
 ### With the mouse or with commands
 

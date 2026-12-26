@@ -1,0 +1,39 @@
+name: Fresh Linux
+run-name: Fresh Linux, ${{ inputs.new || 'nightly' }}
+on:
+  workflow_dispatch:
+    inputs:
+      hub:
+        description: Release of the Hub
+        default: v0.1.1
+      new:
+        description: Release of Skald
+        default: nightly
+  push:
+    branches: [try-fresh-linux]
+permissions:
+  contents: read
+concurrency:
+  group: fresh-linux-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  HUB: ${{ inputs.hub || 'v0.1.1' }}
+  NEW: ${{ inputs.new || 'nightly' }}
+jobs:
+  story:
+    name: A new user with the published files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: From the download to a finished game
+        run: bash scripts/ci/fresh_linux/start.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fresh-linux
+          path: ${{ runner.temp }}/fresh/out
+          if-no-files-found: ignore
+          retention-days: 14
