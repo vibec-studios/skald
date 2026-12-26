@@ -236,7 +236,7 @@ To see your game on a smaller card than yours, set `SKALD_VRAM` to its megabytes
 
 ### Times without the dev mode
 
-`skald shot` prints what each step took on the card in the last frame. That is a single picture, in which nothing is left over from earlier frames: every shadow map is drawn anew, for example. What a player pays is less. `skald shot --play 240 -o small.png` goes on for 240 frames as a running game does and prints the mean and the longest time of each step in milliseconds.
+`skald shot` prints what each step took on the card in the last frame. That is a single picture, in which nothing is left over from earlier frames: every shadow map is drawn anew, for example. What a player pays is less. `skald shot --play 240 -o small.png` goes on for 240 frames as a running game does and prints the mean and the longest time of each step in milliseconds. A second line does the same for whole frames and says below which time 50, 95 and 99 percent of them stay: one long frame among many short ones is what players feel as a stutter.
 
 ## Start
 
