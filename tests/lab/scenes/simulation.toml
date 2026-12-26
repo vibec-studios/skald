@@ -36,10 +36,10 @@ pos = [60, 90, 190]
 target = [0, 4, 0]
 fov = 42
 
-[[entity]]
+[[object]]
 name = "land"
 model = "simulation_land"
-[[entity]]
+[[object]]
 name = "far"
 model = "simulation_distance"
 rt = false

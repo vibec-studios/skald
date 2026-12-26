@@ -1,5 +1,5 @@
 # Fields around the town and the trees between them. Written by art/lab/simulation/fields.py
-[[entity]]
+[[object]]
 name = "fields"
 model = "simulation_fields"
 rt = false

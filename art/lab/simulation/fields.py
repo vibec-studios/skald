@@ -170,7 +170,7 @@ def main():
             free.append(f"[{p[0]:.0f}, {p[1]:.0f}, {r:.0f}]")
     lines = [
         "# Fields around the town and the trees between them. Written by art/lab/simulation/fields.py",
-        "[[entity]]",
+        "[[object]]",
         'name = "fields"',
         f'model = "{P}fields"',
         "rt = false",

@@ -23,7 +23,7 @@ def torch(p, d):
     q, n = wall(p, d)
     q = q + n * 0.2
     yaw = np.degrees(np.arctan2(-n[0], -n[2])) + 180
-    print(f"""[[entity]]
+    print(f"""[[object]]
 model = "sound_torch"
 tags = ["torch"]
 pos = [{q[0]:.2f}, {q[1]:.2f}, {q[2]:.2f}]

@@ -1,5 +1,6 @@
 # The laboratory: a small scene for every topic of the engine, to look at, test and measure.
 # `skald new` makes the models and textures of the basic set, see README.md
+format = 2                  # the scenes are made of objects
 title = "Lab"
 start = "start"
 height = "terrain.hgt"
