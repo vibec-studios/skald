@@ -77,6 +77,8 @@ An Ubuntu with a desktop has everything Skald needs. If the answer is `error whi
 
 `mesa-vulkan-drivers` is the driver for cards from Intel and AMD. An NVIDIA card needs the driver of NVIDIA. On Arch take `vulkan-intel`, `vulkan-radeon` or `nvidia-utils` for your card.
 
+If the dev mode says that the files cannot be watched because a limit is reached, allow more of them: `sudo sysctl fs.inotify.max_user_watches=524288`.
+
 The rest of this page is the same as in Windows. `skald edit` opens the editor.
 
 ### With the mouse or with commands
@@ -398,7 +400,7 @@ The finished game is a program with a few large files next to it. [Shipping a ga
 
 ## Build from source
 
-Skald is written in Rust. You need this only to change the engine itself, or to run it on Linux.
+Skald is written in Rust. You need this only to change the engine itself.
 
 | | |
 |---|---|
@@ -420,9 +422,7 @@ On Linux, or in Git Bash, run `scripts/setup.sh` instead of `setup.ps1`.
 
 The setup script downloads one fixed version of `slangc` to `tools/slang` (about 65 MB on Windows, 30 MB on Linux) and compares its checksum. It also names missing tools. Running it again does nothing if the version is right. If you already have `slangc`, you can skip the script: Skald looks at the environment variable `SKALD_SLANGC`, then in `tools/slang/bin`, then on the `PATH`.
 
-If the dev mode on Linux says that the files cannot be watched because a limit is reached, allow more of them: `sudo sysctl fs.inotify.max_user_watches=524288`.
-
-Linux needs the packages `build-essential pkg-config libasound2-dev libudev-dev` (Debian and Ubuntu names). Running it needs only what they bring along, `libasound2` and `libudev1`, and `libvulkan1`. The automatic build compiles Skald on Linux, but nobody has run it there with a graphics card yet.
+Linux needs the packages `build-essential pkg-config libasound2-dev libudev-dev` (Debian and Ubuntu names) to build Skald. What it needs to run is in the table [On Linux](#on-linux).
 
 The program is `target/release/skald` (`skald.exe` on Windows). It finds the files of the engine in the folders above it, so it works from everywhere as long as it stays there. Your games do not have to be in this repository. If they are, `skald new` puts them into `games/`, and because the repository holds several games, every command needs `--game mygame` outside the folder of the game.
 

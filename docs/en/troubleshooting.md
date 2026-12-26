@@ -40,7 +40,7 @@ If `skald check` reports something, begin there. One mistake often causes severa
 | `… Vulkan finds no card at all here: install or update the graphics driver.` | Take the driver from the maker of the card. The one that Windows installs by itself is often without Vulkan |
 | `… lacks Vulkan 1.3: install the newest driver from …, and if that does not help, it is too old.` | Do that. The one that Windows installs by itself is often older |
 | `This scene is 3D, and … cannot draw it because it lacks …: update the graphics driver, and if that does not help, use a computer with a GTX 900, RX 400, Intel HD 600 or newer.` | If the newest driver does not help: there is no replacement for this in the engine. [2D scenes](2d.md) run on this card |
-| `Vulkan is not installed. Update the graphics driver` | The same. On Linux: `Vulkan is not installed. It needs a graphics driver and libvulkan.so.1, often a package libvulkan1` |
+| `Vulkan is not installed. Update the graphics driver` | The same. On Linux: `Vulkan is not installed. It needs a graphics driver and libvulkan.so.1, often a package libvulkan1`. [One command](getting-started.md#on-linux) installs both |
 | `Vulkan could not be started. Install or update the graphics driver` | The same |
 | `SKALD_CARD asks for '…', but this computer has: ….` | Take a name from the list, or remove the variable |
 | `… cannot show pictures in this window. If the computer has another graphics card, name it in the environment variable SKALD_CARD; …` | On a laptop the screen hangs on one of two cards. Name the other one, see [Which card is used](graphics-cards.md#which-card-is-used) |
