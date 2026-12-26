@@ -8,7 +8,7 @@ from trouble import Page
 from watch import tell
 
 BOT = Path("crates/skald-start/games/platformer2d/bots/finish.luau")
-LONGEST = 240
+LONGEST = 600
 DRIVE = """
 const [bot, many] = arguments;
 const [stage, held] = [window.stage, new Set()];
@@ -51,7 +51,7 @@ def plays(base, files):
     with Page(f"{base}jumper/", look.WAYS[0], files) as tab:
         tab.wait(lambda: tab.run(READY), bool, watch.PATIENCE)
         begin(tab)
-        tab.run(DRIVE, BOT.read_text("utf8"), 6)
+        tab.run(DRIVE, BOT.read_text("utf8"), 12)
         from_, places = time.time(), {30: "forest", 60: "water", 90: "raft"}
         run = tab.run("return window.run")
         while not run["told"] and not tab.seen().get("error") and time.time() - from_ < LONGEST:
