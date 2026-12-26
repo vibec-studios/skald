@@ -56,7 +56,10 @@ impl Renderer {
         let things = things(v);
         let hairy = match &mut self.passes.rays {
             Some(r) => r.hair.begin(&mut self.pipelines, &self.res, things, &eye, self.quality.hair)?,
-            None => Default::default(),
+            None => match &mut self.passes.raster {
+                Some(r) => r.hair.begin(&self.res, things, &eye, self.quality.hair),
+                None => Default::default(),
+            },
         };
         let round = self.passes.raster.as_ref().map_or(0.0, |r| r.shadows.figures());
         let skins = figures::place(cmd, &mut self.res, things, (&eye, self.levels.turn, round), &hairy, self.n)?;
@@ -152,6 +155,14 @@ impl Renderer {
             data.clear_world = r.world.clear();
             data.hair = r.hair.plan(&self.gpu, cmd, &self.res, (v, things, &skins), &eye, self.live)?;
         }
+        if let Some(r) = &mut self.passes.raster {
+            let who = (things, &skins);
+            data.hairs = r.hair.plan(&self.gpu, cmd, &self.res, who, (&eye, self.quality.hair))?;
+            data.hair = r.hair.any() as u32 as f32;
+            if r.hair.any() {
+                self.pipelines.wake(r.wanted_hair())?;
+            }
+        }
         self.passes.glass.begin(&mut data, self.t.as_ref().and_then(|t| t.glass.as_ref()), seen, cur, stuck);
 
         let far = self.portraits.far(cmd, self.fields.near.sight());
@@ -175,7 +186,7 @@ impl Renderer {
             g.soil = if own.land || sticky { 2 } else { (!v.decals.is_empty() || v.plan.is_some()) as usize };
         }
         if let Some(r) = &mut p.raster {
-            r.kinds = Kinds { far: far.at != 0, ..Kinds::of(v, rich) };
+            r.kinds = Kinds { far: far.at != 0, hair: r.hair.any(), ..Kinds::of(v, rich) };
         }
         let depth = self.res.meshes.iter().map(|m| m.depth).max().unwrap_or(1);
         let task = Task { things: things.len() as u32, rows, depth, fields, low, far };

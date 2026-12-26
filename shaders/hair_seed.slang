@@ -25,11 +25,7 @@ float3 lock_of(float3 p, float3 n, float size) {
     return best * size;
 }
 
-[shader("compute")] [numthreads(64, 1, 1)]
-void hair_seed(uint3 id: SV_DispatchThreadID) {
-    Hair* h = pc.all + pc.n;
-    uint i = id.x;
-    if (i >= h->grown) return;
+Strand sown(Hair* h, uint i, out Plot t, out float3 n) {
     float u = float(i * 2654435769u >> 8) / 16777216.0;
     Strand s = {};
     s.tri = tri_at(h, u * h->sums[h->tris - 1]);
@@ -37,8 +33,8 @@ void hair_seed(uint3 id: SV_DispatchThreadID) {
     float a = sqrt(rnd(r)), b = rnd(r);
     float2 w = float2(a * (1 - b), a * b);
     s.bary = uint(w.x * 65535 + .5) | uint(w.y * 65535 + .5) << 16;
-    Plot t = plot_of(h, s);
-    float3 n = rest_normal(h, t);
+    t = plot_of(h, s);
+    n = rest_normal(h, t);
     float3 pull = lock_of(t.p, n, h->g.clump_size);
     s.far = length(pull);
     s.pull = pack_n(s.far > 1e-7 ? pull / s.far : n);
@@ -48,7 +44,17 @@ void hair_seed(uint3 id: SV_DispatchThreadID) {
     float grows = h->g.mask == 0 ? 1 : saturate(dot(color, pick));
     grows *= spots_at(h->g.spots, h->g.soft, t.p);
     s.shares = uint(grows * 255 + .5) << 16 | uint(saturate(color.r) * 255 + .5) << 24 | 255;
-    h->strands[i] = s;
+    return s;
+}
+
+[shader("compute")] [numthreads(64, 1, 1)]
+void hair_seed(uint3 id: SV_DispatchThreadID) {
+    Hair* h = pc.all + pc.n;
+    uint i = id.x;
+    if (i >= h->grown) return;
+    Plot t;
+    float3 n;
+    h->strands[i] = sown(h, i, t, n);
     if (i < h->guides) h->spots[i] = float4(t.p, asfloat(pack_n(n)));
 }
 

@@ -10,6 +10,7 @@
 #include "material_types.slang"
 #include "mesh_types.slang"
 #include "shadow_types.slang"
+#include "lock_types.slang"
 #include "common_clear.slang"
 
 static const uint NONE = 0xffffffff;
@@ -218,4 +219,5 @@ struct Frame {
     float fog_back;
     float see_plants;
     Ref<Shades> shades;
+    Ref<Locks> hairs;
 };

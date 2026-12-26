@@ -35,3 +35,7 @@ void basis(float3 n, out float3 t, out float3 b) {
     t = float3(1 + s * n.x * n.x * a, s * c, -s * n.x);
     b = float3(c, s + n.y * n.y * a, -n.y);
 }
+float3x3 frame_of(float3 a, float3 b, float3 c) {
+    float3 x = normalize(b - a + float3(1e-9, 0, 0)), z = normalize(cross(b - a, c - a) + float3(0, 1e-14, 0));
+    return float3x3(x, cross(z, x), z);
+}

@@ -24,6 +24,10 @@ pub fn per_metre(focal: f32, dist: f32, radius: f32) -> f32 {
 pub fn shows(length: f32, px: f32) -> bool {
     length * px > SHOWS[0]
 }
+pub fn shows_at(long: f32) -> f32 {
+    let t = ((long - SHOWS[0]) / (SHOWS[1] - SHOWS[0])).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
 
 pub fn in_view(res: [f32; 2], size: f32, open: f32) -> f32 {
     let part: f32 = res.iter().map(|r| (r / size.max(1.0)).min(1.0)).product();
@@ -44,8 +48,7 @@ impl Share {
 }
 pub fn wants(n: u32, width: f32, length: f32, px: f32, there: f32, curly: bool) -> Share {
     let (wide, long) = (width * px, length * px);
-    let t = ((long - SHOWS[0]) / (SHOWS[1] - SHOWS[0])).clamp(0.0, 1.0);
-    let come = t * t * (3.0 - 2.0 * t) * there.clamp(0.0, 1.0);
+    let come = shows_at(long) * there.clamp(0.0, 1.0);
     let thin = (wide / THIN).min(1.0);
     let segs = match long {
         l if l > 48.0 || curly && l > 16.0 => SEGS,

@@ -75,3 +75,18 @@ fn the_lowest_quality_draws_no_grass_far_away() -> Result<()> {
     }
     Ok(())
 }
+#[test]
+fn hair_without_rays_is_planted_once_and_then_only_drawn() -> Result<()> {
+    let mut s = Stage::weak()?;
+    s.frames(2)?;
+    assert_eq!((s.does("hair_vs"), s.does("shade_hair")), (0, 0));
+    s.figure("fur", Vec3::new(1.0, 1.0, 3.0))?;
+    s.frames(1)?;
+    assert_eq!((s.does("plant_hair"), s.does("hair_vs"), s.does("shade_hair")), (1, 1, 1));
+    s.frames(2)?;
+    assert_eq!((s.does("plant_hair"), s.does("hair_vs")), (0, 1));
+    s.view().cam.pos = Vec3::new(0.0, 2.0, 400.0);
+    s.frames(2)?;
+    assert_eq!((s.does("hair_vs"), s.does("shade_hair")), (0, 0), "nobody sees single hairs from there");
+    Ok(())
+}

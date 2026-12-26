@@ -1,4 +1,4 @@
-use super::{clouds, far, fog, lamps, lists, near, plan, rain, shade, sky, smooth, stars, veils, water};
+use super::{clouds, far, fog, hair, lamps, lists, near, plan, rain, shade, sky, smooth, stars, veils, water};
 use crate::{
     frame::{
         portraits::drawn::{draw, shrink},
@@ -67,6 +67,9 @@ fn both_sides_divide_the_memory_alike() {
     let slots = text("raster_far_slots.slang").unwrap();
     assert_eq!(number(&text("raster_wood.slang").unwrap(), "WOOD"), wood::WOOD);
     assert_eq!([number(&slots, "AT_FAR"), number(&slots, "FAR")], [lists::CLUSTERS + lists::FEW, lists::FAR]);
+    let hair = text("raster_hair.slang").unwrap() + &text("lock_types.slang").unwrap();
+    assert_eq!([number(&hair, "PARTS"), number(&hair, "HEAP")], [hair::rows::PARTS, hair::rows::HEAP]);
+    assert_eq!(number(&text("light_hair.slang").unwrap(), "PARTS"), hair::rows::PARTS);
 }
 #[test]
 fn the_shaders_read_the_blocks_as_they_are_written() {
@@ -88,6 +91,7 @@ fn the_shaders_read_the_blocks_as_they_are_written() {
         (veils::ribbons().unwrap(), "particles_ribbon.slang", vec![]),
         (far::pass().unwrap(), "raster_far_draw.slang", vec![]),
         (wood::pass().unwrap(), "raster_wood.slang", vec![]),
+        (hair::pass().unwrap(), "raster_hair_draw.slang", vec![]),
         (draw().unwrap(), "raster_shadow_lists.slang", rust.cells("frame/shade/plan.rs", "ShadowValues")),
         (shrink().unwrap(), "raster_far_shrink.slang", rust.cells("frame/portraits/drawn.rs", "ShrinkValues")),
         (rain::pass().unwrap(), "raster_rain.slang", rust.cells("frame/raster/rain.rs", "RainValues")),

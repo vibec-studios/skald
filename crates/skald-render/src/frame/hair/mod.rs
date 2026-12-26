@@ -1,35 +1,25 @@
 mod coat;
-mod gpu;
+pub(super) mod gpu;
 mod limit;
-mod plan;
+pub(super) mod near;
+pub(super) mod plan;
 mod rows;
 mod shade;
 
 use super::{Ctx, RayImages, eye::Eye, figures::Skins, pipes::meshed};
-use crate::{GroomDesc, I_UNSEEN, Instance, Level, Resources, View};
+use crate::{Instance, Level, Resources, View};
 use anyhow::Result;
 use coat::Wardrobe;
 use glam::Vec3;
 use gpu::{ARGS, BEAD, HairGpu, HairPush, NONE};
 use limit::Limit;
+use near::{MOST, Near, all_near};
 use plan::Share;
 use rows::{give, shadows, steps};
 use shade::{Shade, TILES};
 use skald_gpu::{Attach, Buffer, Cmd, Gpu, Image, ImageDesc, Pipe, PipeDesc, Pipelines, vk};
 use std::{collections::BTreeSet, sync::Arc};
 
-const MOST: usize = 200;
-
-struct Near {
-    thing: usize,
-    skin: u32,
-    slot: u32,
-    material: u32,
-    groom: GroomDesc,
-    scale: f32,
-    dist: f32,
-    px: f32,
-}
 struct Job {
     all: u64,
     rows: Vec<HairGpu>,
@@ -105,19 +95,7 @@ impl Hair {
             (self.beads, self.args, self.ids) = (None, None, None);
             return Ok(Default::default());
         }
-        for (thing, i) in things.iter().enumerate().filter(|(_, i)| i.flags & I_UNSEEN == 0) {
-            let (Some(skin), Some((pos, scale))) = (i.skinned, i.spot(eye.pos)) else { continue };
-            let m = &res.meshes[i.mesh as usize];
-            let high = if i.body.is_empty() { (eye.pos.y - pos.y).max(0.0).min(m.max.y * scale) } else { 0.0 };
-            let dist = (pos + Vec3::Y * high).distance(eye.pos);
-            let px = plan::per_metre(eye.focal, dist, m.radius * scale);
-            for f in res.furry(i).filter(|f| plan::shows(f.groom.length * scale, px)) {
-                let (slot, material, groom) = (f.slot, f.material, f.groom.clone());
-                self.near.push(Near { thing, skin, slot, material, groom, scale, dist, px });
-            }
-        }
-        self.near.sort_by(|a, b| a.dist.total_cmp(&b.dist));
-        self.near.truncate(MOST);
+        self.near = all_near(res, things, eye);
         self.kept.tidy(self.turn);
         if !self.near.is_empty() {
             let p = &self.pipes;

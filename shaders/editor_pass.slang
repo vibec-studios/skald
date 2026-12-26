@@ -1,4 +1,5 @@
 #include "cluster.slang"
+#include "raster_far_slots.slang"
 #include "view.slang"
 
 struct PickPush {
@@ -13,7 +14,11 @@ struct PickPush {
 uint thing(Frame* f, uint2* visible, uint vis, int2 px) {
     uint n = TU[vis].Load(int3(px, 0));
     if (n == 0) return 0;
-    uint t = thing_at(visible, n);
+    uint slot = (n - 1) >> 7, t;
+    if (f->hairs != nullptr && slot >= AT_HAIR)
+        t = f->hairs->rows[f->hairs->heaps[(slot - AT_HAIR) / HEAP]].thing;
+    else
+        t = thing_at(visible, n);
     return t < f->instance_count ? t + 1 : 0;
 }
 float3 spot(int2 px) {

@@ -5,13 +5,14 @@ use skald_draw::{Format, Go, Pass, Plan, Step};
 use skald_gpu::{Bound, Buffer, Cmd, Image, Pipe, Pipelines, Steps};
 
 const FILE: &str = "raster_shade.slang";
-const ENTRIES: [(&str, &str); 6] = [
+const ENTRIES: [(&str, &str); 7] = [
     (FILE, "shade_plain"),
     (FILE, "shade_marked"),
     (FILE, "shade_rich"),
     (FILE, "shade_rich_marked"),
     ("raster_land.slang", "shade_land"),
     ("raster_far.slang", "shade_far"),
+    ("raster_hair_shade.slang", "shade_hair"),
 ];
 
 #[repr(C)]
@@ -26,15 +27,16 @@ pub struct Kinds {
     pub marked: bool,
     pub land: bool,
     pub far: bool,
+    pub hair: bool,
 }
 impl Kinds {
     pub fn of(v: &View, rich: bool) -> Self {
         let stuck = !v.decals.is_empty() || v.instances.iter().any(|i| i.decals.is_some());
-        Self { rich, marked: stuck || v.plan.is_some(), land: v.land.is_some(), far: false }
+        Self { rich, marked: stuck || v.plan.is_some(), land: v.land.is_some(), far: false, hair: false }
     }
     fn used(self) -> [bool; ENTRIES.len()] {
-        let Self { rich, marked, land, far } = self;
-        [!marked, marked, rich && !marked, rich && marked, land, far]
+        let Self { rich, marked, land, far, hair } = self;
+        [!marked, marked, rich && !marked, rich && marked, land, far, hair]
     }
 }
 pub struct Shade(Steps);
@@ -90,11 +92,13 @@ pub(super) fn jobs(k: Kinds, mirror: bool, [w, h]: [u32; 2]) -> [(Go, ShadeValue
 
 #[test]
 fn every_pixel_is_shaded_once() {
-    let on =
-        |rich, marked, land, far| jobs(Kinds { rich, marked, land, far }, false, [64, 32]).map(|j| j.0 != Go::Skip);
-    assert_eq!(on(false, false, false, false), [true, false, false, false, false, false]);
-    assert_eq!(on(true, false, false, true), [true, false, true, false, false, true]);
-    assert_eq!(on(true, true, true, false), [false, true, false, true, true, false]);
+    let on = |rich, marked, land, far| {
+        let kinds = Kinds { rich, marked, land, far, hair: land };
+        jobs(kinds, false, [64, 32]).map(|j| j.0 != Go::Skip)
+    };
+    assert_eq!(on(false, false, false, false), [true, false, false, false, false, false, false]);
+    assert_eq!(on(true, false, false, true), [true, false, true, false, false, true, false]);
+    assert_eq!(on(true, true, true, false), [false, true, false, true, true, false, true]);
     let first = jobs(Kinds::default(), true, [64, 32])[0];
     assert_eq!(first, (Go::Over([64, 32, 1]), ShadeValues { split: 0, mirror: 1 }));
 }

@@ -14,8 +14,9 @@ void shade_far(uint3 id: SV_DispatchThreadID) {
     Scene f = scene(pc.f);
     if (any(float2(id.xy) >= f.res)) return;
     uint n = number_at(id.xy);
-    if (n == 0 || (n - 1) >> 7 < AT_FAR) return;
-    uint2 seen = visible_at((n - 1) >> 7);
+    uint slot = (n - 1) >> 7;
+    if (n == 0 || slot < AT_FAR || slot >= AT_HAIR) return;
+    uint2 seen = visible_at(slot);
     InstanceView i = instance(f, thing_of(seen));
     CHANNELS = i.channels;
     PLANT = true;

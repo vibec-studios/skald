@@ -104,10 +104,6 @@ T* nth<T>(T* p, uint i) { return (T*)(uint64_t(p) + uint64_t(i) * sizeof(T)); }
 static const uint ACROSS = 256;
 uint per_group(uint segs) { return segs >= SEGS ? 3 : segs >= SEGS / 2 ? 6 : 10; }
 
-float3x3 frame_of(float3 a, float3 b, float3 c) {
-    float3 x = normalize(b - a + float3(1e-9, 0, 0)), z = normalize(cross(b - a, c - a) + float3(0, 1e-14, 0));
-    return float3x3(x, cross(z, x), z);
-}
 struct Plot {
     uint3 v;
     float3 w;

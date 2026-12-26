@@ -68,6 +68,9 @@ frame/flat/finish.rs FinishPush flat_post.slang Push
 frame/glass/mod.rs Set glass_types.slang Set
 frame/hair/gpu.rs HairGpu hair_types.slang Hair
 frame/hair/gpu.rs HairPush hair_types.slang HairPush
+frame/raster/hair/mod.rs PlantPush light_hair.slang PlantPush
+frame/raster/hair/mod.rs Locks lock_types.slang Locks
+frame/raster/hair/rows.rs LockRow lock_types.slang LockRow
 frame/indirect/data.rs RoomGpu indirect_types.slang Room
 frame/indirect/data.rs IndirectGpu indirect_types.slang Indirect
 frame/post/mod.rs PostPush post_types.slang Push
@@ -146,7 +149,7 @@ fn flags_mean_the_same_on_both_sides() {
     }
 }
 
-const IN_A_BROWSER: [(&str, &str); 18] = [
+const IN_A_BROWSER: [(&str, &str); 20] = [
     ("scene_types.slang", "Frame"),
     ("scene_types.slang", "Instance"),
     ("scene_types.slang", "Tread"),
@@ -165,6 +168,8 @@ const IN_A_BROWSER: [(&str, &str); 18] = [
     ("raster_water_types.slang", "Bank"),
     ("raster_water_types.slang", "Piece"),
     ("raster_water_types.slang", "Pool"),
+    ("lock_types.slang", "LockRow"),
+    ("lock_types.slang", "Locks"),
 ];
 #[test]
 fn a_browser_reads_the_same_places_without_64_bit_numbers() {

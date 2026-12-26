@@ -7,7 +7,7 @@ void shade_land(uint3 id: SV_DispatchThreadID) {
     Scene f = scene(pc.f);
     if (any(float2(id.xy) >= f.res)) return;
     uint n = number_at(id.xy);
-    if (n == 0) return;
+    if (n == 0 || (n - 1) >> 7 >= AT_HAIR) return;
     uint2 seen = visible_at((n - 1) >> 7);
     seen.x = thing_of(seen);
     InstanceView i = instance(f, seen.x);

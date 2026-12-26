@@ -1,6 +1,7 @@
 mod clouds;
 mod far;
 mod fog;
+mod hair;
 mod lamps;
 mod lists;
 mod near;
@@ -32,6 +33,7 @@ use anyhow::{Context, Result};
 use clouds::Clouds;
 use far::FarTrees;
 use fog::Fog;
+use hair::Strips;
 use lamps::LampGrid;
 use lists::Lists;
 use near::Near;
@@ -55,6 +57,7 @@ pub struct Raster {
     rain: Rain,
     near: Near,
     pub(super) far: FarTrees,
+    pub(super) hair: Strips,
     pub(crate) water: Water,
     pub(super) clouds: Clouds,
     pub(super) fog: Fog,
@@ -74,6 +77,7 @@ pub struct Made {
     rain: Rain,
     near: Near,
     far: FarTrees,
+    hair: Strips,
     water: Water,
     clouds: Clouds,
     fog: Steps,
@@ -94,6 +98,7 @@ impl Raster {
             rain: m.rain,
             near: m.near,
             far: m.far,
+            hair: m.hair,
             water: m.water,
             clouds: m.clouds,
             fog: Fog::new(gpu, m.fog)?,
@@ -115,6 +120,7 @@ impl Raster {
             rain: Rain::new(pl)?,
             near: Near::new(pl)?,
             far: FarTrees::new(pl)?,
+            hair: Strips::new(pl)?,
             water: Water::new(pl)?,
             clouds: Clouds::new(pl)?,
             fog: Fog::steps(pl)?,
@@ -130,6 +136,9 @@ impl Raster {
     pub fn wanted_far(&self) -> impl Iterator<Item = Pipe> + use<> {
         let shade = self.shade.wanted(Kinds { far: true, ..Default::default() });
         self.far.pipes().into_iter().chain(self.shadows.wood.pipes()).chain(shade)
+    }
+    pub fn wanted_hair(&self) -> impl Iterator<Item = Pipe> + use<> {
+        self.shade.wanted(Kinds { hair: true, ..Default::default() }).chain(self.hair.pipes())
     }
     pub(crate) fn visible(&self) -> &Buffer {
         &self.lists.visible
@@ -179,6 +188,7 @@ impl Raster {
             self.pyramid.record(cmd, x);
             l.copy_back(cmd, n);
         });
+        self.hair.record(cmd, x);
     }
     pub(super) fn sky(&self, cmd: &Cmd, x: &Ctx, map: &Image) {
         self.sky.record(cmd, x, map);
