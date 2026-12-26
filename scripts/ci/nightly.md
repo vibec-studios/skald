@@ -10,7 +10,7 @@ Commit [`{short}`](https://github.com/{repo}/commit/{commit}) from {date}{since}
 
 **What is not proven**
 
-- No real Intel UHD or Iris Xe has shown this version yet, neither in 2D nor in 3D. Menus are drawn in a plainer way there, which was only seen on another card that plays the part of one. If the card stops all the same, open the editor and press Play again, it then takes the next simpler way. The same goes for other cards without mesh shaders and ray queries.
+- Of cards without mesh shaders and ray queries one real one has been tried so far, an Intel UHD Graphics: the editor and Play ran there with the build 575a87f9f. Which kind of game it was and how fast it ran is not known. Menus are drawn in a plainer way on such cards. If the card stops all the same, open the editor and press Play again, it then takes the next simpler way.
 - On such cards water has no swell, and it reflects only what is in the picture.
 - On a phone 2D games were only tried in the view for phones of a browser on a computer.
 - The automatic build has no graphics card. It makes, checks and plays a game without a picture.

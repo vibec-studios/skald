@@ -10,7 +10,7 @@ Read this page before you plan a game, not after half a year. It says what does 
 |---|---|
 | A 3D game for players with a graphics card that traces rays, on Windows | This is what Skald is made for |
 | A 3D game for everybody's computer | No. Without mesh shaders and ray queries a 3D scene has water without swell |
-| A 2D game | Yes, on many more cards. Tried on a new one only |
+| A 2D game | Yes, on many more cards. Hardly tried on older ones |
 | A browser | Only 2D games, as [a trial](browser.md) |
 | Phones | Only 2D games in a [browser](browser.md#on-a-phone), tried with an imitated phone only |
 | Consoles, a Mac, VR | No |
@@ -24,7 +24,7 @@ Read this page before you plan a game, not after half a year. It says what does 
 ## Hardware
 
 - Tested on one machine: Intel Arc A750, Windows 11. NVIDIA and AMD cards are untested. If you have one, a [report](graphics-cards.md#a-report-from-somebody-elses-computer) helps.
-- Required for all of 3D: Vulkan 1.3 with mesh shaders, ray queries and acceleration structures. Older cards draw it in a [simple way](architecture.md#drawing-without-mesh-shaders) that no real one has tried yet. [2D games](2d.md) need only Vulkan 1.3. That they start on such a card was only tried on a new one with these features switched off. [`SKALD_AS`](graphics-cards.md#play-an-old-card) hides more, but does not replace the real card.
+- Required for all of 3D: Vulkan 1.3 with mesh shaders, ray queries and acceleration structures. Older cards draw it in a [simple way](architecture.md#drawing-without-mesh-shaders) that is new and hardly tried. [2D games](2d.md) need only Vulkan 1.3. So far one real card of this kind has been tried, an Intel UHD Graphics: the editor and *Play* run there. Its speed was not measured. Everything else about such cards was tried on a new one with these features switched off. [`SKALD_AS`](graphics-cards.md#play-an-old-card) hides more, but does not replace the real card.
 - Now and then a single frame takes twice as long as the others, although neither the processor nor the graphics card has more to do: about ten in ten seconds in a new third person game. `skald perf` and `--bench` count such frames as `stutters`. With `display.low_latency = false` there are fewer. Low latency has a [new rule](upscaling.md#latency) against that since, which nobody has measured in a game yet.
 - On Linux nobody has run Skald with a real graphics card. A machine tries every step of [getting started](getting-started.md#on-linux) there, with a card that the processor imitates. A finished game has no icon there and leaves no [crash report](graphics-cards.md#after-a-crash) when it dies inside the driver, and `skald build` makes a game only for the system it runs on, a server also for others, see [Linux](shipping.md#linux).
 - On Wayland a window that is completely hidden gets no pictures from the desktop. With an older driver the game can stand still until it is visible again, also as the host of others. For that there is the [server by itself](shipping.md#a-server-by-itself).

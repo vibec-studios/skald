@@ -138,4 +138,9 @@ then = "still change without notice. A game from 0.2 comes along with [one comma
 [[text]]
 file = "README.md"
 now = "3D needs a card with mesh shaders and ray tracing (RTX 20, RX 6000, Arc A or newer), without a fallback for older ones."
-then = "3D is made for cards with mesh shaders and ray tracing (RTX 20, RX 6000, Arc A or newer). Older ones draw it in a simpler way that is new and hardly tried."
+then = "3D is made for cards with mesh shaders and ray tracing (RTX 20, RX 6000, Arc A or newer). Older ones draw it in a simpler way that is new and hardly tried: so far the editor and a game ran on one of them, an Intel UHD Graphics."
+
+[[text]]
+file = "site/index.html"
+now = "There is no fallback for older cards."
+then = "Older cards draw it in a simpler way that is new and hardly tried."
