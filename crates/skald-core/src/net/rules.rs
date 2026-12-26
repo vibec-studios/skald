@@ -130,7 +130,7 @@ impl Rules {
         Self::with_packages(t, &Packages::default())
     }
     pub fn with_packages(t: &str, packs: &Packages) -> Result<Self> {
-        let mut desc: NetDesc = toml::from_str(t)?;
+        let mut desc: NetDesc = skald_parse::toml(t)?;
         parts::add(&mut desc, packs)?;
         Self::of(desc)
     }

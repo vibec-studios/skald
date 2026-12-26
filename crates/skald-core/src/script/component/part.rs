@@ -1,7 +1,7 @@
 use super::{
     super::{
         Ent, R,
-        access::{V3, attempt, with},
+        access::{Reads, V3, attempt, with},
         entity::handle,
         error::{bad, err},
         physics::VehicleU,
@@ -75,7 +75,7 @@ impl UserData for Part {
             if key == "object" {
                 return bad(format!("{name}.object is only to read. Move the object with e.parent"));
             }
-            let v = checked(&t.kind, &key, lua.from_value(v)?)?;
+            let v = checked(&t.kind, &key, lua.read(v)?)?;
             attempt(lua, |w| {
                 if !has(w, t.id, name) {
                     return gone(w, t.id, name);
@@ -105,8 +105,8 @@ fn stated(lua: &Lua, kind: &Component, raw: Value) -> R<Values> {
     let list = raw.as_table().is_some_and(|t| t.raw_len() > 0);
     let values: Json = match (raw, main) {
         (Value::Boolean(true) | Value::Nil, _) => Json::Object(Values::new()),
-        (raw @ Value::Table(_), _) if !list || main.is_none() => lua.from_value(raw)?,
-        (raw, Some(main)) => Json::Object(Values::from_iter([(main.to_string(), lua.from_value(raw)?)])),
+        (raw @ Value::Table(_), _) if !list || main.is_none() => lua.read(raw)?,
+        (raw, Some(main)) => Json::Object(Values::from_iter([(main.to_string(), lua.read(raw)?)])),
         (raw, None) => {
             return bad(format!("{} has to be a table with its values, not a {}", kind.name, raw.type_name()));
         }

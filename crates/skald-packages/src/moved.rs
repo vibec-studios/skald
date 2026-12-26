@@ -12,7 +12,7 @@ struct Moved {
     part: Names,
     word: Names,
 }
-static MOVED: LazyLock<Moved> = LazyLock::new(|| toml::from_str(include_str!("moved.toml")).expect("moved.toml"));
+static MOVED: LazyLock<Moved> = LazyLock::new(|| skald_parse::toml(include_str!("moved.toml")).expect("moved.toml"));
 
 fn add(package: &str) -> String {
     format!("in the folder of the game run: skald package add {package}")

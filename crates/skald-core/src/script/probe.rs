@@ -1,6 +1,7 @@
 use super::{R, Script, error::clean};
+use crate::script::access::Reads;
 use anyhow::Result;
-use mlua::{LuaSerdeExt, ObjectLike, Value};
+use mlua::{ObjectLike, Value};
 use serde_json::json;
 
 impl Script {
@@ -16,7 +17,7 @@ impl Script {
                 Value::Vector(v) => json!([v.x(), v.y(), v.z()]),
                 _ => serde_json::Value::Null,
             },
-            v => self.lua.from_value(v)?,
+            v => self.lua.read(v)?,
         })
     }
 }

@@ -18,7 +18,7 @@ pub struct KitDesc {
 }
 impl KitDesc {
     pub fn on_standard(self) -> Self {
-        let mut s: Self = toml::from_str(include_str!("standard.toml")).unwrap_or_default();
+        let mut s: Self = skald_parse::toml(include_str!("standard.toml")).unwrap_or_default();
         for (n, d) in self.style {
             let old = s.style.remove(&n).unwrap_or_default();
             s.style.insert(n, old.or(d));

@@ -13,7 +13,7 @@ pub(super) use track::{describe, track, track_at};
 
 use super::{
     R,
-    access::{V3, attempt, with},
+    access::{Reads, V3, attempt, with},
     entity::{Ent, handle},
     error::{bad, err},
 };
@@ -144,7 +144,7 @@ impl UserData for CarRef {
         });
         info(f, "wanted", |v| v.driver.as_ref().map(|d| d.pilot.want));
         f.add_field_method_set("driver", |lua, t, o: Option<Table>| {
-            let mood = o.map(|o| lua.from_value::<Mood>(Value::Table(o))).transpose()?;
+            let mood = o.map(|o| lua.read::<Mood>(Value::Table(o))).transpose()?;
             let all = mood.as_ref().map(|m| [m.level, m.brave, m.mistakes, m.line, m.pace.unwrap_or(0.0)]);
             if all.is_some_and(|a| a.iter().any(|v| !v.is_finite())) {
                 return bad("car.driver: every value has to be a number");

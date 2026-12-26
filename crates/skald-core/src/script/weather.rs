@@ -1,5 +1,5 @@
 use super::{
-    access::{V3, attempt, with},
+    access::{Reads, V3, attempt, with},
     env::{given, names, number, plain},
     error::{bad, err},
 };
@@ -59,7 +59,7 @@ impl UserData for SkyU {
             {
                 return Ok(());
             }
-            let v: Json = lua.from_value(v)?;
+            let v: Json = lua.read(v)?;
             attempt(lua, |w| w.set_sky(&k, v).map_err(err))
         });
     }

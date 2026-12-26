@@ -1,6 +1,6 @@
 use super::{
     R,
-    access::{attempt, with},
+    access::{Reads, attempt, with},
     entity::Ent,
     error::{bad, err},
     world::WorldU,
@@ -63,7 +63,7 @@ fn screen<M: UserDataMethods<WorldU>>(m: &mut M) {
 pub(super) fn values(lua: &Lua, who: &str, v: Option<Value>) -> R<Option<Shade>> {
     let v = match v {
         None | Some(Value::Nil) => return Ok(None),
-        Some(v @ Value::Table(_)) => lua.from_value::<serde_json::Value>(v)?,
+        Some(v @ Value::Table(_)) => lua.read::<serde_json::Value>(v)?,
         Some(v) => return bad(format!("{who}: expected a table of values, got {}", v.type_name())),
     };
     if v.as_array().is_some_and(|a| a.is_empty()) {

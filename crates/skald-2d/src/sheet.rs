@@ -54,7 +54,7 @@ impl Sheet {
         let d = if has(&file) {
             let t = String::from_utf8(read(&file)?).with_context(|| file.clone())?;
             files.push(file.clone());
-            toml::from_str::<SheetDesc>(&t).with_context(|| format!("error in {file}"))?
+            skald_parse::toml::<SheetDesc>(&t).with_context(|| format!("error in {file}"))?
         } else {
             SheetDesc::default()
         };

@@ -1,13 +1,13 @@
 use super::{
     R,
-    access::{V3, attempt, with},
+    access::{Reads, V3, attempt, with},
     entity::{Ent, handle},
     error::{bad, err},
     flat::{CanvasU, plane},
 };
 use crate::{flat::Placed, world::World};
 use glam::Vec2;
-use mlua::{Lua, LuaSerdeExt, Table, UserData, UserDataFields, UserDataMethods, Value};
+use mlua::{Lua, Table, UserData, UserDataFields, UserDataMethods, Value};
 use serde::Deserialize;
 use skald_scene::flat2d::{
     JointDesc,
@@ -114,7 +114,7 @@ pub(super) fn methods<M: UserDataMethods<CanvasU>>(m: &mut M) {
         attempt(lua, |w| Ok(plane(w)?.stage.solids.hit(m - h, m + h, but.map_or(0, |e| e.0)).is_none()))
     });
     m.add_method("join", |lua, _, t: Table| {
-        let d: JointDesc = lua.from_value(Value::Table(t))?;
+        let d: JointDesc = lua.read(Value::Table(t))?;
         attempt(lua, |w| w.join2(&d).map_err(err))
     });
     m.add_method("cut", |lua, _, e: Ent| {

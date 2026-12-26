@@ -1,6 +1,6 @@
 use super::{
     R,
-    access::{attempt, table_or, with},
+    access::{Reads, attempt, table_or, with},
     error::err,
     store::{saveable, settle},
 };
@@ -57,7 +57,7 @@ fn kept(lua: &Lua, key: String) -> R<Value> {
 }
 fn keep(lua: &Lua, (key, v): (String, Value)) -> R<()> {
     saveable(&v, &key)?;
-    let v: serde_json::Value = lua.from_value(v)?;
+    let v: serde_json::Value = lua.read(v)?;
     with(lua, |w| w.saves.keep(&key, v))
 }
 fn write(lua: &Lua, (slot, o): (String, Option<Table>)) -> R<()> {
@@ -101,6 +101,6 @@ fn load(lua: &Lua, (slot, store): (String, Option<Table>)) -> R<()> {
             saveable(&pair?.1, "store")?;
         }
     }
-    let store = store.map(|t| lua.from_value(Value::Table(t))).transpose()?.unwrap_or(saved);
+    let store = store.map(|t| lua.read(Value::Table(t))).transpose()?.unwrap_or(saved);
     with(lua, |w| w.goto = Some(Goto { scene: head.scene, seam: None, store: Some(store) }))
 }

@@ -46,8 +46,8 @@ impl Lock {
         Self::read(text).with_context(|| format!("error in {FILE}, which only Skald writes"))
     }
     fn read(text: &str) -> Result<Self> {
-        known(toml::from_str::<Head>(text)?.format, FORMAT)?;
-        let lock: Self = toml::from_str(text)?;
+        known(skald_parse::toml::<Head>(text)?.format, FORMAT)?;
+        let lock: Self = skald_parse::toml(text)?;
         lock.check()?;
         Ok(lock)
     }

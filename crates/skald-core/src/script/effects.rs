@@ -1,6 +1,6 @@
 use super::{
     R,
-    access::{V3, attempt, with},
+    access::{Reads, V3, attempt, with},
     entity::Ent,
     error::{bad, err},
 };
@@ -9,7 +9,7 @@ use crate::{
     scene::EffectAt,
 };
 use glam::{Quat, Vec2, Vec3};
-use mlua::{FromLua, Lua, LuaSerdeExt, Table, UserData, UserDataMethods, Value};
+use mlua::{FromLua, Lua, Table, UserData, UserDataMethods, Value};
 use serde::Deserialize;
 use skald_render::Stamp;
 
@@ -49,7 +49,7 @@ impl UserData for FxU {
         ribbons(m);
         super::decals::methods(m);
         m.add_method("stamp", |lua, _, t: Table| {
-            let s: StampOpts = lua.from_value(Value::Table(t))?;
+            let s: StampOpts = lua.read(Value::Table(t))?;
             with(lua, |w| w.stamp(s.stamp()))
         });
     }
@@ -62,11 +62,11 @@ fn number(v: &Value, lua: &Lua) -> R<u32> {
 }
 fn particles<M: UserDataMethods<FxU>>(m: &mut M) {
     m.add_method("burst", |lua, _, t: Table| {
-        let d: FxDesc = lua.from_value(Value::Table(t))?;
+        let d: FxDesc = lua.read(Value::Table(t))?;
         attempt(lua, |w| w.burst(&d, d.count).map_err(err))
     });
     m.add_method("emitter", |lua, _, (t, follow): (Table, Option<Ent>)| {
-        let d: FxDesc = lua.from_value(Value::Table(t))?;
+        let d: FxDesc = lua.read(Value::Table(t))?;
         attempt(lua, |w| {
             let id = w.new_id();
             w.fx.emitter(&w.effects, id, &d, follow.map(|f| f.0)).map_err(err)?;
@@ -89,7 +89,7 @@ fn particles<M: UserDataMethods<FxU>>(m: &mut M) {
                     rest.set(k, v)?;
                 }
             }
-            d = lua.from_value(Value::Table(rest))?;
+            d = lua.read(Value::Table(rest))?;
             if let Some(n) = up {
                 let q = Quat::from_rotation_arc(Vec3::Y, n.0.normalize_or(Vec3::Y));
                 let (y, x, z) = q.to_euler(glam::EulerRot::YXZ);
@@ -114,7 +114,7 @@ fn particles<M: UserDataMethods<FxU>>(m: &mut M) {
         with(lua, |w| w.effect_rate(id, r))
     });
     m.add_method("color", |lua, _, (id, c): (Value, Value)| {
-        let (id, c) = (number(&id, lua)?, lua.from_value(c)?);
+        let (id, c) = (number(&id, lua)?, lua.read(c)?);
         with(lua, |w| w.effect_color(id, c))
     });
     m.add_method("shade", |lua, _, (id, v): (Value, Value)| {
@@ -138,7 +138,7 @@ fn ribbons<M: UserDataMethods<FxU>>(m: &mut M) {
         let thing: Value = t.get("who")?;
         let who = Ent::from_lua(thing.clone(), lua)?;
         t.set("who", Value::Nil)?;
-        let d = lua.from_value(Value::Table(t.clone()));
+        let d = lua.read(Value::Table(t.clone()));
         t.set("who", thing)?;
         let d: TrailDesc = d?;
         attempt(lua, |w| {
@@ -149,7 +149,7 @@ fn ribbons<M: UserDataMethods<FxU>>(m: &mut M) {
         })
     });
     m.add_method("bolt", |lua, _, t: Table| {
-        let d: BoltDesc = lua.from_value(Value::Table(t))?;
+        let d: BoltDesc = lua.read(Value::Table(t))?;
         attempt(lua, |w| {
             w.check_ribbon(&d.shader, &d.values).map_err(|e| err(e.context("fx:bolt")))?;
             w.fx.bolt(d);
@@ -157,7 +157,7 @@ fn ribbons<M: UserDataMethods<FxU>>(m: &mut M) {
         })
     });
     m.add_method("tracer", |lua, _, t: Table| {
-        let d: TracerDesc = lua.from_value(Value::Table(t))?;
+        let d: TracerDesc = lua.read(Value::Table(t))?;
         attempt(lua, |w| {
             w.check_ribbon(&d.shader, &d.values).map_err(|e| err(e.context("fx:tracer")))?;
             w.fx.tracer(d);
@@ -165,7 +165,7 @@ fn ribbons<M: UserDataMethods<FxU>>(m: &mut M) {
         })
     });
     m.add_method("ring", |lua, _, t: Table| {
-        let d: RingDesc = lua.from_value(Value::Table(t))?;
+        let d: RingDesc = lua.read(Value::Table(t))?;
         attempt(lua, |w| {
             w.check_ribbon(&d.shader, &d.values).map_err(|e| err(e.context("fx:ring")))?;
             let deck = w.deck(d.pos);

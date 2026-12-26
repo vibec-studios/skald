@@ -49,7 +49,7 @@ impl<'t> File<'t> {
         self.typed(Spanned::new(0..0, DeValue::Table(t)))
     }
     fn typed<T: DeserializeOwned>(&self, v: Spanned<DeValue<'_>>) -> Result<T> {
-        T::deserialize(ValueDeserializer::from(v)).map_err(|e| self.error(e))
+        skald_parse::read(ValueDeserializer::from(v)).map_err(|e| self.error(e))
     }
 }
 
@@ -75,7 +75,7 @@ impl<'t> Item<'t> {
         if !self.changed {
             return f.typed(v);
         }
-        T::deserialize(ValueDeserializer::from(v)).map_err(|e| {
+        skald_parse::read(ValueDeserializer::from(v)).map_err(|e| {
             anyhow!(
                 "{} [[{}]] '{}', with the changes of the prefab's instance: {}",
                 self.origin,

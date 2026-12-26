@@ -12,7 +12,7 @@ impl Catalog {
         Ok(())
     }
     fn add_package(&mut self, text: &str, may: impl Fn(&str, &str) -> Result<()>) -> Result<()> {
-        let f: File = toml::from_str(text)?;
+        let f: File = skald_parse::toml(text)?;
         ensure!(f.languages.is_empty(), "a package cannot set languages, that is for game.toml. Leave it out");
         let of_engine = |key: &&String| self.get(key).is_some() && !self.brought.options.contains(key);
         let options: Vec<String> = f.option.iter().map(|o| &o.key).filter(of_engine).cloned().collect();

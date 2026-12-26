@@ -1,10 +1,10 @@
 use super::{
     R,
-    access::{V3, with},
+    access::{Reads, V3, with},
     entity::Ent,
     error::bad,
 };
-use mlua::{Function, Lua, LuaSerdeExt, Table, UserData, UserDataFields, UserDataMethods, Value};
+use mlua::{Function, Lua, Table, UserData, UserDataFields, UserDataMethods, Value};
 use serde::Deserialize;
 
 pub(super) fn register(lua: &Lua) -> R<()> {
@@ -42,7 +42,7 @@ impl UserData for TapeU {
                     rest.set(k, v)?;
                 }
             }
-            let s: Show = lua.from_value(Value::Table(rest))?;
+            let s: Show = lua.read(Value::Table(rest))?;
             let hide = hide.into_iter().map(|e| e.0).collect();
             let pace = match s.speed {
                 Some(Pace::One(k)) => vec![[0.0, k]],
@@ -56,7 +56,7 @@ impl UserData for TapeU {
         });
         m.add_method("stop", |lua, _, ()| with(lua, |w| w.stop_tape()));
         m.add_method("note", |lua, _, (name, data): (String, Value)| {
-            let data = lua.from_value(data)?;
+            let data = lua.read(data)?;
             with(lua, |w| w.note_tape(name, data))
         });
         m.add_method("pose", |lua, _, (e, ago): (Ent, f32)| {

@@ -5,6 +5,7 @@ license.workspace = true
 repository.workspace = true
 edition.workspace = true
 [dependencies]
+skald-parse.workspace = true
 anyhow.workspace = true
 glam.workspace = true
 serde.workspace = true

@@ -1,6 +1,6 @@
 use super::{
     R,
-    access::{amount, attempt, with},
+    access::{Reads, amount, attempt, with},
     error::{bad, err},
     weather::{SkyU, WeatherU},
 };
@@ -72,7 +72,7 @@ impl UserData for EnvU {
             {
                 return Ok(());
             }
-            let v: Json = lua.from_value(v)?;
+            let v: Json = lua.read(v)?;
             attempt(lua, |w| w.set_env(&k, v).map_err(err))
         });
     }

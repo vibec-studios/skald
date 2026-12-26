@@ -3,6 +3,7 @@ use super::super::{
     error::{bad, clean},
     require::{self, Read},
 };
+use crate::script::access::Reads;
 use crate::{assets::Assets, net::Lasting};
 use anyhow::Result;
 use mlua::{Function, Lua, LuaSerdeExt, Table, Value};
@@ -46,7 +47,7 @@ fn step<T: Serialize + DeserializeOwned>(lua: &Lua, f: &Function, old: &T) -> R<
         _ => lua.create_table()?,
     };
     let new: Option<Table> = f.call(&t)?;
-    lua.from_value(Value::Table(new.unwrap_or(t)))
+    lua.read(Value::Table(new.unwrap_or(t)))
 }
 
 #[cfg(test)]

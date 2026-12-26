@@ -1,6 +1,6 @@
 use super::{
     R,
-    access::{V3, attempt, table_or, with},
+    access::{Reads, V3, attempt, table_or, with},
     component,
     entity::Ent,
     error::{bad, err},
@@ -140,7 +140,7 @@ impl UserData for CamU {
         f.add_field_method_get("lens", |lua, c| lua.to_value(&eye(lua, c.0, |c| c.lens)?));
         f.add_field_method_set("lens", |lua, c, v: Value| {
             let mut j = serde_json::to_value(eye(lua, c.0, |c| c.lens)?).map_err(mlua::Error::external)?;
-            merge(&mut j, lua.from_value(v)?);
+            merge(&mut j, lua.read(v)?);
             let l = serde_json::from_value(j).map_err(|e| mlua::Error::runtime(format!("cam.lens: {e}")))?;
             eye(lua, c.0, |c| c.lens = l)
         });

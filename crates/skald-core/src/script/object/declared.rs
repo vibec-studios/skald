@@ -1,9 +1,10 @@
 use super::notes::Notes;
+use crate::script::access::Reads;
 use crate::{
     scene::object::{Component, Field, Owner, Want, closest},
     script::{R, code::chunk, watch::Watch},
 };
-use mlua::{Function, Lua, LuaSerdeExt, Table, Value};
+use mlua::{Function, Lua, Table, Value};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -56,5 +57,5 @@ fn ask(file: &str, text: &str) -> R<Told> {
     rest.set("__index", lua.create_function(move |_, _: (Table, Value)| Ok(hollow.clone()))?)?;
     lua.globals().set_metatable(Some(rest))?;
     let made: Value = chunk(&lua, file, text).eval()?;
-    lua.from_value(tell.call(made)?)
+    lua.read(tell.call(made)?)
 }

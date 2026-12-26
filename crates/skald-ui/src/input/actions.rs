@@ -128,7 +128,7 @@ impl Actions {
         Ok(all)
     }
     fn add_package(&mut self, text: &str, engine: &Self, may: impl Fn(&str, &str) -> Result<()>) -> Result<()> {
-        let f: File = toml::from_str(text)?;
+        let f: File = skald_parse::toml(text)?;
         ensure!(f.only.is_none(), "a package cannot say only, that is for input.toml of the game. Leave it out");
         let fixed = f.action.iter().find(|c| c.fixed.is_some());
         ensure!(
@@ -152,7 +152,7 @@ impl Actions {
         Ok(all)
     }
     pub(crate) fn add(&mut self, text: &str) -> Result<()> {
-        self.take(toml::from_str(text)?)
+        self.take(skald_parse::toml(text)?)
     }
     fn take(&mut self, f: File) -> Result<()> {
         self.look =

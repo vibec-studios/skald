@@ -1,6 +1,6 @@
 use super::{
     R,
-    access::{V3, attempt, table_or, with},
+    access::{Reads, V3, attempt, table_or, with},
     entity::{Ent, handle},
     error::bad,
     nav::agent,
@@ -10,7 +10,7 @@ use crate::{
     world::World,
 };
 use glam::{Vec2, Vec3};
-use mlua::{Lua, LuaSerdeExt, Table, UserDataFields, UserDataMethods, Value};
+use mlua::{Lua, Table, UserDataFields, UserDataMethods, Value};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -129,7 +129,7 @@ pub(super) fn methods<M: UserDataMethods<Ent>>(m: &mut M) {
     m.add_method("go_to", go);
     m.add_method("halt", |lua, t, ()| with(lua, |w| halt(w, t.0)));
     m.add_method("senses", |lua, t, o: Option<Table>| {
-        let d = o.map(|o| lua.from_value::<SenseDesc>(Value::Table(o))).transpose()?;
+        let d = o.map(|o| lua.read::<SenseDesc>(Value::Table(o))).transpose()?;
         with(lua, |w| match d {
             Some(d) => drop(w.ai.senses.list.insert(t.0, d)),
             None => drop(w.ai.senses.list.remove(&t.0)),

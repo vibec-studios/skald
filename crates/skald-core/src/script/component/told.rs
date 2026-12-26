@@ -1,12 +1,17 @@
 use super::{
-    super::{Ent, R, Script, access::with, entity::handle, error::clean},
+    super::{
+        Ent, R, Script,
+        access::{Reads, with},
+        entity::handle,
+        error::clean,
+    },
     engine::kept,
     known::known,
     loaded,
 };
 use crate::scene::object::{Component, Owner, Want};
 use anyhow::Result;
-use mlua::{Function, Lua, LuaSerdeExt, Table, Value};
+use mlua::{Function, Lua, Table, Value};
 use serde_json::{Map, Value as Json, json};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -82,7 +87,7 @@ fn read(lua: &Lua, value: Value, want: &Want, named: Named) -> Option<Json> {
             all.sequence_values::<Value>().map(one).collect::<Option<Vec<_>>>().map(Json::Array)
         }
         value => {
-            let value: Json = lua.from_value(value).ok()?;
+            let value: Json = lua.read(value).ok()?;
             let bare = *want == Want::List && value.as_object().is_some_and(Map::is_empty);
             Some(if bare { json!([]) } else { value })
         }

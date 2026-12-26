@@ -38,7 +38,7 @@ pub(super) fn add(desc: &mut NetDesc, packs: &Packages) -> Result<()> {
     for name in &wanted {
         let (at, text) = find(name, packs)?;
         let wrong = || format!("error in {at}, which holds only [thing.…], [state] and [message.…]");
-        let part: Part = toml::from_str(&text).with_context(wrong)?;
+        let part: Part = skald_parse::toml(&text).with_context(wrong)?;
         let alone = NetDesc {
             thing: part.thing.clone(),
             state: part.state.clone(),

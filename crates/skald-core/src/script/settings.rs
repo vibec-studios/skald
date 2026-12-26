@@ -1,6 +1,6 @@
 use super::{
     R,
-    access::{attempt, with},
+    access::{Reads, attempt, with},
     error::bad,
 };
 use crate::{
@@ -8,7 +8,7 @@ use crate::{
     settings::{Desk, Opt, Pick, Section, Val},
     world::Event,
 };
-use mlua::{IntoLua, Lua, LuaSerdeExt, Table, UserData, UserDataFields, UserDataMethods, Value};
+use mlua::{IntoLua, Lua, Table, UserData, UserDataFields, UserDataMethods, Value};
 
 macro_rules! set {
     ($t:ident, $($k:literal => $v:expr),+ $(,)?) => { $($t.set($k, $v)?;)+ };
@@ -53,7 +53,7 @@ fn values<M: UserDataMethods<SettingsU>>(m: &mut M) {
         lua_val(lua, v)
     });
     m.add_method("set", |lua, _, (k, v): (String, Value)| {
-        let v: Val = lua.from_value(v)?;
+        let v: Val = lua.read(v)?;
         attempt(lua, |w| w.desk.settings.set(&k, v).or_else(bad))?;
         told(lua, k)
     });

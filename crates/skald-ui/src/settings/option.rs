@@ -174,7 +174,7 @@ impl Catalog {
         Ok(c)
     }
     pub(super) fn add(&mut self, text: &str) -> Result<()> {
-        let f: File = toml::from_str(text)?;
+        let f: File = skald_parse::toml(text)?;
         for g in f.group {
             let old = self.groups.iter_mut().find(|o| o.name == g.name && self.brought.groups.contains(&o.name));
             match old {

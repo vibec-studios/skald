@@ -1,5 +1,5 @@
 use super::super::{
-    access::{V3, attempt, table_or, with},
+    access::{Reads, V3, attempt, table_or, with},
     entity::{Ent, handle},
     error::{bad, err},
 };
@@ -8,7 +8,7 @@ use crate::{
     world::{FallDesc, Smash},
 };
 use glam::Vec3;
-use mlua::{LuaSerdeExt, Table, UserDataFields, UserDataMethods, Value};
+use mlua::{Table, UserDataFields, UserDataMethods, Value};
 use serde::Deserialize;
 
 #[derive(Deserialize, Default)]
@@ -95,7 +95,7 @@ pub(in crate::script) fn methods<M: UserDataMethods<Ent>>(m: &mut M) {
         attempt(lua, |w| w.slacken(t.0, bone.as_deref(), share.unwrap_or(1.0)).map_err(err))
     });
     m.add_method("loosen", |lua, t, (d, mass): (Table, f32)| {
-        let d: ColliderDesc = lua.from_value(Value::Table(d))?;
+        let d: ColliderDesc = lua.read(Value::Table(d))?;
         attempt(lua, |w| w.loosen(t.0, d, mass).map_err(err))
     });
     m.add_method("kick", |lua, t, (j, at): (V3, Option<V3>)| with(lua, |w| w.phys.kick(t.0, j.0, at.map(|a| a.0))));
@@ -104,7 +104,7 @@ pub(in crate::script) fn methods<M: UserDataMethods<Ent>>(m: &mut M) {
     });
     m.add_method("torque", |lua, t, m: V3| with(lua, |w| w.phys.twist(t.0, m.0 * w.dt)));
     m.add_method("nature", |lua, t, o: Table| {
-        let n: Nature = lua.from_value(Value::Table(o))?;
+        let n: Nature = lua.read(Value::Table(o))?;
         attempt(lua, |w| w.change_nature(t.0, |d| n.put(d)).map_err(err))
     });
     m.add_method("grab", |lua, t, (item, o): (Ent, Option<Table>)| {

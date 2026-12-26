@@ -7,6 +7,7 @@ edition.workspace = true
 [features]
 flat = []
 [dependencies]
+skald-parse.workspace = true
 skald-2d.workspace = true
 skald-drive.workspace = true
 skald-files.workspace = true

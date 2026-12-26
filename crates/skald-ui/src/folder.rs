@@ -25,7 +25,7 @@ pub struct Folder {
 fn game_info(root: &Workspace, dir: &Path) -> Result<GameInfo> {
     let f = dir.join("game.toml");
     let t = files::read_to_string(&f).map_err(|e| anyhow!("{e}. Available games: {:?}", root.games()))?;
-    let info: GameInfo = toml::from_str(&t).with_context(|| f.display().to_string())?;
+    let info: GameInfo = skald_parse::toml(&t).with_context(|| f.display().to_string())?;
     let (format, name) = (info.format, f.display());
     let newer = "was written by a newer Skald, get the newest one to open this game";
     ensure!(format <= GameInfo::FORMAT, "{name}: format = {format} {newer}");
@@ -81,7 +81,7 @@ impl Folder {
     }
     pub fn toml<T: serde::de::DeserializeOwned>(&self, rel: &str) -> Result<T> {
         let at = self.packs.path(rel)?;
-        toml::from_str(&self.text(rel)?).with_context(|| format!("error in {}", at.display()))
+        skald_parse::toml(&self.text(rel)?).with_context(|| format!("error in {}", at.display()))
     }
 
     pub fn list(&self, dir: &str, ext: &str) -> Vec<String> {

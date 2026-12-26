@@ -1,0 +1,15 @@
+[package]
+name = "skald-parse"
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+edition.workspace = true
+[features]
+small = ["dep:erased-serde"]
+[dependencies]
+erased-serde = { version = "0.4", optional = true }
+serde.workspace = true
+toml.workspace = true
+[dev-dependencies]
+erased-serde = "0.4"
+serde_json.workspace = true

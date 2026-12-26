@@ -1,6 +1,6 @@
 use super::{
     R,
-    access::{V3, attempt, with},
+    access::{Reads, V3, attempt, with},
     camera::view_number,
     entity::Ent,
     error::{bad, err},
@@ -26,7 +26,7 @@ pub(super) fn plane(w: &mut World) -> R<&mut Plane> {
 }
 pub(super) fn change<T: Serialize + DeserializeOwned>(lua: &Lua, old: &T, v: Value, what: &str) -> R<T> {
     let mut j = serde_json::to_value(old).map_err(mlua::Error::external)?;
-    merge(&mut j, lua.from_value(v)?);
+    merge(&mut j, lua.read(v)?);
     serde_json::from_value(j).map_err(|e| mlua::Error::runtime(format!("{what}: {e}")))
 }
 

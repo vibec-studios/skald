@@ -8,7 +8,7 @@ pub(super) use body::{fields, methods};
 
 use super::{
     R,
-    access::{V3, attempt, with},
+    access::{Reads, V3, attempt, with},
     entity::{Ent, handle},
     error::{bad, err},
 };
@@ -18,7 +18,7 @@ use crate::{
     world::Blast,
 };
 use glam::Vec3;
-use mlua::{Lua, LuaSerdeExt, Table, UserDataMethods, Value};
+use mlua::{Lua, Table, UserDataMethods, Value};
 use serde::Deserialize;
 pub(super) use things::{JointU, VehicleU, VolumeU};
 
@@ -126,7 +126,7 @@ pub(super) fn solid<U, M: UserDataMethods<U>>(m: &mut M) {
         let id = match t {
             Value::String(n) => with(lua, |w| w.phys.find_joint(&n.to_string_lossy()))?,
             Value::Table(t) => {
-                let d: JointDesc = lua.from_value(Value::Table(ends(lua, &t, &["a", "b"])?))?;
+                let d: JointDesc = lua.read(Value::Table(ends(lua, &t, &["a", "b"])?))?;
                 Some(attempt(lua, |w| w.join(&d).map_err(err))?)
             }
             _ => return bad("world:joint needs a table or the name of a joint"),
@@ -134,7 +134,7 @@ pub(super) fn solid<U, M: UserDataMethods<U>>(m: &mut M) {
         id.map(|id| lua.create_userdata(JointU(id))).transpose()
     });
     m.add_method("rope", |lua, _, t: Table| {
-        let d: ChainDesc = lua.from_value(Value::Table(ends(lua, &t, &["a", "b"])?))?;
+        let d: ChainDesc = lua.read(Value::Table(ends(lua, &t, &["a", "b"])?))?;
         let ids = attempt(lua, |w| w.rope(&d).map_err(err))?;
         ids.into_iter().map(|i| handle(lua, i)).collect::<R<Vec<_>>>()
     });
@@ -145,7 +145,7 @@ pub(super) fn solid<U, M: UserDataMethods<U>>(m: &mut M) {
                 with(lua, |w| w.yard.volumes.iter().find(|v| v.desc.name == n).map(|v| v.id))?
             }
             t => {
-                let d: VolumeDesc = lua.from_value(t)?;
+                let d: VolumeDesc = lua.read(t)?;
                 Some(attempt(lua, |w| w.volume(d).map_err(err))?)
             }
         };
@@ -162,7 +162,7 @@ pub(super) fn solid<U, M: UserDataMethods<U>>(m: &mut M) {
                 })?
             }
             Value::Table(t) => {
-                let d: VehicleDesc = lua.from_value(Value::Table(ends(lua, &t, &["body"])?))?;
+                let d: VehicleDesc = lua.read(Value::Table(ends(lua, &t, &["body"])?))?;
                 Some(attempt(lua, |w| w.vehicle(d).map_err(err))?)
             }
             _ => return bad("world:vehicle needs a table or the name of a vehicle"),
@@ -175,13 +175,13 @@ pub(super) fn solid<U, M: UserDataMethods<U>>(m: &mut M) {
         with(lua, |w| w.slash(a.0, b.0, r))
     });
     m.add_method("blast", |lua, _, t: Table| {
-        let b: Blast = lua.from_value(Value::Table(t))?;
+        let b: Blast = lua.read(Value::Table(t))?;
         with(lua, |w| w.blast(&b))
     });
     m.add_method("overlap", |lua, _, t: Table| {
         let t = ends(lua, &t, &[])?;
         let ignore = ignored(&t)?;
-        let a: Ask = lua.from_value(Value::Table(t))?;
+        let a: Ask = lua.read(Value::Table(t))?;
         let (d, s) = a.split(ignore);
         let mut ids: Vec<u32> = attempt(lua, |w| w.phys.overlap(&d, a.pos, quat_deg(a.rot), &s).map_err(err))?
             .into_iter()
@@ -193,7 +193,7 @@ pub(super) fn solid<U, M: UserDataMethods<U>>(m: &mut M) {
     m.add_method("sweep", |lua, _, t: Table| {
         let t = ends(lua, &t, &[])?;
         let ignore = ignored(&t)?;
-        let a: Ask = lua.from_value(Value::Table(t))?;
+        let a: Ask = lua.read(Value::Table(t))?;
         if a.dir.length() < 1e-4 || a.max <= 0.0 {
             return bad("world:sweep needs a direction in 'dir' and a distance in 'max'");
         }

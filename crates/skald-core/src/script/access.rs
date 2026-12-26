@@ -1,8 +1,8 @@
 use super::{R, error::bad};
 use crate::world::World;
 use glam::Vec3;
-use mlua::{FromLua, IntoLua, Lua, LuaSerdeExt, Table, Value, Vector};
-use serde::Deserialize;
+use mlua::{Error, FromLua, IntoLua, Lua, Table, Value, Vector, serde::Deserializer};
+use serde::de::DeserializeOwned;
 use std::{cell::RefCell, rc::Rc};
 
 pub(super) type Shared = Rc<RefCell<World>>;
@@ -16,8 +16,20 @@ pub(super) fn with<T>(lua: &Lua, f: impl FnOnce(&mut World) -> T) -> R<T> {
 pub(super) fn attempt<T>(lua: &Lua, f: impl FnOnce(&mut World) -> R<T>) -> R<T> {
     with(lua, f)?
 }
-pub(super) fn table_or<T: for<'a> Deserialize<'a> + Default>(lua: &Lua, t: Option<Table>) -> R<T> {
-    t.map_or_else(|| Ok(T::default()), |t| lua.from_value(Value::Table(t)))
+pub(super) fn table_or<T: DeserializeOwned + Default>(lua: &Lua, t: Option<Table>) -> R<T> {
+    t.map_or_else(|| Ok(T::default()), |t| lua.read(Value::Table(t)))
+}
+
+pub(super) trait Reads {
+    fn read<T: DeserializeOwned>(&self, v: Value) -> R<T>;
+}
+impl Reads for Lua {
+    fn read<T: DeserializeOwned>(&self, v: Value) -> R<T> {
+        skald_parse::read(Deserializer::new(v)).map_err(|e| match e {
+            Error::DeserializeError(t) => Error::DeserializeError(t.trim_start_matches("deserialize error: ").into()),
+            e => e,
+        })
+    }
 }
 
 pub(super) fn amount(v: &Value) -> Option<f64> {

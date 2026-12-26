@@ -1,6 +1,6 @@
 use super::{
     R,
-    access::V3,
+    access::{Reads, V3},
     error::err,
     sim::{SimU, living},
     sim_build::{flat, list, named, town},
@@ -43,7 +43,7 @@ pub(super) fn methods<M: UserDataMethods<SimU>>(m: &mut M) {
             Ok(o.as_ref().map(|o| o.get::<Option<bool>>(n)).transpose()?.flatten().unwrap_or(false))
         };
         let (only, show) = (on("try")?, on("show")?);
-        let piece: Piece = lua.from_value(piece)?;
+        let piece: Piece = lua.read(piece)?;
         let (at, yaw) = (flat(p), yaw.unwrap_or(0.0));
         if living(lua, |l, _| Ok(l.sim.factory.is_some()))? {
             return sim_factory::paste(lua, piece, (at, yaw), (only, show));

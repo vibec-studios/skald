@@ -53,11 +53,11 @@ struct Head {
 
 impl Manifest {
     pub fn parse(text: &str) -> Result<Self> {
-        let head: Head = toml::from_str(text)?;
+        let head: Head = skald_parse::toml(text)?;
         known(head.format, FORMAT)?;
         let kind = head.kind;
         ensure!(kind == Kind::Package, "this Skald does not know packages of the kind '{kind}', take a newer Skald");
-        let m: Self = toml::from_str(text)?;
+        let m: Self = skald_parse::toml(text)?;
         ensure!(valid_name(&m.name), "'{}' cannot be a package. {NAMES}", m.name);
         if let Some(u) = m.uses.iter().find(|u| !USES.contains(&u.as_str())) {
             bail!("this Skald does not know uses = [\"{u}\"], only {}", USES.join(", "));

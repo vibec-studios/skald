@@ -1,6 +1,6 @@
 use super::{
     R, Script,
-    access::with,
+    access::{Reads, with},
     code,
     error::{bad, clean},
 };
@@ -50,7 +50,7 @@ fn put(lua: &Lua, (k, v, checked): (String, Value, Option<bool>)) -> R<()> {
     if checked != Some(true) {
         saveable(&v, &format!("store.{k}"))?;
     }
-    let v: serde_json::Value = lua.from_value(v)?;
+    let v: serde_json::Value = lua.read(v)?;
     with(lua, |w| {
         if v.is_null() {
             w.store.remove(&k);

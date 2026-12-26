@@ -160,7 +160,7 @@ impl Book {
 }
 fn parse<T: serde::de::DeserializeOwned>(p: &Path, t: &str, print: &mut DefaultHasher) -> Result<T> {
     t.hash(print);
-    toml::from_str(t).with_context(|| format!("error in {}", p.display()))
+    skald_parse::toml(t).with_context(|| format!("error in {}", p.display()))
 }
 
 #[cfg(test)]

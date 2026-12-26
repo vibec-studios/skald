@@ -7,7 +7,7 @@ use crate::{
     },
     script::{
         Ent, R,
-        access::{attempt, with},
+        access::{Reads, attempt, with},
         component,
         entity::handle,
         error::{bad, err},
@@ -15,7 +15,7 @@ use crate::{
     },
     world::{AttachTo, World},
 };
-use mlua::{Lua, LuaSerdeExt, Table, Value};
+use mlua::{Lua, Table, Value};
 use std::{collections::HashSet, sync::LazyLock};
 
 static KEYS: LazyLock<HashSet<String>> = LazyLock::new(|| {
@@ -146,7 +146,7 @@ pub(in crate::script) fn spawn(lua: &Lua, t: Table) -> R<Value> {
     handle(lua, id)
 }
 fn one(lua: &Lua, rest: Table, o: &Order) -> R<u32> {
-    let mut d: EntityDesc = lua.from_value(Value::Table(rest))?;
+    let mut d: EntityDesc = lua.read(Value::Table(rest))?;
     d.parts = parts::plain(lua, o.parts.as_ref())?;
     d.components = parts::plain(lua, o.own.as_ref())?;
     let local = Place { pos: d.pos, rot: quat_deg(d.rot), scale: d.scale.vec() };
@@ -161,7 +161,7 @@ fn one(lua: &Lua, rest: Table, o: &Order) -> R<u32> {
     })
 }
 fn prefab(lua: &Lua, rest: Table, o: &Order) -> R<u32> {
-    let mut d: PrefabDesc = lua.from_value(Value::Table(rest))?;
+    let mut d: PrefabDesc = lua.read(Value::Table(rest))?;
     let local = Place { pos: d.pos, rot: quat_deg(d.rot), scale: glam::Vec3::splat(d.scale) };
     attempt(lua, |w| {
         let (place, to) = below(w, o, local)?;

@@ -1,6 +1,6 @@
 use super::{
     R, TOPICS,
-    access::Shared,
+    access::{Reads, Shared},
     code, component,
     debug::{self, Probe},
     error::{clean, err},
@@ -13,7 +13,7 @@ use super::{
 };
 use crate::{assets::Assets, scene::SceneDesc};
 use anyhow::{Result, bail};
-use mlua::{Function, Lua, LuaSerdeExt, MultiValue};
+use mlua::{Function, Lua, MultiValue};
 use std::{cell::RefCell, path::Path, rc::Rc};
 
 pub(super) const PRELUDE: &str = include_str!("../../lua/prelude.luau");
@@ -176,7 +176,7 @@ impl Script {
         self.ready()?;
         let _call = self.watch.call();
         let v = self.lua.load(code).set_name("=eval").eval::<mlua::Value>();
-        v.and_then(|v| self.lua.from_value(v)).map_err(clean)
+        v.and_then(|v| self.lua.read(v)).map_err(clean)
     }
     fn run(&self, code: &str) -> R<String> {
         let _call = self.watch.call();

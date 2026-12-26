@@ -116,7 +116,7 @@ impl TileSet {
         let file = format!("tiles/{name}.toml");
         let dir = name.rsplit_once('/').map_or("tiles".to_string(), |(d, _)| format!("tiles/{d}"));
         let text = String::from_utf8(read(&file)?).with_context(|| file.clone())?;
-        let d: SetDesc = toml::from_str(&text).with_context(|| format!("error in {file}"))?;
+        let d: SetDesc = skald_parse::toml(&text).with_context(|| format!("error in {file}"))?;
         let mut files = vec![file.clone()];
         let own = name.rsplit('/').next().unwrap_or(name).to_string();
         let mut more = |n: &str| -> Result<Option<Paper>> {

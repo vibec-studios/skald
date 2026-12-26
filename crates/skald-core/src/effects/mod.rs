@@ -26,7 +26,7 @@ fn built_in() -> &'static BTreeMap<String, Arc<EffectDesc>> {
     static ALL: OnceLock<BTreeMap<String, Arc<EffectDesc>>> = OnceLock::new();
     ALL.get_or_init(|| {
         let read = |(n, t): &(&str, &str)| {
-            let d = toml::from_str(t).unwrap_or_else(|e| panic!("the engine's effects/{n}.toml: {e}"));
+            let d = skald_parse::toml(t).unwrap_or_else(|e| panic!("the engine's effects/{n}.toml: {e}"));
             (n.to_string(), Arc::new(d))
         };
         LIBRARY.iter().map(read).collect()

@@ -1,6 +1,12 @@
-use super::{R, access::attempt, character::figure, entity::Ent, error::bad};
+use super::{
+    R,
+    access::{Reads, attempt},
+    character::figure,
+    entity::Ent,
+    error::bad,
+};
 use crate::anim::{Area, Strain};
-use mlua::{Lua, LuaSerdeExt, Table, UserDataMethods, Value};
+use mlua::{Lua, Table, UserDataMethods, Value};
 use serde::Deserialize;
 
 #[derive(Deserialize, Default)]
@@ -37,7 +43,7 @@ pub(super) fn methods<M: UserDataMethods<Ent>>(m: &mut M) {
         let (o, clear) = match o {
             Value::Nil => (Opts::default(), false),
             Value::Boolean(false) => (Opts::default(), true),
-            v => (lua.from_value(v)?, false),
+            v => (lua.read(v)?, false),
         };
         let (s, load) = attempt(lua, |w| {
             let Some(e) = w.get_mut(t.0) else { return bad("the character no longer exists") };

@@ -1,6 +1,6 @@
 use super::{
     R,
-    access::{V3, attempt, with},
+    access::{Reads, V3, attempt, with},
     component,
     entity::handle,
     env::Moody,
@@ -86,12 +86,12 @@ impl UserData for WorldU {
         });
         m.add_method("env_here", |lua, _, k: BorrowedStr| super::env::here(lua, &k));
         m.add_method("env_pin", |lua, _, (path, v): (String, Value)| {
-            let v = lua.from_value(v)?;
+            let v = lua.read(v)?;
             attempt(lua, |w| w.pin_env(&path, v).map_err(err))
         });
         m.add_method("prepare", |lua, _, s: String| with(lua, |w| w.prepare = Some(s)));
         m.add_method("load", |lua, _, (scene, o): (String, Option<Table>)| {
-            let seam = o.map(|t| lua.from_value::<LoadOpts>(Value::Table(t))).transpose()?;
+            let seam = o.map(|t| lua.read::<LoadOpts>(Value::Table(t))).transpose()?;
             if let Some(o) = &seam
                 && [o.shift.x, o.shift.z].iter().any(|a| (a * 4.0).fract() != 0.0)
             {

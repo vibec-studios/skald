@@ -4297,6 +4297,7 @@ dependencies = [
  "rapier2d",
  "serde",
  "serde_json",
+ "skald-parse",
  "toml",
 ]
 
@@ -4411,6 +4412,7 @@ dependencies = [
  "skald-nav",
  "skald-net",
  "skald-packages",
+ "skald-parse",
  "skald-render",
  "skald-scene",
  "skald-sim",
@@ -4605,6 +4607,17 @@ dependencies = [
  "serde_json",
  "sha2",
  "skald-files",
+ "skald-parse",
+ "toml",
+]
+
+[[package]]
+name = "skald-parse"
+version = "0.3.0"
+dependencies = [
+ "erased-serde",
+ "serde",
+ "serde_json",
  "toml",
 ]
 
@@ -4685,6 +4698,7 @@ dependencies = [
  "skald-files",
  "skald-land",
  "skald-nav",
+ "skald-parse",
  "skald-render",
  "skald-ui",
  "toml",
@@ -4789,6 +4803,7 @@ dependencies = [
  "skald-asset",
  "skald-files",
  "skald-packages",
+ "skald-parse",
  "skald-render",
  "skald-work",
  "skrifa 0.50.0",

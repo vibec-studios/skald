@@ -1,6 +1,6 @@
 use super::{
     R,
-    access::{attempt, with},
+    access::{Reads, attempt, with},
     error::{bad, err},
 };
 use crate::{texts::Arg, world::Event};
@@ -35,7 +35,7 @@ impl UserData for FactsU {
         });
         m.add_meta_method("__newindex", |lua, t, (k, v): (String, Value)| {
             let name = t.name(&k);
-            let v: serde_json::Value = lua.from_value(v)?;
+            let v: serde_json::Value = lua.read(v)?;
             let old = attempt(lua, |w| {
                 let old = w.story.facts.set(&mut w.store, &name, v.clone()).map_err(err)?;
                 w.store_dirty |= old.is_some();

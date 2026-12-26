@@ -4,7 +4,7 @@ use crate::{
     scene::{EntityDesc, Scale, VehicleDesc, WheelDesc, object::Place, quat_deg},
     script::{
         Ent, R,
-        access::{V3, attempt, with},
+        access::{Reads, V3, attempt, with},
         component,
         entity::handle,
         error::{bad, err},
@@ -13,7 +13,7 @@ use crate::{
     world::{Entity, World},
 };
 use anyhow::Result;
-use mlua::{FromLua, Lua, LuaSerdeExt, Table, Value};
+use mlua::{FromLua, Lua, Table, Value};
 use std::{collections::HashMap, sync::Arc};
 
 type Map = HashMap<u32, u32>;
@@ -134,11 +134,11 @@ fn changed(lua: &Lua, t: Option<Table>, d: &mut EntityDesc, place: &mut Place) -
             "name" => d.name = lua.unpack(v)?,
             "pos" => place.pos = V3::from_lua(v, lua)?.0,
             "rot" => {
-                let one: EntityDesc = lua.from_value(Value::Table(lua.create_table_from([("rot", v)])?))?;
+                let one: EntityDesc = lua.read(Value::Table(lua.create_table_from([("rot", v)])?))?;
                 place.rot = quat_deg(one.rot);
             }
             "scale" => {
-                let one: EntityDesc = lua.from_value(Value::Table(lua.create_table_from([("scale", v)])?))?;
+                let one: EntityDesc = lua.read(Value::Table(lua.create_table_from([("scale", v)])?))?;
                 place.scale = one.scale.vec();
             }
             "tags" => d.tags = lua.unpack(v)?,

@@ -1,11 +1,11 @@
 use super::super::{
     R,
-    access::{V3, attempt, with},
+    access::{Reads, V3, attempt, with},
     entity::{Ent, handle},
     error::{bad, err},
 };
 use crate::{scene::ClothDesc, soft::PinDesc, world::World};
-use mlua::{Lua, LuaSerdeExt, Table, UserDataMethods, Value};
+use mlua::{Lua, Table, UserDataMethods, Value};
 use serde::Deserialize;
 
 #[derive(Deserialize, Default)]
@@ -21,7 +21,7 @@ pub(super) fn hang(lua: &Lua, t: &Table) -> R<Value> {
         let pins: Vec<Table> = pins.iter().map(|p| super::ends(lua, p, &["to"])).collect::<R<_>>()?;
         t.set("pin", pins)?;
     }
-    let d: ClothDesc = lua.from_value(Value::Table(t))?;
+    let d: ClothDesc = lua.read(Value::Table(t))?;
     let id = attempt(lua, |w| w.hang(&d).map_err(err))?;
     handle(lua, id)
 }
@@ -32,14 +32,14 @@ fn known(w: &World, id: u32) -> R<()> {
 
 pub(super) fn methods<M: UserDataMethods<Ent>>(m: &mut M) {
     m.add_method("pin", |lua, t, d: Table| {
-        let d: PinDesc = lua.from_value(Value::Table(super::ends(lua, &d, &["to"])?))?;
+        let d: PinDesc = lua.read(Value::Table(super::ends(lua, &d, &["to"])?))?;
         attempt(lua, |w| {
             known(w, t.0)?;
             w.sew(t.0, &d).map_err(err)
         })
     });
     m.add_method("soft", |lua, t, o: Table| {
-        let s: Soft = lua.from_value(Value::Table(o))?;
+        let s: Soft = lua.read(Value::Table(o))?;
         attempt(lua, |w| {
             known(w, t.0)?;
             let done = w.phys.firm_flesh(t.0, s.firm.map(|f| f * 1e3), s.air);

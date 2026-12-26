@@ -1,5 +1,5 @@
 use super::{
-    access::{attempt, with},
+    access::{Reads, attempt, with},
     entity::Ent,
     error::{bad, err},
 };
@@ -14,7 +14,7 @@ pub(super) fn methods<M: UserDataMethods<Ent>>(m: &mut M) {
             None => {}
             Some(Value::Boolean(false)) => with(lua, |w| w.get_mut(t.0).map_or((), |e| e.light = None))?,
             Some(v @ Value::Table(_)) => {
-                let v: Json = lua.from_value(v)?;
+                let v: Json = lua.read(v)?;
                 attempt(lua, |w| change(w, t.0, v).map_err(err))?;
             }
             Some(v) => return bad(format!("e:light: expected a table or false, got {}", v.type_name())),

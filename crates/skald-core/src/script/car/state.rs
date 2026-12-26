@@ -1,4 +1,7 @@
-use super::{super::access::with, CarRef, change, see, settle};
+use super::{
+    super::access::{Reads, with},
+    CarRef, change, see, settle,
+};
 use crate::cars::{Scars, Wounds};
 use mlua::{LuaSerdeExt, Table, UserDataMethods, Value};
 use serde::{Deserialize, Serialize};
@@ -31,7 +34,7 @@ pub(super) fn methods<M: UserDataMethods<CarRef>>(m: &mut M) {
         lua.to_value(&s)
     });
     m.add_method("restore", |lua, t, s: Table| {
-        let s: Moving = lua.from_value(Value::Table(s))?;
+        let s: Moving = lua.read(Value::Table(s))?;
         change(lua, t, |v| {
             let top = v.make.desc.gearbox.gears.len() as i32;
             (v.car.s, v.lap, v.damage, v.scars, v.wounds) = (s.car, s.lap, s.damage, s.scars, s.wounds);

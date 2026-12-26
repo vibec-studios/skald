@@ -1,13 +1,13 @@
 use super::{
     R, Script,
-    access::Shared,
+    access::{Reads, Shared},
     code,
     error::{bad, clean},
     network,
 };
 use crate::{assets::Assets, files, scene::SceneDesc, world::World};
 use anyhow::{Context, Result};
-use mlua::{Lua, LuaSerdeExt, Table, Value, Variadic};
+use mlua::{Lua, Table, Value, Variadic};
 use serde::Deserialize;
 use skald_packages::Package;
 use std::{cell::RefCell, rc::Rc};
@@ -46,7 +46,7 @@ pub fn check_of(a: &Assets, p: &Package) -> Result<Option<Findings>> {
     let found: R<serde_json::Value> = {
         let _call = script.watch.call();
         let answer = code::chunk(&script.lua, &name, &text).eval::<Value>();
-        answer.and_then(|v| script.lua.from_value(v))
+        answer.and_then(|v| script.lua.read(v))
     };
     let shape = || {
         format!(

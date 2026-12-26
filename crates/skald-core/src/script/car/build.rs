@@ -1,5 +1,9 @@
 use super::{
-    super::{R, access::attempt, error::bad},
+    super::{
+        R,
+        access::{Reads, attempt},
+        error::bad,
+    },
     CarRef, change, info, see, unit, value,
 };
 use crate::cars::Make;
@@ -9,9 +13,9 @@ use skald_drive::{Rating, desc::Tune};
 fn tunes(lua: &Lua, t: Option<Table>) -> R<Vec<Tune>> {
     let Some(t) = t else { return Ok(vec![]) };
     if t.raw_len() == 0 && !t.is_empty() {
-        return Ok(vec![lua.from_value(Value::Table(t))?]);
+        return Ok(vec![lua.read(Value::Table(t))?]);
     }
-    t.sequence_values::<Table>().map(|t| lua.from_value(Value::Table(t?))).collect()
+    t.sequence_values::<Table>().map(|t| lua.read(Value::Table(t?))).collect()
 }
 fn told(lua: &Lua, r: &Rating) -> R<Value> {
     lua.to_value(r)

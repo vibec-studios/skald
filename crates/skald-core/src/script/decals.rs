@@ -1,6 +1,10 @@
-use super::{access::attempt, access::with, entity::Ent, error::err};
+use super::{
+    access::{Reads, attempt, with},
+    entity::Ent,
+    error::err,
+};
 use crate::scene::DecalDesc;
-use mlua::{LuaSerdeExt, Table, UserData, UserDataMethods, Value};
+use mlua::{Table, UserData, UserDataMethods, Value};
 
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -11,7 +15,7 @@ struct Sweep {
 pub(super) fn wiper<M: UserDataMethods<Ent>>(m: &mut M) {
     m.add_method("wiper", |lua, t, (pane, v): (Option<Ent>, Option<Value>)| {
         let Some(pane) = pane else { return with(lua, |w| w.stop_wiper(t.0)) };
-        let s: Sweep = lua.from_value(v.unwrap_or(Value::Nil))?;
+        let s: Sweep = lua.read(v.unwrap_or(Value::Nil))?;
         attempt(lua, |w| w.wiper(t.0, pane.0, s.reach, s.swing).map_err(err))
     });
 }
@@ -20,7 +24,7 @@ pub(super) fn methods<T: UserData, M: UserDataMethods<T>>(m: &mut M) {
     m.add_method("decal", |lua, _, t: Table| {
         let on: Option<Ent> = t.get("on")?;
         t.set("on", Value::Nil)?;
-        let d: mlua::Result<DecalDesc> = lua.from_value(Value::Table(t.clone()));
+        let d: mlua::Result<DecalDesc> = lua.read(Value::Table(t.clone()));
         t.set("on", on)?;
         let d = d?;
         attempt(lua, |w| w.decal(&d, on.map(|e| e.0)).map_err(err))

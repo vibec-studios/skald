@@ -1,7 +1,7 @@
 use super::{
     super::{
         Game, R, Script,
-        access::{Shared, V3, with},
+        access::{Reads, Shared, V3, with},
         error::{bad, clean, err},
         game::{SEED, build, run},
         store::saveable,
@@ -85,7 +85,7 @@ pub(super) fn remember(lua: &Lua, n: &SharedNet, serial: u32, spot: Option<Spot>
         let t = purses(lua)?.raw_get::<Option<Table>>(serial)?;
         let Some(t) = t.map(Value::Table) else { return Ok(None) };
         saveable(&t, "p.kept")?;
-        lua.from_value(t).map(Some)
+        lua.read(t).map(Some)
     };
     let kept = read().unwrap_or_else(|e| {
         log::error!("p.kept cannot be saved, only numbers, texts, booleans and tables of them can be: {}", clean(e));
