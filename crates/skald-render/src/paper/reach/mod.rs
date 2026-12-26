@@ -50,6 +50,9 @@ impl Shader {
     }
 }
 impl Reach {
+    fn is_none(&self, n: u32) -> bool {
+        n == NONE || n == 0 && self.binding == 0 && !self.solid
+    }
     fn is_guarded(&self) -> bool {
         let name = self.value.place().map_or("", |p| &p.name);
         GUARDS.iter().any(|(what, by)| *what == name && self.near.iter().any(|n| n == by))
@@ -107,6 +110,9 @@ pub(super) fn check(s: &mut State, c: vk::CommandBuffer) {
             }
         }
     }
+    for (shader, r, n, _) in found.iter().filter(|f| f.3 && f.1.is_none(f.2) && !f.1.asked) {
+        s.doubts.insert(format!("{} {} is {}", shader.name, r.value, if *n == NONE { "NONE" } else { "0" }));
+    }
     let right: HashSet<_> =
         found.iter().filter(|f| s.shown(f.1, f.2, f.3).is_none()).map(|f| (&f.0.name, &f.1.value, f.2)).collect();
     for (shader, r, n, many) in &found {
@@ -160,8 +166,7 @@ impl State {
         }
     }
     fn shown(&self, r: &Reach, n: u32, many: bool) -> Option<String> {
-        let none = n == NONE || n == 0 && r.binding == 0 && !r.solid;
-        if none {
+        if r.is_none(n) {
             let why = || format!("that means there is none, and the shader only asks for {}", r.near.join(", "));
             return (!r.asked && !many && !r.is_guarded()).then(why);
         }

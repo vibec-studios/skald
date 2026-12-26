@@ -255,6 +255,7 @@ fn every_number_leads_a_shader_to_a_picture() -> Result<()> {
         let read: BTreeMap<_, _> = s.read.values().map(|r| (&r.name, r.count())).collect();
         let [all, lost] = read.values().fold([0; 2], |a, b| [a[0] + b[0], a[1] + b[1]]);
         println!("{host:?}: {} numbers at {all} places of {} shaders, {lost} not found", s.tried, read.len());
+        println!("{host:?}: rows of a list that may have no picture, and the shader does not ask: {:#?}", s.doubts);
         assert!(s.tried > 1000 && lost * 50 < all, "{:#?}", read.iter().filter(|r| r.1[1] > 0).collect::<Vec<_>>());
     }
     ensure!(wrong.is_empty(), "{}", wrong.join("\n"));
