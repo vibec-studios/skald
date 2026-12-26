@@ -64,6 +64,8 @@
   {"wait": 5},
   {"file": {"path": "scenes/start.toml", "is": "game/scenes/start.toml"}},
   {"key": "Ctrl+Z"},
+  {"wait": 5},
+  {"key": "Ctrl+S"},
   {"settle": 60},
   {"file": {"path": "prefabs/shelf_low.toml", "gone": true}},
   {"check": {"element": "shelf_low", "kind": "tile", "inside": "Files", "gone": true}},
