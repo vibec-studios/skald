@@ -48,17 +48,19 @@ fn feel(f: &Frame, probe: Probe, at: Vec3, yaw: f32) -> Tread {
     let ahead = Quat::from_rotation_y(yaw.to_radians()) * Vec3::NEG_Z * f.u;
     let (ball, heel) = (at + ahead * 0.11, at - ahead * 0.06);
     let (a, b) = (probe(ball.x, ball.z, away), probe(heel.x, heel.z, away));
+    let wide = |y: f32, n: Vec3| {
+        let sideways = f.i.hold.is_some_and(|h| h.walks);
+        at.with_y(y + if sideways { edges(probe, at.with_y(y), n, ahead, away) } else { 0.0 })
+    };
     if a.entity == 0 && b.entity == 0 {
         let c = probe(at.x, at.z, away);
-        return Tread { at: Vec3::new(at.x, c.y, at.z), normal: c.normal, entity: c.entity, fresh: 0.2 };
+        return Tread { at: wide(c.y, c.normal), normal: c.normal, entity: c.entity, fresh: 0.2 };
     }
     let top = if a.y >= b.y { a } else { b };
     let flat = (a.y - b.y).abs() < 0.12 * f.u;
     let (y, n) = if flat { ((a.y + b.y) * 0.5, (a.normal + b.normal).normalize_or(Vec3::Y)) } else { (top.y, Vec3::Y) };
     let normal = if n.y < 0.75 { n.lerp(Vec3::Y, 0.6).normalize() } else { n };
-    let sideways = f.i.hold.is_some_and(|h| h.walks);
-    let y = y + if sideways { edges(probe, Vec3::new(at.x, y, at.z), normal, ahead, away) } else { 0.0 };
-    Tread { at: Vec3::new(at.x, y, at.z), normal, entity: top.entity, fresh: 0.2 }
+    Tread { at: wide(y, normal), normal, entity: top.entity, fresh: 0.2 }
 }
 fn edges(probe: Probe, at: Vec3, normal: Vec3, ahead: Vec3, away: f32) -> f32 {
     let (side, unit) = (ahead.cross(Vec3::Y) * HALF, ahead.length());
