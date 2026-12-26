@@ -88,6 +88,7 @@ pub struct Gpu {
     pub limits: Limits,
     pub(crate) menus: AtomicU8,
     pub(crate) role: Option<Role>,
+    paper: bool,
     pub messages: Arc<Messages>,
     pub set_layout: vk::DescriptorSetLayout,
     pub layout: vk::PipelineLayout,
@@ -130,9 +131,21 @@ impl Gpu {
         validation: bool,
         guests: &mut Guests,
     ) -> Result<Arc<Self>> {
+        Self::with_role(entry, display, validation, guests, Role::wanted()?)
+    }
+    pub fn played(entry: ash::Entry, card: &str) -> Result<Arc<Self>> {
+        Self::with_role(entry, None, false, &mut [], Some(Role::named(card)?))
+    }
+    fn with_role(
+        entry: ash::Entry,
+        display: Option<raw_window_handle::RawDisplayHandle>,
+        validation: bool,
+        guests: &mut Guests,
+        role: Option<Role>,
+    ) -> Result<Arc<Self>> {
         let more: Vec<_> = guests.iter_mut().flat_map(|g| g.instance()).collect();
         let (entry, instance, messages) = instance::open(entry, display, validation, &more)?;
-        let card = Card::best(&instance)?;
+        let card = Card::best_as(&instance, role)?;
         let extras = Extras::find(&instance, &card);
         let dev = features::device(&instance, &card, &extras, display.is_some(), guests)?;
         let hooked = guest::hooked(&instance, guests.iter().find_map(|g| g.hook()));
@@ -177,6 +190,7 @@ impl Gpu {
             side,
             menus: AtomicU8::new(menus as u8),
             limits,
+            paper: card.is_paper(),
             role: card.role,
             messages,
             set_layout: all.set_layout,
@@ -212,7 +226,7 @@ impl Gpu {
         Ok(Arc::new(gpu))
     }
     pub fn is_paper(&self) -> bool {
-        self.limits.name == PAPER
+        self.paper
     }
     fn families(&self) -> Vec<u32> {
         std::iter::once(self.family).chain(self.side.as_ref().map(|s| s.family)).collect()

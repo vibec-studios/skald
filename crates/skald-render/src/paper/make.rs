@@ -1,6 +1,7 @@
 use super::{
     cmd::slice,
     state::{Commands, fresh, raw, state},
+    strict::{self, Surface},
 };
 use skald_gpu::vk::{self, Handle};
 use std::ffi::c_void;
@@ -49,6 +50,15 @@ pub(super) unsafe extern "system" fn module(
     unsafe { *out = vk::ShaderModule::from_raw(id) };
     vk::Result::SUCCESS
 }
+pub(super) unsafe fn chained<'a, T: vk::TaggedStructure>(first: *const c_void) -> Option<&'a T> {
+    let mut at = first.cast::<vk::BaseInStructure<'_>>();
+    unsafe {
+        while !at.is_null() && (*at).s_type != T::STRUCTURE_TYPE {
+            at = (*at).p_next;
+        }
+        at.cast::<T>().as_ref()
+    }
+}
 fn pipe(stages: &[vk::PipelineShaderStageCreateInfo<'_>]) -> vk::Pipeline {
     let (id, mut s) = (fresh(), state());
     let names: Vec<_> = stages.iter().map(|i| s.modules[&raw(i.module)].clone()).collect();
@@ -80,7 +90,13 @@ pub(super) unsafe extern "system" fn graphics(
 ) -> vk::Result {
     unsafe {
         for (k, i) in slice(infos, count).iter().enumerate() {
-            *out.add(k) = pipe(slice(i.p_stages, i.stage_count));
+            let new = pipe(slice(i.p_stages, i.stage_count));
+            let on = chained::<vk::PipelineRenderingCreateInfo<'_>>(i.p_next).map(|r| Surface {
+                colors: slice(r.p_color_attachment_formats, r.color_attachment_count).into(),
+                depth: r.depth_attachment_format,
+            });
+            state().surfaces.insert(raw(new), on.unwrap_or_default());
+            *out.add(k) = new;
         }
     }
     vk::Result::SUCCESS
@@ -108,11 +124,12 @@ pub(super) unsafe extern "system" fn sets(
 }
 pub(super) unsafe extern "system" fn update_sets(
     _: vk::Device,
-    _: u32,
-    _: *const vk::WriteDescriptorSet<'_>,
+    count: u32,
+    all: *const vk::WriteDescriptorSet<'_>,
     _: u32,
     _: *const vk::CopyDescriptorSet<'_>,
 ) {
+    unsafe { slice(all, count) }.iter().for_each(strict::shows);
 }
 pub(super) unsafe extern "system" fn commands(
     _: vk::Device,

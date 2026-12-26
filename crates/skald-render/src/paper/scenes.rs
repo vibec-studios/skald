@@ -226,7 +226,7 @@ fn an_intel_card_never_draws_onto_a_picture_that_it_computes() -> Result<()> {
     s.frames(3)?;
     assert_eq!((s.does("bent_fs"), s.does("haze_bend")), (1, 0), "heat is drawn onto the picture, not computed");
     let painted = ["stars_fs", "paint_fs", "fall_fs"].map(|n| s.does(n) > 0);
-    assert_eq!((painted, s.does("shade_marked") > 0), ([true; 3], true));
+    assert_eq!((painted, s.does("raster_shade.slang:") > 0), ([true; 3], true));
     let both: Vec<_> = state().images.values().filter(|i| i.both).map(|i| i.name.clone()).collect();
     assert!(both.is_empty(), "computed and drawn onto: {both:?}");
     Ok(())

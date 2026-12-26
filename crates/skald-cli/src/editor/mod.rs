@@ -7,11 +7,13 @@ mod checks;
 mod desk;
 mod draw;
 mod front;
+mod glance;
 mod halt;
 mod hands;
 mod headless;
 mod held;
 mod input;
+mod older;
 mod pace;
 mod perform;
 mod permit;
@@ -27,6 +29,7 @@ mod together;
 mod views;
 mod wake;
 mod windows;
+mod witness;
 
 pub use again::{ALONE, double_clicked, start};
 

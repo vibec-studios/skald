@@ -1,6 +1,7 @@
+use super::strict::{Look, Surface};
 use skald_gpu::{Gpu, vk};
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     sync::{
         LazyLock, Mutex, MutexGuard, PoisonError, Weak,
         atomic::{AtomicU64, Ordering},
@@ -32,6 +33,9 @@ pub(super) struct Picture {
     pub name: String,
     pub size: u64,
     pub both: bool,
+    pub usage: vk::ImageUsageFlags,
+    pub edge: [u32; 2],
+    pub layouts: Vec<vk::ImageLayout>,
 }
 pub(super) struct Room {
     pub size: u64,
@@ -46,6 +50,8 @@ pub(super) struct Block {
 #[derive(Default)]
 pub(super) struct Commands {
     pub pipe: String,
+    pub bound: u64,
+    pub open: Option<Surface>,
     pub push: String,
     pub lines: Vec<Line>,
 }
@@ -63,7 +69,7 @@ pub(super) struct State {
     pub gpu: Weak<Gpu>,
     pub numbers: HashMap<String, u32>,
     pub images: HashMap<u64, Picture>,
-    pub views: HashMap<u64, String>,
+    pub views: HashMap<u64, Look>,
     pub modules: HashMap<u64, String>,
     pub pipes: HashMap<u64, String>,
     pub buffers: HashMap<u64, Room>,
@@ -72,6 +78,9 @@ pub(super) struct State {
     pub commands: HashMap<u64, Commands>,
     pub accels: HashMap<u64, u32>,
     pub frames: Vec<Frame>,
+    pub surfaces: HashMap<u64, Surface>,
+    pub used: HashSet<u64>,
+    pub faults: Vec<String>,
 }
 impl State {
     pub fn number(&mut self, kind: &str) -> u32 {
@@ -84,6 +93,7 @@ impl State {
         self.views.remove(&id);
         self.modules.remove(&id);
         self.pipes.remove(&id);
+        self.surfaces.remove(&id);
         self.buffers.remove(&id);
         self.sizes.remove(&id);
         self.accels.remove(&id);
@@ -92,7 +102,7 @@ impl State {
         self.images.get(&raw(i)).map_or("an unknown image", |p| &p.name)
     }
     pub fn view(&self, v: vk::ImageView) -> &str {
-        self.views.get(&raw(v)).map_or("nothing", |n| n)
+        self.views.get(&raw(v)).map_or("nothing", |v| &v.name)
     }
     pub fn place(&self, b: vk::Buffer, at: u64) -> String {
         self.buffers.get(&raw(b)).map_or("an unknown buffer".into(), |r| format!("{:x}", r.addr + at))
