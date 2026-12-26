@@ -89,6 +89,7 @@ fn a_component_offers_its_fields_and_modules_their_functions() {
     h.picture("words_own");
     h.key("Tab");
     h.write(" += 1\n    health.he");
+    wait(&mut h);
     assert_eq!(listed(&h), ["heal"]);
     h.key("Enter");
     h.write("(self.object, 2)\n    require(\"skald/hea");
