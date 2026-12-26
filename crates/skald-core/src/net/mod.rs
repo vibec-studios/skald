@@ -62,10 +62,16 @@ pub enum Role {
 }
 impl Role {
     pub fn serve(&mut self) -> Option<&mut Serve> {
-        if let Role::Serve(s) = self { Some(s) } else { None }
+        match self {
+            Role::Serve(s) if !crate::FLAT => Some(s),
+            _ => None,
+        }
     }
     pub fn follow(&mut self) -> Option<&mut Follow> {
-        if let Role::Follow(f) = self { Some(f) } else { None }
+        match self {
+            Role::Follow(f) if !crate::FLAT => Some(f),
+            _ => None,
+        }
     }
     pub fn roll(&mut self) -> Option<&mut Round> {
         if let Role::Roll(r) = self { Some(r) } else { None }
@@ -164,7 +170,7 @@ impl Net {
         n
     }
     pub fn leads(&self) -> bool {
-        !matches!(&self.role, Role::Follow(f) if f.here.is_some())
+        crate::FLAT || !matches!(&self.role, Role::Follow(f) if f.here.is_some())
     }
     pub fn online(&self) -> bool {
         match &self.role {

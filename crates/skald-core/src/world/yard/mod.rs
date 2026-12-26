@@ -51,6 +51,9 @@ fn called(kind: &str, name: &str, ends: &[&str]) -> String {
 }
 impl World {
     pub(super) fn furnish_yard(&mut self, zone: Option<usize>) -> Result<Vec<u32>> {
+        if crate::FLAT {
+            return Ok(vec![]);
+        }
         let of = zone.map_or(&self.scene, |k| &self.zones[k].scene);
         let place = zone.map_or(&self.scene_name, |k| &self.zones[k].desc.scene).clone();
         let file = format!("scenes/{place}.toml");

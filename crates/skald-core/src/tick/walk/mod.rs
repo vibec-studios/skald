@@ -24,6 +24,9 @@ use step::Mover;
 
 impl World {
     pub(super) fn move_chars(&mut self, chars: &[usize], wind: Vec3) {
+        if crate::FLAT {
+            return;
+        }
         let others = Others::new(&self.entities, chars);
         let clock = self.figures.clock;
         let start = clock.now();

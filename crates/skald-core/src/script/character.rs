@@ -7,6 +7,7 @@ use super::{
     face, flat_puppet, flat_thing,
 };
 use crate::{
+    FLAT,
     scene::quat_deg,
     world::{Char, Entity, Look},
 };
@@ -30,13 +31,13 @@ struct AttackOpts {
 }
 
 pub(super) fn figure(e: &mut Entity) -> R<&mut Char> {
-    match e.char.as_mut() {
+    match e.char.as_mut().filter(|_| !FLAT) {
         Some(c) => Ok(c),
         None => bad(format!("'{}' is not a character", e.name)),
     }
 }
 fn read(e: &Entity) -> R<&Char> {
-    e.char.as_deref().map_or_else(|| bad(format!("'{}' is not a character", e.name)), Ok)
+    char(Some(e)).map_or_else(|| bad(format!("'{}' is not a character", e.name)), Ok)
 }
 pub(super) fn value<F: UserDataFields<Ent>, T: FromLua + IntoLua + 'static>(
     f: &mut F,
@@ -54,7 +55,7 @@ pub(super) fn edit(lua: &Lua, t: &Ent, f: impl FnOnce(&mut Char) -> R<()>) -> R<
 }
 
 fn char(e: Option<&Entity>) -> Option<&Char> {
-    e.and_then(|e| e.char.as_deref())
+    e.filter(|_| !FLAT).and_then(|e| e.char.as_deref())
 }
 pub(super) fn grounded(e: Option<&Entity>) -> bool {
     match e.and_then(flat_thing::mover) {

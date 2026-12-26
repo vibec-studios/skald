@@ -1,5 +1,6 @@
 use super::{Cloths, Moods, Scape, World, Wrecks, Yard};
 use crate::{
+    FLAT,
     acoustics::Acoustics,
     assets::Assets,
     audio::book::Book,
@@ -14,7 +15,7 @@ use crate::{
     ui::Ui,
     weather::Weather,
 };
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use skald_asset::MeshInfo;
 use skald_render::{Camera, MaterialDesc, WaterSet};
 use skald_work::{part, rest, through, within};
@@ -75,13 +76,16 @@ impl World {
         Ok(w)
     }
     async fn load_chars(&mut self, a: &Assets) -> Result<()> {
-        for n in a.characters()? {
+        for n in a.characters()?.into_iter().filter(|_| !FLAT) {
             self.load_char(a, &n)?;
             rest().await;
         }
         Ok(())
     }
     async fn settle_ground(&mut self) {
+        if FLAT {
+            return;
+        }
         self.make_room(true);
         rest().await;
         self.tend_trunks(true);
@@ -111,6 +115,7 @@ impl World {
         through(Self::lay_out(a, name, scene, seed)).map(|w| *w)
     }
     pub(super) async fn lay_out(a: &Assets, name: &str, scene: SceneDesc, seed: u64) -> Result<Box<Self>> {
+        ensure!(!FLAT || scene.is_flat(), "scenes/{name}.toml has no [canvas], and this program plays 2D scenes only");
         let flat = scene.flat.as_ref().map(|f| Box::new(Plane::new(a, f)));
         rest().await;
         let height = a.soil_of(name, &scene)?;
@@ -128,7 +133,7 @@ impl World {
         rest().await;
         let impacts = Arc::new(a.impacts()?);
         rest().await;
-        let wrecks = Wrecks::new(a.shards()?);
+        let wrecks = Wrecks::new(if FLAT { Default::default() } else { a.shards()? });
         rest().await;
         let kinds = a.fabrics_loaded()?;
         rest().await;
@@ -164,7 +169,8 @@ impl World {
             effects,
             ui: Ui::new(a.kit.clone()),
             audio: vec![],
-            acoustics: scene.sound.space.then(|| Box::new(Acoustics::new(&scene.sound, book.surfaces.clone()))),
+            acoustics: (scene.sound.space && !FLAT)
+                .then(|| Box::new(Acoustics::new(&scene.sound, book.surfaces.clone()))),
             book,
             tape: None,
             reel: None,

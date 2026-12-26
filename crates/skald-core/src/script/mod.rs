@@ -1,3 +1,4 @@
+mod absent;
 mod access;
 mod act;
 mod beast;
@@ -127,8 +128,8 @@ const TOPICS: [fn(&Lua) -> R<()>; 19] = [
     save::register,
     chart::register,
     print::register,
-    nav::register,
+    if crate::FLAT { absent::topics } else { nav::register },
     tape::register,
-    sim::register,
+    if crate::FLAT { absent::topics } else { sim::register },
     net::register,
 ];

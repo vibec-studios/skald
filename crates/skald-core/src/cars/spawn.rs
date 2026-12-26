@@ -11,6 +11,9 @@ use std::sync::Arc;
 
 impl World {
     pub(crate) fn open_garage(&mut self, a: &Assets) -> Result<()> {
+        if crate::FLAT {
+            return Ok(());
+        }
         if self.scene.track.is_none() && self.scene.fleet.is_empty() && self.scene.traffic.is_none() {
             return Ok(());
         }
