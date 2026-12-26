@@ -2,7 +2,8 @@ import subprocess
 import threading
 import time
 
-from hub import entries, load, look_at_window, user_path, wizard
+import screen
+from hub import drawn_hub, entries, listed, load, look_at_window, user_path, wizard
 from tell import files
 
 
@@ -12,13 +13,31 @@ def state(t):
     return have, sorted((p["title"], p["version"]) for p in t.projects()), games
 
 
+def by_itself(t):
+    r, was, name = t.r, listed(), "Update the Hub"
+    with drawn_hub(t):
+        offered = screen.press(name, "-Look", seconds=60)
+        screen.picture("update_offered")
+        if not r.check(offered.good, f"The window of {was} offers the new Hub by itself", offered.last):
+            return
+        screen.press(name, seconds=20)
+        done = screen.wait(lambda: len(entries()) == 1 and listed() != was, 180)
+        r.check(bool(done), f"One click installs it, Windows lists {listed()} now", was)
+        opened = screen.press("New project", "-Look", seconds=60)
+        screen.picture("update_done")
+        r.check(opened.good, "The new window opens by itself", opened.last)
+
+
 def newer_hub(t):
     r = t.r
     if not t.plan.get("over"):
         return r.find("Not asked for, the input `before` names an older Hub")
     before, was = state(t), t.hub("--version").last
-    wizard(r, subprocess.Popen([load(t, t.plan["over"])]), "over")
-    look_at_window(t)
+    if t.plan["itself"]:
+        by_itself(t)
+    else:
+        wizard(r, subprocess.Popen([load(t, t.plan["over"])]), "over")
+        look_at_window(t)
     now = t.hub("--version").last
     r.check(now != was, f"{was} became {now}", now)
     after = state(t)

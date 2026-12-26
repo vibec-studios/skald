@@ -5,6 +5,8 @@ import time
 from ctypes import wintypes
 from pathlib import Path
 
+from tell import run
+
 HERE = Path(__file__).resolve().parent
 CLICK, CLOSE, TEXT = 0x00F5, 0x0010, 0x000D
 user = ctypes.WinDLL("user32")
@@ -77,6 +79,11 @@ def wait(look, seconds):
             return got
         time.sleep(0.25)
     return None
+
+
+def press(name, *more, seconds=120):
+    call = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", HERE / "press.ps1"]
+    return run(*call, "-Window", "Skald", "-Name", name, "-Seconds", seconds, *more, limit=seconds + 60)
 
 
 def picture(name):

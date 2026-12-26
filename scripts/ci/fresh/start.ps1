@@ -30,6 +30,7 @@ function Find-Setup($name) {
 $plan = @{ setup = Find-Setup $env:HUB; old = $env:OLD.TrimStart('v'); new = $env:NEW.TrimStart('v') }
 if ($env:BEFORE) {
     $plan.over = $plan.setup
+    $plan.itself = $env:HUB -eq 'latest'
     $plan.setup = Find-Setup $env:BEFORE
 }
 $plan | ConvertTo-Json | Set-Content "$place\plan.json" -Encoding utf8
