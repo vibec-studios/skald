@@ -54,3 +54,38 @@ jobs:
           name: water
           path: pictures
           retention-days: 7
+  game:
+    name: A small game with the water of the laboratory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - id: tools
+        uses: ./.github/actions/setup
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: tests-Linux-${{ steps.tools.outputs.rust }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: |
+            tests-Linux-${{ steps.tools.outputs.rust }}-${{ hashFiles('Cargo.lock') }}-
+            tests-Linux-${{ steps.tools.outputs.rust }}-
+      - run: python3 scripts/ci/stamp.py restore
+      - run: cargo build --locked --profile fast -p skald-cli
+      - name: Game
+        run: |
+          pip install --break-system-packages numpy scipy pillow numba
+          python3 scripts/ci/lab_make.py water_coast water_lock water_boat --skald target/fast/skald --limit 900
+          for f in target/lab/water*.log; do echo "== $f"; tail -5 $f; done
+          mkdir game
+          python3 scripts/ci/water_game.py "$PWD/target/fast/skald" game/recipes-water
+          du -sh game/recipes-water game/recipes-water/*
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: game
+          path: game
+          include-hidden-files: false
+          retention-days: 7
