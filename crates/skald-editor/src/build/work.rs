@@ -78,6 +78,7 @@ pub struct Builds {
     pub program: String,
     pub now: Option<Running>,
     pub last: Option<Ended>,
+    pub pressed: bool,
     asked: Option<Work>,
     want: Option<Work>,
 }
@@ -136,6 +137,10 @@ fn start(ctx: &Context, cx: &mut Cx, work: Work) {
     }
 }
 pub fn step(ctx: &Context, cx: &mut Cx) {
+    if take(&mut cx.ed.projects.build.pressed) {
+        let target = cx.ed.projects.build.target;
+        begin(cx, Work::Build(target));
+    }
     let builds = &mut cx.ed.projects.build;
     if let Some(work) = take(&mut builds.want).filter(|_| builds.now.is_none()) {
         start(ctx, cx, work);
@@ -143,10 +148,14 @@ pub fn step(ctx: &Context, cx: &mut Cx) {
     let Some(run) = &mut cx.ed.projects.build.now else { return };
     run.stage = reached(&run.job.line(), run.stage);
     let Some((good, out)) = run.job.done() else { return };
-    let ended = match run.work {
+    let (secs, work) = (run.job.since.elapsed().as_secs(), run.work);
+    let ended = match work {
         Work::Check => checked(good, &out, &run.job.err),
         Work::Build(target) => built(target, good, &out, &run.job.err),
     };
+    if let (Work::Build(0), Ended::Built(_)) = (work, &ended) {
+        cx.ed.prefs.build_secs.insert(cx.ed.game.clone(), secs);
+    }
     tell(cx, &ended);
     (cx.ed.projects.build.now, cx.ed.projects.build.last) = (None, Some(ended));
 }
