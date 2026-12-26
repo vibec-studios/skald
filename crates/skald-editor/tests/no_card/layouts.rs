@@ -72,9 +72,13 @@ fn choosing_something_brings_the_inspector_back_to_the_front() {
     h.shell.ed.select.set(vec![crystal]);
     h.frames(6);
     assert!(!h.sees(COVER) && h.sees("Position"));
-    let all = h.shell.find_texts("Material").into_iter();
-    let tab = all.min_by(|a, b| a.top().total_cmp(&b.top())).unwrap().center();
-    h.click_at(tab, PointerButton::Primary);
+    for _ in 0..12 {
+        let bar = h.shell.elements().part("Inspector");
+        let Some(more) = bar.all("Scroll tabs right", Some("button")).first().map(|e| e.rect.center()) else { break };
+        h.click_at(more, PointerButton::Primary);
+        h.frames(20);
+    }
+    h.click("Material");
     assert!(h.sees(COVER));
     h.shell.ed.select.set(vec![pedestal]);
     h.frames(6);
