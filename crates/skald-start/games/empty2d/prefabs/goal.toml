@@ -1,0 +1,5 @@
+# The end of the level, see scripts/components/goal.luau
+[root]
+sprite = "goal"
+body2d = { kind = "trigger", size = [0.8, 2.4] }
+goal = {}

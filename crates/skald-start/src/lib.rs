@@ -199,6 +199,6 @@ mod tests {
             assert!(why(name).ends_with(&format!("skald new mygame --example {name}")));
         }
         let stay = KINDS.iter().map(|k| k.name).filter(|n| !EXAMPLES.contains(n)).collect::<Vec<_>>();
-        assert_eq!(stay, ["empty", "thirdperson", "topdown2d"]);
+        assert_eq!(stay, ["empty", "empty2d", "thirdperson", "topdown2d"]);
     }
 }

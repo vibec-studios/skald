@@ -13,6 +13,8 @@ skald play --web      # try it on this computer
 skald build --web     # the finished page
 ```
 
+[Your first 2D game in the editor](first-2d-game-editor.md) goes from an empty project to such a page with the mouse.
+
 ## Trying it
 
 `skald play --web` packs the game, serves it at an address that only this computer can reach, such as `http://127.0.0.1:8470/`, and opens the browser there. When you change a file of the game, load the page again: it is packed anew, and an error of a scene stands on the page. Ctrl+C ends it.
@@ -50,7 +52,7 @@ The [settings of the game](settings.md) show only what does something on a page.
 
 ## The finished page
 
-`skald build --web` runs `check` and writes two things:
+In the editor it is the result *A web page* in the panel [*Build*](editor.md#building-the-finished-game). `skald build --web` runs `check` and writes two things:
 
 | | |
 |---|---|

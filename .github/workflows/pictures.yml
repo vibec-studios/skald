@@ -4,7 +4,7 @@ on:
     inputs:
       kinds:
         description: "Kinds of games to photograph, as in skald new --kind"
-        default: "topdown2d empty thirdperson"
+        default: "topdown2d empty empty2d thirdperson"
       size:
         description: "Size of the pictures. 3D takes about four times as long at 1920x1080"
         default: "960x540"
@@ -81,7 +81,7 @@ jobs:
           done
           [ -z "$failed" ]
         env:
-          KINDS: ${{ inputs.kinds || 'topdown2d empty thirdperson' }}
+          KINDS: ${{ inputs.kinds || 'topdown2d empty empty2d thirdperson' }}
           SIZE: ${{ inputs.size || '960x540' }}
           SKALD_AS: ${{ inputs.as }}
       - name: Pictures of the editor

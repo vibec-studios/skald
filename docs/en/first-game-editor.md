@@ -1,12 +1,12 @@
 # Your first game in the editor
 
-A small court with brick walls, a figure to walk around with, three coins and a door that opens once all three are collected. You make it with the mouse and in the editor, from the double click to a folder that you can give to somebody. You type a few numbers and names and copy two short scripts. Plan about twenty minutes. You need to know nothing about game engines.
+A small court with brick walls, a figure to walk around with, three coins and a door that opens once all three are collected. You make it with the mouse and in the editor, from the double click to a folder that you can give to somebody. You type a few numbers and names and copy two short scripts. You need to know nothing about game engines.
 
 > The source of the engine and its nightly builds can do this. In version 0.2.2 some of the menus are missing.
 
 ![The finished game: a figure in a red cape in a court of brick walls, three golden coins turn in front of the closed door, at the top right stands 0 of 3](../media/site/first-end.webp)
 
-It is a 3D game, so your graphics card has to manage 3D, see [requirements](getting-started.md#requirements). If it does not, the editor says so when it opens the game.
+It is a 3D game, so your graphics card has to manage 3D, see [requirements](getting-started.md#requirements). If it does not, the editor says so when it opens the game, and [your first 2D game](first-2d-game-editor.md) is the better beginning.
 
 ## 1. Make a project
 
@@ -93,14 +93,15 @@ local Coin = component({
 })
 
 function Coin:start()
-    signal("paid", (store.coins or 0) >= 3)
+    if not world.restored then store.coins = 0 end
+    signal("paid", store.coins >= 3)
 end
 
 function Coin:tick(dt)
     self.object.local_yaw += 120 * dt
     local hero = world:find("hero")
     if not hero or dist(hero.pos, self.object.pos) > self.reach then return end
-    store.coins = (store.coins or 0) + self.worth
+    store.coins += self.worth
     if store.coins >= 3 then signal("paid", true) end
     self.object:remove()
 end
@@ -113,6 +114,7 @@ Press Ctrl+S. In words:
 | | |
 |---|---|
 | `worth`, `reach` | Two values of the coin. They stand in the *Inspector* now, *Reach* with a slider |
+| `store.coins = 0` | A new game begins without coins, only a saved one keeps them |
 | `Coin:tick(dt)` | Runs again for every picture. `dt` is the time since the last one, so the coin turns 120 degrees per second on every computer |
 | `dist(…) > self.reach` | As long as the hero is too far away, nothing else happens |
 | `store.coins` | The number that is collected. `store` keeps what the game has to remember, also in saved games |
@@ -174,7 +176,7 @@ F5. Collect the three coins. After the third one the door sinks into the ground 
 
 Everybody makes mistakes in scripts. Make one on purpose, so that you know what it looks like. In the panel *Scripts* click `components/coin` and change `self.object.local_yaw` to `self.objekt.local_yaw`. Save and press F5.
 
-The coins stand still. At the bottom stands *2 errors*, a click on it opens the *Console*. The message names the file and the line, `scripts/components/coin.luau:12`, and what is wrong there. Click it: the cursor stands in that line, and the message above the text.
+The coins stand still. At the bottom stands *2 errors*, a click on it opens the *Console*. The message names the file and the line, `scripts/components/coin.luau:13`, and what is wrong there. Click it: the cursor stands in that line, and the message above the text.
 
 ![The script at the line with the mistake, above it the message, beside it the console with the same error](../media/site/first-error.webp)
 

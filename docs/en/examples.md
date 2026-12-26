@@ -27,7 +27,7 @@ A copy is a game like any other. It has the title and the folder you gave it, a 
 
 ## What an example can do that a kind cannot
 
-The [kinds](kinds-of-games.md) `empty`, `thirdperson` and `topdown2d` are inside the program and work without a connection. They are beginnings. An example shows one kind of game to its end: with levels, menus, enemies and a bot that wins it.
+The [kinds](kinds-of-games.md) `empty`, `empty2d`, `thirdperson` and `topdown2d` are inside the program and work without a connection. They are beginnings. An example shows one kind of game to its end: with levels, menus, enemies and a bot that wins it.
 
 If an example uses [packages](packages.md), they are loaded with it.
 

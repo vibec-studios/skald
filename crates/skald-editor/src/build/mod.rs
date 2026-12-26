@@ -1,3 +1,4 @@
+mod web;
 mod work;
 
 pub use work::{Builds, Said, step};
@@ -19,7 +20,7 @@ use std::{
     mem::{replace, take},
     time::Duration,
 };
-use work::{Built, Ended, PARTS, TARGETS, Work, begin, show};
+use work::{Built, Ended, GAME, PARTS, SERVERS, TARGETS, WEB, Work, begin, show};
 
 pub const PANELS: &[&PanelInfo] = &[&PANEL];
 pub const BUTTONS: &[Button] = &[];
@@ -30,18 +31,18 @@ const PANEL: PanelInfo = PanelInfo {
     icon: icons::PACKAGE,
     help: "Make the finished game for players or its server, and see what is wrong before they do",
     home: Home::Hidden,
-    actions: &[SERVER],
+    actions: &[SERVER, web::PAGE, web::TRY],
     make: || Box::new(Window::default()),
 };
 pub const BUILD: Action = Action::new("project.build", "Build the game", "", |cx| {
-    cx.ed.projects.build.target = 0;
-    begin(cx, Work::Build(0));
+    cx.ed.projects.build.target = GAME;
+    begin(cx, Work::Build(GAME));
 })
 .icon(icons::PACKAGE)
 .menu("File")
 .when(idle);
 const SERVER: Action = Action::new("project.server", "Build the server", "", |cx| {
-    let target = cx.ed.projects.build.target.max(1);
+    let target = cx.ed.projects.build.target.max(SERVERS);
     cx.ed.projects.build.target = target;
     begin(cx, Work::Build(target));
 })
@@ -118,8 +119,13 @@ fn choose(ui: &mut Ui, cx: &mut Cx, builds: &mut Builds) {
     }
     let target = &TARGETS[builds.target];
     note(ui, theme::WEAK, target.about);
-    let game = target.server.is_empty();
-    let possible = game || server(ui, cx, &mut builds.program);
+    let page = builds.target == WEB;
+    let game = builds.target == GAME;
+    let possible = match builds.target {
+        GAME => true,
+        WEB => web::possible(ui, cx),
+        _ => server(ui, cx, &mut builds.program),
+    };
     if game {
         packed(ui, cx);
     }
@@ -127,6 +133,7 @@ fn choose(ui: &mut Ui, cx: &mut Cx, builds: &mut Builds) {
     let idle = builds.now.is_none();
     ui.horizontal(|ui| {
         let action = if game { BUILD } else { SERVER };
+        let action = if page { web::PAGE } else { action };
         let ready = idle && possible;
         let build = ui.add_enabled_ui(ready, |ui| main_button(ui, icons::PACKAGE, action.title, true)).inner;
         if build.clicked() {
@@ -136,7 +143,11 @@ fn choose(ui: &mut Ui, cx: &mut Cx, builds: &mut Builds) {
         if check.on_hover_text("Reads every file and runs every scene for three seconds").clicked() {
             cx.ed.run(CHECK.id);
         }
+        if page {
+            web::attempt(ui, cx, builds, ready);
+        }
     });
+    web::served(ui, cx, builds);
 }
 fn server(ui: &mut Ui, cx: &mut Cx, program: &mut String) -> bool {
     if !has_net(cx) {
@@ -193,7 +204,7 @@ fn running(ui: &mut Ui, cx: &mut Cx, builds: &mut Builds) {
     if stop {
         let text = match run.work {
             Work::Check => "The check was stopped",
-            Work::Build(_) => "The build was stopped, its folder is not complete",
+            _ => "The build was stopped, its folder is not complete",
         };
         cx.ed.toasts.add(Tone::Info, text);
         builds.now = None;
@@ -231,12 +242,17 @@ pub fn lines(ui: &mut Ui, cx: &mut Cx, said: &[Said]) {
     }
 }
 fn ready(ui: &mut Ui, cx: &mut Cx, built: &Built) {
-    title(ui, theme::GOOD, icons::CHECK_CIRCLE, "It is ready. This folder is all that others need");
+    let text = match &built.zip {
+        Some(_) => "The page is ready. It is this folder, and the same as one file",
+        None => "It is ready. This folder is all that others need",
+    };
+    title(ui, theme::GOOD, icons::CHECK_CIRCLE, text);
     note(ui, theme::TEXT, &built.dir.display().to_string());
     note(ui, theme::WEAK, &built.about);
     if !built.inside.is_empty() {
         note(ui, theme::WEAK, &built.inside);
     }
+    web::upload(ui, cx, built);
     ui.horizontal(|ui| {
         if ui.button(format!("{}  Open its folder", icons::FOLDER_OPEN)).clicked() {
             cx.ed.show_path(&built.dir);

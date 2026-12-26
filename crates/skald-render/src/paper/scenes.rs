@@ -186,6 +186,15 @@ fn a_flat_scene_before_and_after_a_solid_one() -> Result<()> {
     s.check("flat", &[])
 }
 #[test]
+fn a_flat_scene_alone_has_no_lists_of_shadows() -> Result<()> {
+    let mut s = Stage::new()?;
+    let flat = Box::new(flat(s.out));
+    s.view().flat = Some(flat);
+    s.frames(2)?;
+    assert!(s.r.shadow_loads().is_empty());
+    Ok(())
+}
+#[test]
 fn two_views_of_a_flat_scene_share_its_pictures() -> Result<()> {
     let mut s = Stage::plain()?;
     let color = Levels { px: vec![255; 13 * 7 * 4], offsets: vec![0] };

@@ -1,0 +1,5 @@
+# Whoever touches it has one more, see scripts/components/coin.luau
+[root]
+sprite = "coin"
+body2d = { kind = "trigger", size = [0.9, 0.9] }
+coin = {}

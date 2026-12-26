@@ -40,7 +40,7 @@ The engine is written in Rust on top of Vulkan. Games are scripted in Luau, shad
   <br><sub>Racing, shooters, 2D, towns and simulation. All pictures on this page were drawn by Skald.</sub>
 </p>
 
-There are no modes to choose between: a platformer can have dialogue, a story can have a car race. `skald new` starts you off with one of [22 small games](docs/en/kinds-of-games.md) that run at once and are yours to change. Some are inside the program, the others are [loaded](docs/en/examples.md) when you ask for them. Two of them, Meadow and Jumper, can be [played in a browser](https://skaldengine.github.io/play/) with WebGPU.
+There are no modes to choose between: a platformer can have dialogue, a story can have a car race. `skald new` starts you off with one of [23 small games](docs/en/kinds-of-games.md) that run at once and are yours to change. Some are inside the program, the others are [loaded](docs/en/examples.md) when you ask for them. Two of them, Meadow and Jumper, can be [played in a browser](https://skaldengine.github.io/play/) with WebGPU.
 
 ## What is in it
 
@@ -134,7 +134,7 @@ Every new game comes with an `AGENTS.md` that explains this to the agent. [Worki
 
 Everything is on the [website](https://skaldengine.github.io/skald/docs/getting-started.html), in [`docs/en`](docs/en) and in the program: try `skald docs topics` or `skald recipe water`.
 
-- **Begin:** [Getting started](docs/en/getting-started.md) · [Your first game in the editor](docs/en/first-game-editor.md) · [The editor](docs/en/editor.md) · [Cookbook](docs/en/cookbook.md) · [Troubleshooting](docs/en/troubleshooting.md)
+- **Begin:** [Getting started](docs/en/getting-started.md) · [Your first game in the editor](docs/en/first-game-editor.md) · [Your first 2D game in the editor](docs/en/first-2d-game-editor.md) · [The editor](docs/en/editor.md) · [Cookbook](docs/en/cookbook.md) · [Troubleshooting](docs/en/troubleshooting.md)
 - **Coming from another engine:** [Unity](docs/en/from-unity.md) · [Unreal](docs/en/from-unreal.md) · [Godot](docs/en/from-godot.md)
 - **Look up:** [Scene format](docs/en/scene-format.md) · [Scripting](docs/en/scripting.md) · [Command line](docs/en/cli.md) · [Architecture](docs/en/architecture.md)
 - **Examples:** [The demo games](docs/en/demos.md)
