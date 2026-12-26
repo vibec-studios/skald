@@ -34,10 +34,10 @@ pos = [{hx}, {cy}, 333]
 target = [{hx}, {ty}, 318]
 fov = 52
 
-[[entity]]
+[[object]]
 name = "ground"
 model = "geometry_valley"
-[[entity]]
+[[object]]
 name = "hero"
 character = "wanderer"
 pos = [{hx}, 0, 325]
