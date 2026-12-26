@@ -11,7 +11,7 @@ mod script;
 mod stage;
 mod uses;
 
-pub use change::{Change, change};
+pub use change::{Change, change, heads, part};
 pub use fault::{Fault, Faults};
 pub use keys::{Is, Key, SCREEN, What, default, key, keys, screen_key};
 pub use kind::Kind;

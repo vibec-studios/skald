@@ -93,7 +93,7 @@ local function walk(out, name, node, up, clip)
 end
 
 local stage = {}
-function stage.show(name, calls, quiet)
+function stage.show(name, calls, quiet, hears)
     local parts = { values = function() return host.values end }
     for _, n in calls do
         parts[n] = function(...) host.called(n, ...) end
@@ -101,7 +101,9 @@ function stage.show(name, calls, quiet)
     for _, n in quiet do
         parts[n] = function() end
     end
-    U.show(name, U.screen(name, parts))
+    local build, o = U.screen(name, parts)
+    o.modal = o.modal or hears
+    U.show(name, build, o)
 end
 function stage.step(secs, key)
     held = key
