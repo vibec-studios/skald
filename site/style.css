@@ -1,11 +1,12 @@
 @font-face { font-family: Archivo; src: url("fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Archivo before"; src: local("Arial"), local("Liberation Sans"), local("Roboto"); size-adjust: 97.4%; }
 
 :root {
   color-scheme: light dark;
   --accent: #f2a541;
   --bg: #fff; --fg: #16181c; --soft: #595f69; --line: #e2e4e8; --edge-line: #b9bec6; --quiet: #f4f5f6; --mark: #ffe2b8;
   --string: #8a4b00; --number: #0b6b4f; --word: #7a2d5b; --name: #16181c; --comment: #666c76;
-  --body: Archivo, "Segoe UI", system-ui, sans-serif;
+  --body: Archivo, "Archivo before", "Segoe UI", system-ui, sans-serif;
   --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {

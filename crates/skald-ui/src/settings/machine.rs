@@ -33,8 +33,12 @@ pub struct Machine {
     pub can: BTreeSet<String>,
     pub keys: HashMap<String, String>,
     pub playstation: bool,
+    pub browser: bool,
 }
 impl Machine {
+    pub fn browser() -> Self {
+        Self { browser: true, ..Self::default() }
+    }
     pub fn list(&self, source: &str, languages: &[String]) -> Vec<Pick> {
         if source == "languages" {
             let all = languages.iter().map(|l| Pick::new(&l[..], language_name(l)));

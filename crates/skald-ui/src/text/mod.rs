@@ -91,6 +91,11 @@ impl Kit {
     }
     fn load_with(a: &Folder, old: Font, wanted: impl Fn(&KitDesc, &str) -> bool) -> Result<Self> {
         let desc: KitDesc = if files::exists(a.game.join("ui.toml")) { a.toml("ui.toml")? } else { Default::default() };
+        ensure!(
+            (0.0..=0.12).contains(&desc.text_outline),
+            "ui.toml: text_outline is {}, but it is a share of the size of the letters: use 0 to 0.12",
+            desc.text_outline
+        );
         let mut k = Self { desc: desc.on_standard(), ..Self::bare(old) };
         k.load_fonts(a)?;
         for (n, i) in &k.desc.icon {

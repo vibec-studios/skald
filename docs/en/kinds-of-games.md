@@ -33,6 +33,8 @@ skald play
 | `puzzle` | Stones, mirrors and beams of light on squares, with undo and six levels | `skald/grid` |
 | `empty` | Ground, sky, one cube. The beginning of [a 2D game of your own](2d.md#your-first-2d-game) too | |
 
+Whole games to look at and to change, loaded from the internet, are [examples](examples.md): `skald new mygame --example puzzle`.
+
 Without `--kind` it is `thirdperson`. For anything that people play with each other over a network start with `arena`, or with `football`, where all rules stand in the scripts of the game: [two of you in five minutes](networking.md#two-of-you-in-five-minutes).
 
 All of them run at once, without downloads: models, textures and sounds are generated into the game folder as ordinary files. All of them can be played with the keyboard and with a gamepad, show their keys on the screen for the first seconds, and have a pause menu with a new start and the settings. `README.md` in the new game lists the keys and says what to change first. All of them pass `skald check`, and a bot plays each of them to its end in `skald test`.
@@ -66,6 +68,7 @@ The name becomes the folder, and the title too, with a capital letter and with s
 | `scenes/start.toml`, `scenes/start/*.toml` | Light, camera, things. The files in the folder belong to the same scene | all, the folder where a scene is long |
 | `scripts/start.luau` | The rules. Further files beside it are loaded with `require("name")` | all |
 | `input.toml` | Keys and gamepad | all |
+| `ui.toml` | The edge of letters, later your own [fonts, styles and icons](ui.md#text) | all |
 | `materials.toml`, `models/`, `textures/` | Surfaces and models, generated once, from then on ordinary files | 3D kinds |
 | `sprites/`, `tiles/` | Pictures and tiles | 2D kinds |
 | `sounds/` | Generated sounds | all but `empty` and `thirdperson` |

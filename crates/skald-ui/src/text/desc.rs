@@ -7,6 +7,7 @@ pub type Color = [f32; 4];
 #[derive(Clone, Deserialize, Default, Debug)]
 #[serde(default, deny_unknown_fields)]
 pub struct KitDesc {
+    pub text_outline: f32,
     pub font: BTreeMap<String, FontDesc>,
     pub style: BTreeMap<String, StyleDesc>,
     pub icon: BTreeMap<String, IconDesc>,
@@ -29,7 +30,8 @@ impl KitDesc {
         }
         s.icon.extend(self.icon);
         s.color.extend(self.color);
-        Self { font: self.font, key: self.key, loading: self.loading, ..s }
+        let text_outline = self.text_outline;
+        Self { text_outline, font: self.font, key: self.key, loading: self.loading, ..s }
     }
 }
 #[derive(Clone, Deserialize, Default, Debug)]

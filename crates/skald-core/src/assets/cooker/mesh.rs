@@ -31,6 +31,7 @@ fn marked<'a>(dirs: impl Iterator<Item = &'a Path>, last: &Mutex<Marked>) -> [Ve
 
 impl Cooker {
     pub fn mesh(&self, name: &str) -> Result<Model> {
+        ensure!(!crate::FLAT, "the model '{name}' is 3D, and this program plays 2D scenes only");
         if whole(name).is_some() {
             return self.shard(name);
         }
@@ -95,6 +96,7 @@ impl Cooker {
         Ok(m)
     }
     pub fn mesh_info(&self, name: &str) -> Result<MeshInfo> {
+        ensure!(!crate::FLAT, "the model '{name}' is 3D, and this program plays 2D scenes only");
         if whole(name).is_some() {
             return self.shard_info(name);
         }

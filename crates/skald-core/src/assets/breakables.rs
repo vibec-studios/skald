@@ -16,6 +16,9 @@ use std::{
 
 impl Assets {
     pub fn breakables(&self) -> Result<BTreeMap<String, BreakDesc>> {
+        if crate::FLAT {
+            return Ok(BTreeMap::new());
+        }
         let mut all: BTreeMap<String, BreakDesc> = BTreeMap::new();
         let more = self.list("breakables", "toml").into_iter().map(|f| format!("breakables/{f}.toml"));
         let one = Some("breakables.toml".to_string()).filter(|f| files::exists(self.game.join(f)));
@@ -57,6 +60,9 @@ impl Assets {
         Ok(fabrics(&self.game)?.into_keys().collect())
     }
     pub fn fabrics_loaded(&self) -> Result<BTreeMap<String, Arc<Weave>>> {
+        if crate::FLAT {
+            return Ok(BTreeMap::new());
+        }
         let all = fabrics(&self.game)?;
         if let Some(n) = all.keys().find(|n| !self.cook.has_mesh(n)) {
             anyhow::bail!("fabrics.toml: there is no model '{n}'");

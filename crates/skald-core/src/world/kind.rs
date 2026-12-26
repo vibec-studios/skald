@@ -93,6 +93,9 @@ impl CharDesc {
 
 impl World {
     pub(super) fn load_char(&mut self, a: &Assets, n: &str) -> Result<()> {
+        if crate::FLAT {
+            return Ok(());
+        }
         let f = format!("characters/{n}.toml");
         let d: CharDesc = a.toml(&f)?;
         ensure!((0.0..=89.0).contains(&d.slope), "{f}: slope is an angle from 0 to 89 degrees");

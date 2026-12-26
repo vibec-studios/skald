@@ -63,6 +63,9 @@ impl World {
         if s.depth > 0.0 { (s.y - g).max(0.0) } else { 0.0 }
     }
     pub(super) fn begin_water(&mut self) {
+        if crate::FLAT {
+            return;
+        }
         self.feel_air();
         self.settle_pools();
         self.pools.begin(&self.water, &mut self.phys, self.height.as_deref());
@@ -71,6 +74,9 @@ impl World {
         self.pools.settle(self.scape.iter().flat_map(|s| s.country.waters.every()));
     }
     pub(crate) fn tend_water_level(&mut self) {
+        if crate::FLAT {
+            return;
+        }
         if self.water.list.is_empty() && !self.scape.as_ref().is_some_and(|s| s.country.waters.any()) {
             self.phys.touched.clear();
             return;

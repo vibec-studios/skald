@@ -31,18 +31,19 @@ fn new_node(cx: &mut Cx, name: &str) {
     cx.ed.edit(&format!("New node {name}"), |p| p.set_text(&f, &t));
     cx.ed.story.talk.pick = Some(name);
 }
-fn rename(cx: &mut Cx, new: &str) {
+fn rename(cx: &mut Cx, f: &str, old: &str, new: &str) {
     let new = new.trim().replace([' ', '-'], "_");
-    let f = file(cx);
-    let (Some(old), Some(t)) = (cx.ed.story.talk.pick.clone(), cx.ed.docs.p.text(&f)) else { return };
-    if new.is_empty() || new == old {
-        return;
-    }
-    if cx.ed.docs.p.table(&f, &new).is_some() {
+    let Some(t) = cx.ed.docs.p.text(f).filter(|_| !new.is_empty() && new != old) else { return };
+    if cx.ed.docs.p.table(f, &new).is_some() {
         return cx.ed.toasts.add(Tone::Bad, format!("There is already a node '{new}'"));
     }
-    cx.ed.edit(&format!("Rename {old} to {new}"), |p| p.set_text(&f, &talk::rename(&t, &old, &new)));
-    cx.ed.story.talk.pick = Some(new);
+    if cx.ed.docs.p.table(f, old).is_none() {
+        return cx.ed.toasts.add(Tone::Bad, format!("The node '{old}' does not exist any more"));
+    }
+    cx.ed.edit(&format!("Rename {old} to {new}"), |p| p.set_text(f, &talk::rename(&t, old, &new)));
+    if file(cx) == f && cx.ed.story.talk.pick.as_deref() == Some(old) {
+        cx.ed.story.talk.pick = Some(new);
+    }
 }
 
 pub fn ui(ui: &mut Ui, cx: &mut Cx) {
@@ -140,7 +141,9 @@ fn node(ui: &mut Ui, cx: &mut Cx, file: &str, all: &[(String, String)], i: usize
             }
             if widgets::mini(ui, icons::TEXTBOX, "Rename it, everywhere in this file").clicked() {
                 let hint = "Every jump to it in this file changes too";
-                cx.ed.prompt = Some(Prompt::new("Rename the node", hint, key, rename));
+                let (file, old) = (file.to_string(), key.clone());
+                let run = move |cx: &mut Cx, new: &str| rename(cx, &file, &old, new);
+                cx.ed.prompt = Some(Prompt::new("Rename the node", hint, key, run));
             }
             if widgets::mini(ui, icons::PLAY, "Play the conversation from here").clicked() {
                 live::play(cx, &name, key);

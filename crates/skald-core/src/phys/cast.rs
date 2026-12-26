@@ -14,6 +14,9 @@ impl Phys {
         self.look(from, dir, max, h, &Sight::default())
     }
     pub fn look(&self, from: Vec3, dir: Vec3, max: f32, h: Option<&Height>, s: &Sight) -> Option<Hit> {
+        if crate::FLAT {
+            return None;
+        }
         let d = dir.normalize_or_zero();
         if d == Vec3::ZERO || !from.is_finite() {
             return None;

@@ -105,6 +105,7 @@ void ground(inout Work w, VOut v) {
     float2 g = float2(trail(w.f, p + float2(e, 0)).x - trail(w.f, p - float2(e, 0)).x,
                    trail(w.f, p + float2(0, e)).x - trail(w.f, p - float2(0, e)).x)
         / (2 * e);
+    float level = w.n.y;
     w.n = normalize(w.n + float3(g.x, 0, g.y));
     p = v.place.xz;
     float2 px = w.wx.xz, py = w.wy.xz;
@@ -117,14 +118,14 @@ void ground(inout Work w, VOut v) {
     if (pack > .01) ground_packed(w, p, px, py, pack);
     ground_plan(w, v);
     if (v.color.g > .01) ground_second(w, v, p, px, py, vt, snow);
-    w.s.height = lerp(w.s.height, .5, smoothstep(.93, .74, w.n.y));
+    w.s.height = lerp(w.s.height, .5, smoothstep(.93, .74, level));
     if (!snow && v.color.b > .02) ground_moss(w, v);
     w.s.n = normalize(w.s.n);
     float3 tx = normalize(float3(1, 0, 0) - w.n * w.n.x), bz = cross(tx, w.n);
     w.s.n = normalize(tx * w.s.n.x + bz * w.s.n.y + w.n * w.s.n.z);
     float steep = 0;
     if (w.m.c.tile > 0)
-        steep = smoothstep(.86, .60, w.n.y + (fbm_seen(v.place * .55, 3, foot_of(w.wx, w.wy) * .55) - .5) * .22);
+        steep = smoothstep(.86, .60, level + (fbm_seen(v.place * .55, 3, foot_of(w.wx, w.wy) * .55) - .5) * .22);
     if (steep > .01) ground_rock(w, v, snow, steep);
     w.s.ao *= v.color.r;
     ground_colors(w, v);

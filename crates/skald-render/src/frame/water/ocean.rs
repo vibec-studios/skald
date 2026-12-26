@@ -124,6 +124,9 @@ impl Ocean {
         Ok(o)
     }
 }
+pub fn none(cmd: &Cmd) -> u64 {
+    cmd.data(&[OceanGpu::zeroed()])
+}
 fn lay(wakes: &[Trail]) -> (Vec<TrailGpu>, Vec<[f32; 4]>) {
     let mut points = vec![];
     let mut trails = vec![];

@@ -196,6 +196,7 @@ impl ClipSet {
         self.0.values().any(|c| c.bones.is_some())
     }
     pub fn parse(text: &str, file: &str, libs: &Libs) -> Result<Self> {
+        ensure!(!crate::FLAT, "recorded moves are 3D, and this program plays 2D scenes only");
         let d: BTreeMap<String, ClipDesc> = toml::from_str(text).with_context(|| format!("error in {file}"))?;
         let mut out: BTreeMap<String, Arc<Clip>> = BTreeMap::new();
         let mut left: Vec<_> = d.into_iter().collect();

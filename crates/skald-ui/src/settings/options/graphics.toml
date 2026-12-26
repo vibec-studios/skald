@@ -4,6 +4,7 @@ label = { en = "Graphics", de = "Grafik" }
 
 [[option]]
 key = "graphics.preset"
+part = "3d"
 label = { en = "Quality", de = "Qualität" }
 help = { en = "Sets everything below at once. At the first start the game measures your graphics card and chooses.", de = "Stellt alles Folgende auf einmal ein. Beim ersten Start misst das Spiel deine Grafikkarte und wählt selbst." }
 values = ["low", "medium", "high", "ultra", "cinematic", "custom"]
@@ -14,6 +15,7 @@ memory = 2
 
 [[option]]
 key = "graphics.upscaler"
+part = "3d"
 label = { en = "Upscaling", de = "Hochskalieren" }
 help = { en = "The picture is rendered smaller and enlarged using earlier frames.", de = "Das Bild wird kleiner gerechnet und mit Hilfe früherer Bilder vergrößert." }
 source = "upscalers"
@@ -21,6 +23,7 @@ default = "skald"
 
 [[option]]
 key = "graphics.upscale_mode"
+part = "3d"
 label = { en = "Render resolution", de = "Renderauflösung" }
 help = { en = "Automatic follows the frame rate. Everything else is a fixed share of the screen resolution. This saves more than any other option.", de = "Automatisch folgt der Bildrate. Alles andere ist ein fester Anteil der Bildschirmauflösung. Nichts spart mehr Zeit." }
 source = "upscale_modes"
@@ -30,6 +33,7 @@ memory = 1
 
 [[option]]
 key = "graphics.resolution"
+part = "3d"
 label = { en = "Share of the resolution", de = "Anteil der Auflösung" }
 help = { en = "Width and height of the rendered picture in relation to the screen.", de = "Breite und Höhe des gerechneten Bildes im Verhältnis zum Bildschirm." }
 range = [33, 100]
@@ -41,6 +45,7 @@ when = { "graphics.upscale_mode" = "custom" }
 
 [[option]]
 key = "graphics.frame_generation"
+part = "3d"
 label = { en = "Frame generation", de = "Zwischenbilder" }
 help = { en = "Invents pictures between the rendered ones. Smoother, but input takes a little longer to show.", de = "Erfindet Bilder zwischen den gerechneten. Flüssiger, aber Eingaben zeigen sich etwas später." }
 source = "frames"
@@ -48,6 +53,7 @@ default = "0"
 
 [[option]]
 key = "graphics.shadows"
+part = "3d"
 label = { en = "Shadows", de = "Schatten" }
 help = { en = "Ray traced shadows of the sun and of every lamp. Low shoots half as many rays and leaves out shadows inside reflections.", de = "Mit Strahlen berechnete Schatten von Sonne und Lampen. Niedrig schickt halb so viele Strahlen und lässt Schatten in Spiegelungen weg." }
 values = ["low", "high"]
@@ -57,6 +63,7 @@ gpu = 2
 
 [[option]]
 key = "graphics.indirect"
+part = "3d"
 label = { en = "Indirect light", de = "Indirektes Licht" }
 help = { en = "Light that bounces off walls and ground. Off uses a precomputed sky instead, rooms and caves then look flat.", de = "Licht, das von Wänden und Boden zurückgeworfen wird. Aus nimmt stattdessen einen vorberechneten Himmel, Räume und Höhlen wirken dann flach." }
 values = ["off", "low", "medium", "high", "ultra", "cinematic"]
@@ -66,6 +73,7 @@ gpu = 3
 
 [[option]]
 key = "graphics.reflections"
+part = "3d"
 label = { en = "Reflections", de = "Spiegelungen" }
 help = { en = "How far mirrored rays reach and on how rough a surface they still appear.", de = "Wie weit gespiegelte Strahlen reichen und auf wie rauen Flächen es sie noch gibt." }
 values = ["off", "low", "medium", "high", "ultra"]
@@ -75,6 +83,7 @@ gpu = 2
 
 [[option]]
 key = "graphics.fog"
+part = "3d"
 label = { en = "Fog and light shafts", de = "Nebel und Lichtstrahlen" }
 help = { en = "Resolution of the volume that carries fog, haze and shafts of light.", de = "Auflösung des Raums, in dem Nebel, Dunst und Lichtstrahlen berechnet werden." }
 values = ["low", "medium", "high", "ultra"]
@@ -84,6 +93,7 @@ gpu = 1
 
 [[option]]
 key = "graphics.water"
+part = "3d"
 label = { en = "Water", de = "Wasser" }
 help = { en = "Detail of waterfalls, rivers and what they mirror.", de = "Feinheit von Wasserfällen, Flüssen und ihrem Spiegelbild." }
 values = ["low", "medium", "high", "ultra"]
@@ -93,6 +103,7 @@ gpu = 2
 
 [[option]]
 key = "graphics.weather"
+part = "3d"
 label = { en = "Weather", de = "Wetter" }
 help = { en = "Steps through clouds, and how many drops and flakes fall.", de = "Schritte durch Wolken und wie viele Tropfen und Flocken fallen." }
 values = ["low", "medium", "high", "ultra", "cinematic"]
@@ -102,6 +113,7 @@ gpu = 1
 
 [[option]]
 key = "graphics.geometry"
+part = "3d"
 label = { en = "Geometry detail", de = "Feinheit der Modelle" }
 help = { en = "How many pixels a shape may be off. Models lose triangles with distance.", de = "Um wie viele Bildpunkte eine Form abweichen darf. Modelle verlieren mit der Entfernung Dreiecke." }
 values = ["low", "medium", "high", "ultra", "cinematic"]
@@ -111,6 +123,7 @@ gpu = 1
 
 [[option]]
 key = "graphics.textures"
+part = "3d"
 label = { en = "Textures", de = "Texturen" }
 help = { en = "Sharpness of surfaces up close. Costs memory, hardly any time.", de = "Schärfe von Oberflächen aus der Nähe. Kostet Speicher, kaum Zeit." }
 values = ["low", "medium", "high", "ultra", "cinematic"]
@@ -120,6 +133,7 @@ memory = 3
 
 [[option]]
 key = "graphics.texture_memory"
+part = "3d"
 label = { en = "Memory for textures", de = "Speicher für Texturen" }
 help = { en = "Share of the graphics memory the game may fill. Lower it if other programs need the graphics card too.", de = "Anteil des Grafikspeichers, den das Spiel füllen darf. Weniger hilft, wenn andere Programme die Grafikkarte mitbenutzen." }
 range = [50, 90]
@@ -131,6 +145,7 @@ memory = 3
 
 [[option]]
 key = "graphics.particles"
+part = "3d"
 label = { en = "Particles", de = "Partikel" }
 help = { en = "Amount of snow, spray, sparks and dust.", de = "Menge an Schnee, Gischt, Funken und Staub." }
 values = ["low", "medium", "high", "cinematic"]
@@ -140,6 +155,7 @@ gpu = 1
 
 [[option]]
 key = "graphics.smoke"
+part = "3d"
 label = { en = "Flowing smoke", de = "Strömender Rauch" }
 help = { en = "Fire and smoke nearby roll around obstacles and through doors. Off uses simple particles everywhere.", de = "Feuer und Rauch in der Nähe ziehen um Hindernisse und durch Türen. Aus: überall einfache Partikel." }
 values = ["off", "low", "medium", "high", "ultra"]
@@ -149,6 +165,7 @@ gpu = 2
 
 [[option]]
 key = "graphics.plants"
+part = "3d"
 label = { en = "Vegetation", de = "Pflanzendichte" }
 help = { en = "Amount of grass, ferns and small stones away from the camera.", de = "Menge an Gras, Farn und kleinen Steinen abseits der Kamera." }
 values = ["low", "medium", "high"]
@@ -158,6 +175,7 @@ gpu = 1
 
 [[option]]
 key = "graphics.hair"
+part = "3d"
 label = { en = "Hair and fur", de = "Haare und Fell" }
 help = { en = "How many single hairs are drawn, and whether they cast shadows on each other. Off leaves only the skin below in the colour of the fur.", de = "Wie viele einzelne Haare gezeichnet werden und ob sie aufeinander Schatten werfen. Aus lässt nur die Haut darunter in der Farbe des Fells." }
 values = ["off", "low", "medium", "high", "ultra"]
@@ -167,6 +185,7 @@ gpu = 2
 
 [[option]]
 key = "graphics.effects"
+part = "3d"
 label = { en = "Blur quality", de = "Güte der Unschärfen" }
 help = { en = "Smoothness of motion blur and depth of field.", de = "Wie glatt Bewegungs- und Tiefenunschärfe aussehen." }
 values = ["low", "medium", "high", "ultra"]

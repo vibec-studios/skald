@@ -16,7 +16,7 @@ WIDE = "return document.documentElement.scrollWidth <= innerWidth"
 def overview(base, files):
     with Page(base, look.WAYS[0], files) as tab:
         cards = tab.run(CARDS)
-        fine = [c[0] for c in cards] == ["Meadow", "Jumper"] and all(c[3] > 0 and "MB" in c[1] for c in cards)
+        fine = [c[0] for c in cards] == ["Meadow", "Jumper", "Lamps"] and all(c[3] > 0 and "MB" in c[1] for c in cards)
         tell("The overview shows every game with its picture and size", fine and tab.run(WIDE), str(cards))
         tab.page("overview")
         for title, _, link, _ in cards:

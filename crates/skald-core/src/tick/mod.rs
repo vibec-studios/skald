@@ -99,6 +99,9 @@ impl World {
         f(self);
     }
     pub(crate) fn hold_still(&mut self) {
+        if crate::FLAT {
+            return;
+        }
         let stale = |e: &Entity| e.char.as_ref().is_some_and(|c| c.anim.is_fresh() || e.prev != e.xform());
         if !self.entities.of(CHAR).any(stale) {
             return;

@@ -6,10 +6,11 @@ use super::{
         pipes::{F16, ids},
     },
     bed::Bed,
+    ocean,
 };
 use crate::{
     View,
-    water::{Cell, Fall, Hull, Live, Tide},
+    water::{Cell, Fall, Hull, Live, Tide, Train},
 };
 use anyhow::Result;
 use bytemuck::{Pod, Zeroable};
@@ -20,6 +21,7 @@ const N: u32 = 768;
 const SIZE: f32 = 96.0;
 const LACE: u32 = 1024;
 const STEP: f32 = SIZE / N as f32;
+const NO_TRAIN: Train = Train { k: [0.0; 2], amp: 0.0, shift: 0.0 };
 
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]
@@ -38,6 +40,8 @@ struct LiveGpu {
     lo: [f32; 2],
     hi: [f32; 2],
     ocean: u64,
+    sea: u32,
+    pad: u32,
 }
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]
@@ -151,6 +155,7 @@ impl Swash {
         self.corner = corner;
         self.was[cur] = Was { full: true, corner, main, base: self.base, time: v.time };
         self.cells.resize_with(list.len(), Kept::default);
+        let ocean = (if ocean == 0 { ocean::none(cmd) } else { ocean }, ocean != 0);
         let all = list.iter().zip(&mut self.cells);
         let live: Vec<_> = all.map(|((d, l), kept)| pack(cmd, d, l, ocean, kept)).collect::<Result<_>>()?;
         let hulls = if t.hulls.is_empty() { vec![Hull::zeroed()] } else { t.hulls.clone() };
@@ -170,6 +175,10 @@ impl Swash {
         Ok(())
     }
 }
+pub fn none(cmd: &Cmd) -> u64 {
+    let live = LiveGpu { trains: cmd.data(&[NO_TRAIN]), ocean: ocean::none(cmd), ..Zeroable::zeroed() };
+    cmd.data(&[TideGpu { list: cmd.data(&[live]), hulls: cmd.data(&[Hull::zeroed()]), ..Zeroable::zeroed() }])
+}
 fn main(list: &[(&crate::WaterDesc, &Live)], eye: Vec3) -> Option<usize> {
     let far = |(d, l): &(&crate::WaterDesc, &Live)| {
         let away = ((Vec2::new(eye.x, eye.z) - Vec2::new(d.pos.x, d.pos.z)).abs() - Vec2::from(d.size) * 0.5)
@@ -181,10 +190,11 @@ fn main(list: &[(&crate::WaterDesc, &Live)], eye: Vec3) -> Option<usize> {
     let moving = list.iter().enumerate().filter(|w| w.1.1.moves());
     moving.min_by(|a, b| far(a.1).total_cmp(&far(b.1))).map(|w| w.0)
 }
-fn pack(cmd: &Cmd, d: &crate::WaterDesc, l: &Live, ocean: u64, kept: &mut Kept<Cell>) -> Result<LiveGpu> {
+fn pack(cmd: &Cmd, d: &crate::WaterDesc, l: &Live, ocean: (u64, bool), kept: &mut Kept<Cell>) -> Result<LiveGpu> {
     let (mid, half) = (Vec2::new(d.pos.x, d.pos.z), Vec2::from(d.size) * 0.5);
+    let still = [NO_TRAIN];
     let mut g = LiveGpu {
-        trains: if l.trains.is_empty() { 0 } else { cmd.data(&l.trains) },
+        trains: cmd.data(if l.trains.is_empty() { &still[..] } else { &l.trains[..] }),
         trains_n: l.trains.len() as u32,
         level: d.pos.y + l.lift,
         open: l.open as u32,
@@ -193,7 +203,8 @@ fn pack(cmd: &Cmd, d: &crate::WaterDesc, l: &Live, ocean: u64, kept: &mut Kept<C
         area: l.area,
         lo: (mid - half).into(),
         hi: (mid + half).into(),
-        ocean: if l.sea { ocean } else { 0 },
+        ocean: ocean.0,
+        sea: (l.sea && ocean.1) as u32,
         ..Zeroable::zeroed()
     };
     if let Some(c) = &l.cells {
