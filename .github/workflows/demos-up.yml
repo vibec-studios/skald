@@ -13,40 +13,16 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v7
-      - name: Two engines, two states of the game
+      - name: Engine and game
         run: |
           from=https://github.com/skaldengine/skald/releases/download
-          curl -fsSL -o old.zip $from/v0.2.2/skald-0.2.2-windows-x86_64.zip & a=$!
-          curl -fsSL -o new.zip $from/nightly/skald-nightly-windows-x86_64.zip & b=$!
-          git clone -q https://github.com/skaldengine/klamm old & c=$!
-          git clone -q -b skald-0-3 https://github.com/skaldengine/klamm new & d=$!
-          wait $a; wait $b; wait $c; wait $d
-          7z x -y -oe_old old.zip > /dev/null; 7z x -y -oe_new new.zip > /dev/null
+          curl -fsSL -o new.zip $from/nightly/skald-nightly-windows-x86_64.zip
+          git clone -q -b skald-0-3 https://github.com/skaldengine/klamm new
+          7z x -y -oe_new new.zip > /dev/null
           (cd new && python art/assets.py)
-          for d in models textures sounds skies motions; do mv new/$d old/$d; done
-          cp new/*.hgt old/
-      - name: Write with 0.2.2
-        run: |
-          skald=$(find $PWD/e_old -name skald.exe | head -1)
-          cp saves/alt_*.luau old/bots/
-          for s in klamm hoehle; do
-            (cd old && "$skald" test alt_$s) 2>&1 | tee said_$s.txt | cut -c1-260 | tail -5
-            python -c "
-          import re,sys
-          t=open(sys.argv[1],encoding='utf8').read()
-          s=''.join(re.findall(r'ALT\|(.*?)\|\r?\n',t))
-          open(sys.argv[2],'w',encoding='utf8').write('return '+s+'\n'); print(len(s))" said_$s.txt new/scripts/alt_$s.luau
-          done
-      - name: Read with the nightly
+      - name: Read with the nightly what 0.2.2 wrote
         run: |
           skald=$(find $PWD/e_new -name skald.exe | head -1)
-          for d in models textures sounds skies motions; do mv old/$d new/$d; done
           cp saves/neu_*.luau new/bots/
-          for s in klamm hoehle; do for w in mit ohne; do (cd new && "$skald" test neu_${s}_$w) 2>&1 | tail -6 | cut -c1-400 || true; done; done
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
-        with:
-          name: saves
-          path: |
-            said_*.txt
-            new/scripts/alt_*.luau
+          for s in klamm hoehle; do cp saves/alt_data_$s.luau new/scripts/alt_$s.luau; done
+          for s in klamm hoehle; do for w in mit ohne; do (cd new && "$skald" test neu_${s}_$w) 2>&1 | grep -v "Model " | tail -6 | cut -c1-400 || true; done; done
