@@ -37,7 +37,7 @@ struct Spot {
     after: Option<String>,
     ends: bool,
 }
-fn before(s: &Screen, i: usize, without: &[usize]) -> Option<String> {
+pub(super) fn before(s: &Screen, i: usize, without: &[usize]) -> Option<String> {
     let brothers = s.children(s.blocks[i].up).take_while(|b| *b != i).filter(|b| !without.contains(b));
     brothers.last().map(|b| s.blocks[b].name.clone())
 }
@@ -54,7 +54,7 @@ fn spot(s: &Screen, args: &Args, inside: &str, without: &[usize]) -> Result<Opti
     let Some(parent) = args.text(inside) else { return Ok(None) };
     Ok(Some(Spot { up: Some(s.blocks[one(s, parent)?].name.clone()), after: None, ends: true }))
 }
-fn first(kind: Kind) -> &'static [(&'static str, &'static str)] {
+pub(super) fn first(kind: Kind) -> &'static [(&'static str, &'static str)] {
     match kind {
         Kind::Text => &[("text", "\"Text\"")],
         Kind::Hint => &[("action", "\"menu_ok\""), ("text", "\"Choose\"")],
@@ -73,7 +73,7 @@ fn first(kind: Kind) -> &'static [(&'static str, &'static str)] {
         Kind::Fill | Kind::Image => &[],
     }
 }
-fn read(text: &str) -> Option<toml::Value> {
+pub(super) fn read(text: &str) -> Option<toml::Value> {
     format!("v = {text}").parse::<toml::Table>().ok()?.remove("v")
 }
 const ENTRIES: &str = "[{ title = \"First\" }, { title = \"Second\" }, { title = \"Third\" }]";

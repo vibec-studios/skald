@@ -1,4 +1,5 @@
 mod canvas;
+mod carry;
 mod clip;
 mod deeds;
 mod field;
@@ -9,6 +10,7 @@ mod look;
 mod near;
 mod paint;
 mod replay;
+mod samples;
 mod shapes;
 mod shot;
 mod tongue;

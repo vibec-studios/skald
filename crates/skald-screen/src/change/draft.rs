@@ -1,9 +1,9 @@
-use super::Change;
+use super::{Change, put::put};
 use toml::{
     Value,
     de::{DeTable, DeValue},
 };
-use toml_edit::{DocumentMut, InlineTable, Item, TableLike};
+use toml_edit::{DocumentMut, Item};
 
 #[derive(Clone)]
 pub(super) struct Piece {
@@ -53,31 +53,6 @@ fn above(text: &str, at: usize) -> usize {
         top = line;
     }
     top
-}
-fn put(table: &mut dyn TableLike, path: &[&str], value: Option<&toml_edit::Value>) -> Done {
-    let [first, rest @ ..] = path else { return Ok(()) };
-    if rest.is_empty() {
-        let Some(v) = value else {
-            table.remove(first);
-            return Ok(());
-        };
-        if let Some(Item::Value(old)) = table.get_mut(first) {
-            let decor = old.decor().clone();
-            *old = v.clone();
-            *old.decor_mut() = decor;
-            return Ok(());
-        }
-        table.insert(first, Item::Value(v.clone()));
-        return Ok(());
-    }
-    if table.get(first).is_none() {
-        if value.is_none() {
-            return Ok(());
-        }
-        table.insert(first, toml_edit::value(InlineTable::new()));
-    }
-    let inner = table.get_mut(first).and_then(Item::as_table_like_mut);
-    put(inner.ok_or_else(|| format!("'{first}' is not a table"))?, rest, value)
 }
 fn written(v: Option<&Value>) -> Result<Option<toml_edit::Value>, String> {
     v.map(|v| v.to_string().parse::<toml_edit::Value>().map_err(|e| format!("{v} cannot be written: {e}"))).transpose()

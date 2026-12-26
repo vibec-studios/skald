@@ -111,6 +111,7 @@ pub static ALL: &[Action] = &[
         args: &[
             Arg::must("what", Kind::Addresses, "The objects"),
             Arg::must("name", Kind::Text, "The name of the new parent"),
+            object::BOX,
         ],
         effect: Changes,
         run: Some(object::group),
