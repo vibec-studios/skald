@@ -137,7 +137,8 @@ impl Inner {
         same && some && self.fsr.is_some() == w.fsr && self.rays.is_some() == w.rays
     }
     pub fn read(&self, cur: usize) -> Read {
-        self.rays.as_ref().map(|r| r.read(cur)).unwrap_or_default()
+        let plain = || Read::plain(self.surface.as_ref().map_or(u32::MAX, |s| s.tex));
+        self.rays.as_ref().map_or_else(plain, |r| r.read(cur))
     }
 
     pub fn free(self, g: &Gpu) {

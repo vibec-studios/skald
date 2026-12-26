@@ -101,6 +101,7 @@ impl Screens {
         let list = if things.is_empty() { 0 } else { cmd.data(&things) };
         let mut read = vec![&t.motion];
         read.extend(t.rays.iter().flat_map(|r| [&r.albedo, &r.material]));
+        read.extend(&t.surface);
         read.extend([&t.vis, depth]);
         read.extend(t.rays.iter().flat_map(|r| std::iter::once(&r.normal[x.cur]).chain(&r.work[1])));
         cmd.sampled(&read);

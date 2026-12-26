@@ -688,6 +688,8 @@ Each of these takes a place in the picture, `p.uv` for this pixel:
 
 Glass, water and particles are in the picture, but not in these: they belong to what is solid behind them.
 
+A card without ray tracing keeps less about each pixel. `base_at` is then the finished picture at that place, `metal_at` is 0, `lit_at` is 1, `around_at` and `mirror_at` are the light of the sky from that side. All others are the same.
+
 `mark` is how the game tells the picture what a thing means. It costs nothing until a shader asks:
 
 ```lua
